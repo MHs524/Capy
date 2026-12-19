@@ -1,43 +1,189 @@
 \chapter{Introduction: The Ambiguity of a Negative Finding}
 \label{ch:intro}
 
-Underwater inspection is commissioned to answer one question about a specific
-place on a specific structure: is this damaged. The answer arrives as imagery,
-and imagery is produced under conditions that vary from survey to survey. This
-chapter argues that the central technical difficulty is not detection accuracy
-but the interpretation of a negative: an empty detection set is consistent with
-both an intact surface and an uninformative observation, and no single-sensor
-detector can tell the two apart.
+Underwater inspection is commissioned to answer one question about one place on one
+structure: is this damaged. The answer arrives as imagery, and imagery is produced
+under conditions that change from survey to survey. This chapter states the
+difficulty the thesis is about, which is not detection accuracy but the
+interpretation of a negative result, and then sets out the four questions, the four
+contributions, and the structure that answers them.
 
-\section{Motivation and problem statement}
-\label{sec:ch:intro-motivation-and-problem-statement}
+\section{The problem}
+\label{sec:problem}
 
-Screening versus decision-grade inspection, the cost of a missed defect, and the
-reason a false negative is silent while a false positive is merely expensive.
+An inspection that finds a defect has produced evidence. An inspection that finds
+none has produced two possibilities that look identical in the output: the surface is
+intact, or the surface was not seen well enough to tell. Water absorbs and scatters
+light, so an optical image loses contrast within a few metres and loses it unevenly
+across the spectrum (Chapter~\ref{ch:physics}). An imaging sonar sees further but
+resolves a surface into a range--azimuth grid whose cross-range resolution grows with
+distance, so a defect narrower than a resolution cell disappears regardless of how it
+is processed. In turbid water, at long range, or with a fouled lens, both sensors
+return something; neither returns a warning that its answer is worthless.
 
-\section{The three-way decision}
-\label{sec:ch:intro-the-three-way-decision}
+Every automated detector in the current literature collapses these cases into a
+single negative label. The consequence is structural rather than incidental: the
+failures of such a system are silent, uncountable from its own output, and
+systematically concentrated in exactly the conditions where inspection matters ---
+poor visibility, long standoff, difficult access. A system whose errors are silent is
+usable for screening and unusable for a decision, and it is the second that an asset
+owner is paying for.
 
-Formal statement of the action set $\{\text{damage},\ \text{no damage},\ \defer\}$
-and of the risk bound that makes \defer{} meaningful rather than evasive.
+The recent inspection literature has established that this is a deep-learning problem
+at all. Sonar with a convolutional network was applied to bridge substructures
+\citep{aei2022sonar}, then to local damage at higher resolution
+\citep{autcon2024sonar}; a two-step workflow in which sonar screens and a camera
+confirms was demonstrated on real piers \citep{sun2025two}; sonar-only spall
+segmentation was reported with a training recipe tuned for the task
+\citep{oceaneng2026spall}. What none of these reports is the rate at which the system
+misses damage, the calibration it would need to bound that rate, or the conditions
+under which its answer should not be trusted. That is the gap this thesis addresses,
+and it is a gap in the decision rather than in the detector.
+
+\section{The thesis in one sentence}
+\label{sec:thesis-statement}
+
+\begin{quote}
+\itshape
+A detector that reports only presence or absence of damage cannot be trusted on an
+asset, because its failures are silent; a detector that reports \emph{presence},
+\emph{absence}, or \emph{defer} --- with a bound on the rate at which it misses damage
+among the regions it clears --- can be trusted, and such a detector is achievable by
+learning what optical and acoustic views share about a surface rather than what each
+shows on its own.
+\end{quote}
+
+The claim has two halves and each is testable. The first half is a statement about
+decision theory: bounding a missed-damage rate over the cleared set is a different
+object from maximising accuracy, and it is the object an asset owner needs. The second
+is a statement about representation: the cross-modal supervision such a system needs
+can be manufactured from physics rather than collected in pairs. Chapters
+\ref{ch:decision} and \ref{ch:representation} test them respectively, and
+Chapter~\ref{ch:experiments} tests whether either survives contact with a structure
+the system has never seen.
 
 \section{Research questions}
-\label{sec:ch:intro-research-questions}
+\label{sec:rqs}
 
-RQ1 representation, RQ2 decision, RQ3 geometry, RQ4 validation, each with the
-chapter that answers it and the paper that reports it.
+\begin{description}[leftmargin=1.9em,itemsep=0.4em]
+\item[RQ1 --- representation.] How can optical and acoustic evidence be represented
+so that cross-modal correspondence is learnable from weakly paired, defect-sparse
+data, and how much paired supervision is minimally sufficient for transfer to a new
+site and a new sensor pair? (Chapter~\ref{ch:representation}.)
+\item[RQ2 --- decision.] How can a multimodal detector produce three-way decisions
+whose missed-damage rate is bounded at a user-chosen level when the acquisition
+distribution shifts in turbidity, range, illumination, or gain? (Chapter~\ref{ch:decision}.)
+\item[RQ3 --- geometry.] How should per-observation risk be lifted into a
+three-dimensional asset model, so that coverage and confidence are jointly
+inspectable, and does that change where an inspector looks next?
+(Chapter~\ref{ch:geometry}.)
+\item[RQ4 --- validation.] Which benchmark design --- site-held-out splits, controlled
+degradation, or simulated acquisition --- actually predicts performance on an unseen
+structure? (Chapters~\ref{ch:data} and~\ref{ch:experiments}.)
+\end{description}
 
-\section{Contributions and publications}
-\label{sec:ch:intro-contributions-and-publications}
+RQ1 and RQ2 carry a journal article each. RQ3 and RQ4 are the integration that stops
+the dissertation from being two papers bound together, which is the usual failure of a
+paper-based thesis and the reason the geometry chapter exists at all.
 
-Four contributions, the two journal articles drawn from them, and the mapping
-from claim to experiment to table.
+\section{Contributions}
+\label{sec:contributions}
 
-\section{Scope, exclusions, and structure}
-\label{sec:ch:intro-scope-exclusions-and-structure}
+\begin{enumerate}[label=\textbf{C\arabic*.},itemsep=0.35em]
+\item \textbf{A defect-level benchmark with a covariate record.} Paired
+optical--acoustic corpora exist at scene level and carry no defect labels, no range,
+and no visibility annotation. The benchmark of Chapter~\ref{ch:data} adds the three
+label tiers --- including the \emph{uninformative} tier that grounds the defer action
+--- together with the acquisition covariates and three transfer splits, and it states
+the obligations a submission must meet in order to be comparable.
 
-Surface-breaking damage on submerged concrete between 0.5 and 8 m visibility;
-what is deliberately out of scope; a reading guide.
+\item \textbf{Physics-grounded cross-modal pretraining.} Masked modality modelling
+over pairs rendered from a parameterised water column, with the acoustic branch
+simulated against the same geometry, evaluated by the labelled pairs it saves rather
+than by the fidelity of its output. The measurable claim is a label-efficiency curve
+against simulation baselines in the style of SRST \citep{rgbs50_2024}.
+(Chapter~\ref{ch:representation}.)
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+\item \textbf{A certified three-way decision.} A rule whose missed-damage rate over
+the cleared set is bounded at a chosen level with a finite-sample certificate, an
+account of the calibration sample that certificate requires, and --- the part that
+matters --- a measured statement of where the certificate fails: covariate reweighting
+corrects the estimate of a shifted risk but cannot repair a change in the score--label
+mechanism, which under turbidity costs a factor of four against a five percent target.
+Paired with a shift detector that withdraws the guarantee rather than quietly
+violating it. (Chapter~\ref{ch:decision}, Paper~2.)
+
+\item \textbf{Risk-annotated asset models.} Per-observation risk lifted onto a
+three-dimensional representation of the element, so that observed, unobserved, and
+uninformative surface can be distinguished at the scale of the asset, and the next
+observation can be chosen by expected risk reduction rather than by a lawnmower
+pattern. (Chapter~\ref{ch:geometry}.)
+\end{enumerate}
+
+Table~\ref{tab:contributions} maps each contribution to the question it answers, the
+chapter that reports it, and the publication that carries it.
+
+\begin{table}[htbp]
+\centering
+\caption{Contributions, questions, chapters, and publications.}
+\label{tab:contributions}
+\small
+\begin{tabularx}{\textwidth}{L{0.9cm}L{4.9cm}L{1.3cm}L{1.9cm}Y}
+\toprule
+\textbf{} & \textbf{Contribution} & \textbf{RQ} & \textbf{Chapter} & \textbf{Output} \\
+\midrule
+C1 & Defect-level benchmark and covariate record & RQ4 & \ref{ch:data} & released with the thesis; shared with both papers \\
+C2 & Physics-grounded cross-modal pretraining & RQ1 & \ref{ch:representation} & Paper~1 \\
+C3 & Certified three-way decision and its boundary & RQ2 & \ref{ch:decision} & Paper~2 \\
+C4 & Risk-annotated asset model and next-best-view & RQ3 & \ref{ch:geometry} & thesis chapter; candidate third paper \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Scope and exclusions}
+\label{sec:scope}
+
+The scope is surface-breaking damage --- spalling, cracking, and exposed reinforcement
+--- on submerged concrete elements reachable by a small remotely operated vehicle or a
+diver-held rig, in visibility from half a metre to eight metres. Chapter~\ref{ch:physics}
+explains why that range is where both modalities contribute, and Chapter~\ref{ch:data}
+explains how it is measured.
+
+Five things are deliberately outside scope, and each is named so that its absence is a
+boundary rather than an omission: structural capacity and fatigue assessment, which are
+outside the sensing problem; corrosion electrochemistry and cathodic protection; assets
+deeper than a hundred metres, where the platform and not the perception is the
+constraint; autonomous manipulation and repair; and vessel-level mission planning.
+
+One further exclusion is methodological. The thesis does not claim that its guarantees
+transfer to an asset type it has not seen. A bound established on a calibration
+distribution says nothing about a structure whose casting, curing, or fouling differs
+from everything in that distribution (Chapter~\ref{ch:decision},
+\S\ref{sec:dec-limits}), and the field campaign of Chapter~\ref{ch:data} exists to test
+transfer rather than to assume it.
+
+\section{Structure of the thesis}
+\label{sec:structure}
+
+Chapter~\ref{ch:physics} fixes the physical vocabulary: image formation, sonar
+geometry, and defect phenomenology, from which the detectability ratio and the reason
+for a vacuity term both follow. Chapter~\ref{ch:related} positions the work against
+four communities and states the two gaps that survive their combination.
+Chapter~\ref{ch:data} specifies the corpora, the label tiers, the covariates, the
+splits, the degradation ladder, and the benchmark obligations.
+Chapter~\ref{ch:representation} is Paper~1: cross-modal pretraining and its
+label-efficiency claim. Chapter~\ref{ch:decision} is Paper~2: the certificate, its
+cost, and its boundary. Chapter~\ref{ch:geometry} lifts the risk to a three-dimensional
+asset model. Chapter~\ref{ch:experiments} reports the evaluations, including the ones
+that fail, and Chapter~\ref{ch:discussion} states what the guarantees do and do not
+cover. Chapter~\ref{ch:conclusion} closes.
+
+The appendices are working documents rather than afterthoughts: the evidence contract
+and reporting checklist (Appendix~\ref{app:protocol}), the dataset datasheet and
+annotation manual (Appendix~\ref{app:datasheet}), and the reproduction guide
+(Appendix~\ref{app:reproduce}).
+
+\keypoint{The thesis is not a claim that deep networks can find damage in concrete.
+That has been shown. It is a claim about what such a system may be trusted to have
+seen, and it is answered by making the trust conditional, measurable, and
+revocable.}
