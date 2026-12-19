@@ -1,0 +1,145 @@
+{
+  "_comment": "Corpus register for the thesis. status=verified means the entry was checked in this programme; status=audit means licence, version and exact counts must be confirmed before use. homepage is null where it has not been verified, deliberately.",
+  "corpora": [
+    {
+      "name": "RGBS2K",
+      "kind": "paired",
+      "label_level": "semantic (10 classes)",
+      "size": "1971 synchronised RGB-sonar pairs",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": "https://www.nature.com/articles/s41597-026-08847-z",
+      "used_for": "cross-modal pretraining corpus; scene-level benchmark"
+    },
+    {
+      "name": "RGBS50",
+      "kind": "paired",
+      "label_level": "tracking boxes",
+      "size": "50 sequences, 87k+ boxes",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": "https://github.com/LiYunfengLYF/RGBS50",
+      "used_for": "temporal consistency; the SRST baseline to beat"
+    },
+    {
+      "name": "Pengcheng sonar corpus",
+      "kind": "sonar",
+      "label_level": "segmentation masks",
+      "size": "7600 images (to be confirmed)",
+      "licence": "verify",
+      "status": "audit",
+      "homepage": null,
+      "used_for": "sonar-branch pretraining"
+    },
+    {
+      "name": "NKSID",
+      "kind": "sonar",
+      "label_level": "classification (8 classes)",
+      "size": "2617 forward-looking sonar images",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "sonar representation robustness"
+    },
+    {
+      "name": "Marine_PULSE",
+      "kind": "sonar",
+      "label_level": "classification",
+      "size": "627 side-scan images",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "structure-like geometry; domain-shift test"
+    },
+    {
+      "name": "FLS marine-debris (ARIS Explorer 3000)",
+      "kind": "sonar",
+      "label_level": "classification",
+      "size": "turntable and in-water captures",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "validating the acoustic renderer"
+    },
+    {
+      "name": "SeaThru-NeRF",
+      "kind": "optical",
+      "label_level": "none (posed scenes)",
+      "size": "4 scenes: Curacao, IUI3, Japanese Gardens, Panama",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "physically parameterised water column for rendering"
+    },
+    {
+      "name": "UWBundle",
+      "kind": "optical",
+      "label_level": "none (geometry/pose)",
+      "size": "bundles with poses",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "3D reconstruction baseline for the asset model"
+    },
+    {
+      "name": "LSUI",
+      "kind": "optical",
+      "label_level": "instance masks",
+      "size": "~4.3k images (to be confirmed)",
+      "licence": "verify",
+      "status": "audit",
+      "homepage": null,
+      "used_for": "optical-branch pretraining"
+    },
+    {
+      "name": "UIEB / UFO-120 / EUVP",
+      "kind": "optical",
+      "label_level": "paired restoration",
+      "size": "890 / 120 / several thousand",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "restoration warm start, ablations"
+    },
+    {
+      "name": "SQUID",
+      "kind": "optical",
+      "label_level": "stereo, depth",
+      "size": "57 scenes",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "range-aware reasoning, depth priors"
+    },
+    {
+      "name": "SUIM / USIS10K",
+      "kind": "optical",
+      "label_level": "semantic / salient instance",
+      "size": "~1.5k / 10.6k images",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "auxiliary dense tasks"
+    },
+    {
+      "name": "TrashCan / J-EDI",
+      "kind": "optical",
+      "label_level": "debris",
+      "size": "deep-sea imagery",
+      "licence": "verify",
+      "status": "verified",
+      "homepage": null,
+      "used_for": "hardest generalisation test"
+    },
+    {
+      "name": "Own field campaign",
+      "kind": "own",
+      "label_level": "defect-level, inspector verified",
+      "size": "3 structures x 2 visits x 2 visibility regimes",
+      "licence": "n/a",
+      "status": "audit",
+      "homepage": null,
+      "used_for": "transfer test, Paper 2 field arm"
+    }
+  ]
+}

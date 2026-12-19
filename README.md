@@ -69,3 +69,22 @@ drafts, and the plan says so explicitly.
   plan as a separate document.
 - `Novitex Suggestions/NovixSuggestion.docx` — the proposal reviewed in
   Chapter 1–2 of the plan.
+
+## code/
+
+Paper 2 is now submitted first (see "Why Paper 2 is submitted first" in the
+plan), so the decision layer is where the research code starts: a three-way rule
+whose missed-damage rate is certified at a chosen level, with 12 CPU tests.
+
+```
+python -m pytest                  # from code/
+python code/scripts/audit_datasets.py
+```
+
+Two results in there matter more than the code. The certificate over 400
+candidate thresholds costs about half the achievable coverage, so calibration-set
+size is a reported quantity rather than an assumption. And reweighting by an
+acquisition covariate does not rescue the bound when turbidity changes the
+score-label relationship -- a test holds that failure at a 5 percent target
+against an observed rate above 20 percent, which is why the plan pairs risk
+control with shift detection and test-time recalibration.

@@ -203,6 +203,8 @@ Two fallbacks, in case the committee prefers a descriptive register or the risk-
 
 \noindent\emph{Register variants:} ``Risk-Controlled Selective Multimodal Inspection of Submerged Concrete'' (if the venue dislikes a question-form title).
 
+This is the paper submitted first (Chapter~\ref{ch:schedule}), for the reasons given there.
+
 \textbf{Target venues, in submission order.}
 \begin{enumerate}[label=\arabic*.,itemsep=0.15em]
 \item \textbf{Reliability Engineering \& System Safety} (Q1, IF $\approx$ 9). The natural home for a decision with an explicit risk bound and an operational cost of abstention.
@@ -277,7 +279,7 @@ Physics-parameterised 3DGS / SeaThru rendering & RQ1, RQ3 & Generates optical--a
 Acoustic rendering (BELLHOP via Python) & RQ1 & Beam-traced echo simulation for the sonar branch; keeps the pipeline MATLAB-free \\
 Evidential (Dirichlet) segmentation head & RQ2 & Separates \emph{lack of evidence} from \emph{conflicting evidence}, which is exactly the intact-versus-unseen confusion \\
 Conformal risk control with a three-way action set & RQ2 & Distribution-free bound on missed damage at a chosen level; the defer action gets an operational cost \\
-Weighted / adaptive conformal under covariate shift & RQ2 & Visibility shifts break exchangeability; weighting by physical covariates (turbidity proxy, range, SNR) restores validity \\
+Weighted / adaptive conformal under covariate shift & RQ2 & Visibility shifts break exchangeability. Weighting by physical covariates corrects the \emph{estimate}, but the code in \texttt{code/} shows it cannot repair a change in the score--label mechanism, so it must be paired with shift detection and test-time recalibration rather than trusted alone \\
 Test-time adaptation & RQ2 & Sensor swapped mid-programme; entropy- and augmentation-based adaptation without labels \\
 Per-primitive risk in a 3DGS/TSDF asset model & RQ3 & Lifts 2D risk to the asset, so the inspector sees a confidence map over the structure, not a folder of images \\
 Next-best-view by expected risk reduction & RQ3 & Closes the loop: the system asks for the observation that most reduces uncertainty \\
@@ -342,6 +344,7 @@ Supplied alongside this document:
 Build with \texttt{latexmk -pdf main.tex} in each folder. All three compile today; they are skeletons, not drafts.
 
 \chapter{Schedule, gates, and the acceptance requirement}
+\label{ch:schedule}
 
 The binding constraint is not the thesis; it is that \emph{two} Q1 papers must be \emph{accepted} before defence. Acceptance, not submission, so the plan works backwards from journal cycle times of 4--7 months including one revision round.
 
@@ -356,18 +359,22 @@ The binding constraint is not the thesis; it is that \emph{two} Q1 papers must b
 \midrule
 1--3 & Corpus audit and licences; repository and environments; reproduce SCANet and the sonar spall baseline; annotation protocol v1; seminar Chapter~12 replaced by this programme & Baselines reproduced within 5\% of published numbers \\
 4--6 & Rendering pipeline (SeaThru-parameterised 3DGS plus BELLHOP); first rendered pairs; masked modality pretraining on RGBS2K and the Pengcheng corpus; tank degradation rig & Rendered pairs pass a physical-plausibility check by an independent reviewer \\
-7--9 & Paper~1 experiments: label-efficiency curves, cross-site transfer, ablations; draft written & \textbf{Paper 1 submitted by month 12} (hard gate) \\
-10--12 & Finish Paper~1; field campaign visit 1; start the evidential head & \\
-13--15 & Risk-control layer, shift-robust weighting, coverage--risk--availability front; Paper~2 experiments & Paper~1 first decision received; revise \\
-16--18 & Paper~2 draft; field campaign visit 2 & \textbf{Paper 1 accepted by month 20} \\
-19--22 & Paper~2 submitted; Chapter~7 asset model and next-best-view & \textbf{Paper 2 submitted by month 22} \\
-23--27 & Inspector study; edge deployment; Paper~1 camera-ready and proofs & \textbf{Paper 2 accepted by month 28} \\
-28--31 & Thesis integration; Chapters 1--3 and 9--10 drafted & Paper~2 camera-ready \\
+7--9 & Paper~2: evidential head, risk-control layer, shift detector, test-time recalibration; coverage--risk--availability front; draft written & \textbf{Paper 2 submitted by month 12} (hard gate) \\
+10--12 & Finish Paper~2; field campaign visit 1; begin the rendering pipeline & \\
+13--15 & Rendering pipeline and masked modality pretraining; Paper~1 experiments begin & Paper~2 first decision received; revise \\
+16--18 & Paper~1 experiments: label-efficiency curves, cross-site transfer, ablations; draft & \textbf{Paper 2 accepted by month 20} \\
+19--22 & Paper~1 submitted; Chapter~7 asset model and next-best-view & \textbf{Paper 1 submitted by month 22} \\
+23--27 & Inspector study; edge deployment; Paper~2 camera-ready and proofs & \textbf{Paper 1 accepted by month 28} \\
+28--31 & Thesis integration; Chapters 1--3 and 9--10 drafted & Paper~1 camera-ready \\
 32--34 & Full draft to supervisor; internal review; trim to 120 pages & Complete draft by month 34 \\
 35--36 & Submission, examination, defence & Two accepted Q1 papers in hand \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\section{Why Paper 2 is submitted first}
+
+The original ordering put the representation paper first, on the reasoning that the benchmark it builds would feed everything else. Three facts argue the other way. Paper~2's theory does not depend on the rendering pipeline, so a failure in the renderer cannot delay it. Its experiments are small enough to run on a rented mid-range GPU or a cluster allocation, whereas Paper~1 wants repeated rendering sweeps. And the binding constraint is acceptance before defence, which makes the low-variance paper the one to start the clock with. Paper~1 then inherits the benchmark and the annotation protocol that Paper~2 forced into existence, and if the renderer underperforms, the negative result lands in a thesis chapter instead of in the critical path.
 
 \section{Contingencies}
 
