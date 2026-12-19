@@ -1,45 +1,201 @@
 \chapter{Underwater Image Formation and Acoustic Sensing}
 \label{ch:physics}
 
-A model that ignores the medium cannot be trusted across media. This chapter
-fixes the physical vocabulary that the rest of the thesis uses: how light loses
-contrast and colour with range, how an imaging sonar builds a picture out of
-echoes and geometry, and what each modality can and cannot carry about a
-concrete surface.
+A model that ignores the medium cannot be trusted across media. This chapter fixes
+the physical vocabulary the rest of the thesis uses: how light loses contrast and
+colour with range, how an imaging sonar builds a picture out of echo timing and
+beam geometry, and what each modality can carry about a concrete surface. The
+purpose is not a survey of underwater optics but a small set of quantities that
+appear later as covariates, as rendering parameters, and as the reason certain
+defects are detectable while others are not --- in either modality.
 
 \section{Optical image formation in water}
-\label{sec:ch:physics-optical-image-formation-in-water}
+\label{sec:optics}
 
-Direct and backscattered components, attenuation and scattering coefficients as
-functions of wavelength, and the range-dependent signal-to-background ratio that
-sets the practical visibility limit.
+An underwater camera records two contributions. Light that has travelled from the
+surface to the scene and back to the lens is attenuated on both legs; light that is
+scattered by the medium into the lens without ever reaching the object contributes
+a veiling term that grows with range. The classical decomposition writes the
+observed intensity at wavelength $\lambda$ as \citep{jaffe1990, mcglamery1980}
+\begin{equation}
+I_\lambda(\bm{x}) = J_\lambda(\bm{x})\,t_\lambda(\bm{x})
+  + B_{\infty,\lambda}\bigl(1-t_\lambda(\bm{x})\bigr),
+\qquad
+t_\lambda(\bm{x}) = \exp\!\bigl(-c_\lambda\,d(\bm{x})\bigr),
+\label{eq:image-formation}
+\end{equation}
+where $J$ is the scene radiance without the water column, $d$ is the path length
+from camera to surface, $c_\lambda = a_\lambda + b_\lambda$ is the beam attenuation
+coefficient (absorption plus scattering), $t$ is the transmission, and
+$B_{\infty,\lambda}$ is the veiling light that an infinite column would return. The
+model is an approximation --- it collapses multiple scattering into a single
+diffuse term --- but it reproduces the two facts that matter operationally.
 
-\section{Parameterisation for rendering and simulation}
-\label{sec:ch:physics-parameterisation-for-rendering-and-simulation}
+The first is that contrast decays exponentially with range. Dividing the signal
+term by the veiling term gives a signal-to-background ratio
+\begin{equation}
+\mathrm{SBR}_\lambda(\bm{x})
+  = \frac{J_\lambda(\bm{x})\,t_\lambda(\bm{x})}{B_{\infty,\lambda}(1-t_\lambda(\bm{x}))}
+  \;\approx\; \frac{J_\lambda}{B_{\infty,\lambda}}\,
+  \frac{e^{-c_\lambda d}}{1-e^{-c_\lambda d}},
+\label{eq:sbr}
+\end{equation}
+which falls off faster than $e^{-c_\lambda d}$ for large $d$ and vanishes as the
+transmission approaches zero. The range at which SBR crosses the contrast threshold
+of a detector is the practical visibility limit, and it is a property of the water
+and the detector together, not of the water alone.
 
-The physically meaningful parameters --- attenuation vectors, veiling light,
-camera response --- that a renderer must expose if simulated imagery is to be
-used as training data rather than as decoration.
+The second is that the decay is chromatic. Red light is absorbed first in most
+coastal water, so the same surface at the same range is recorded with a different
+spectral balance as range grows. This is why an optical defect signature computed in
+RGB is range-dependent even for a defect that does not change, and why the range
+record of Chapter~\ref{ch:data} is a covariate rather than a convenience.
+
+\section{The parameter vector a renderer must expose}
+\label{sec:render-params}
+
+Equation~\eqref{eq:image-formation} is only useful for simulation if its parameters
+are explicit. A renderer that produces plausible-looking underwater images while
+hiding its parameters cannot generate training data for a thesis about evidence,
+because the mapping from rendered appearance to physical cause is exactly what the
+training signal is supposed to teach. The parameter vector used in
+Chapter~\ref{ch:representation} is
+\begin{equation}
+\bm{\theta} = \bigl(c_{R}, c_{G}, c_{B},\; B_{\infty,R}, B_{\infty,G},
+B_{\infty,B},\; \bm{\pi}_{\mathrm{cam}}\bigr),
+\label{eq:theta}
+\end{equation}
+the per-channel beam attenuation and veiling light plus the camera response, with
+depth-dependent illumination entering through $J$.
+
+The parameters are not separately identifiable from a single image: a bright scene
+at long range and a dim scene at short range produce similar observations, which is
+the degeneracy that colour-chart calibration exists to break. Every rendered pair
+therefore carries $\bm{\theta}$ with the image, and every real capture in the tank
+ladder of Chapter~\ref{ch:data} carries a colour chart in frame so that
+$\bm{\theta}$ can be estimated rather than guessed.
 
 \section{Imaging sonar: geometry, resolution, and speckle}
-\label{sec:ch:physics-imaging-sonar-geometry-resolution-and-speckle}
+\label{sec:sonar-physics}
 
-Azimuth and range resolution, the ambiguity between angular and spatial
-resolution, multipath, and the multiplicative speckle that makes sonar
-appearance statistics so different from optical statistics.
+An imaging sonar does not record light; it records the arrival time and bearing of
+pressure transients. A forward-looking sonar insonifies a fan and samples returns on
+a polar grid of azimuth $\theta$ and slant range $r = c\,\tau/2$, where $c$ is the
+speed of sound and $\tau$ the two-way travel time. Two resolutions follow directly
+from the geometry and are not improved by better electronics:
+
+\begin{align}
+\Delta r &= \frac{c\,\tau_{\mathrm{pulse}}}{2}
+  &&\text{(range resolution, from pulse length)},\\
+\Delta x_{\perp} &= r\,\Delta\theta
+  &&\text{(cross-range resolution, from beam width)},
+\label{eq:sonar-resolution}
+\end{align}
+so a target's apparent size in one direction grows with range while its resolution
+in the other does not. The resulting anamorphic distortion is why a sonar image
+cannot be treated as a photograph with a different colour map: the same defect at
+two ranges produces two different shapes, and a convolutional filter that is not
+range-conditioned is being asked to learn a family of scale changes from data.
+
+Sonar appearance is also multiplicative in its noise. Coherent interference between
+scatterers within a resolution cell produces speckle whose intensity follows a
+gamma distribution with shape equal to the number of independent looks,
+\begin{equation}
+I \sim \Gamma(L,\, \mu/L),
+\label{eq:speckle}
+\end{equation}
+so the variance is proportional to the squared mean and no additive-noise model
+applies. Despeckling changes the statistics that a learned representation sees,
+which is a quiet reason why sonar networks trained on filtered imagery transfer
+poorly: the filter is a fixed, unmodelled part of the imaging chain.
+
+The positive consequence is that sonar carries geometry rather than texture.
+Surfaces that face the beam return strongly; a depression or a protrusion casts an
+acoustic shadow, and the shadow is often more diagnostic than the return. This makes
+sonar uncommonly good at the thing optics is worst at --- establishing that a
+surface has a three-dimensional defect at range --- and uncommonly bad at the thing
+optics does effortlessly, which is telling two materials apart.
 
 \section{Defect phenomenology across modalities}
-\label{sec:ch:physics-defect-phenomenology-across-modalities}
+\label{sec:phenomenology}
 
-How spalling, cracking, and exposed reinforcement appear optically and
-acoustically, why the acoustic signature is dominated by edges and impedance
-contrast, and the consequences for label design.
+The two imaging chains respond to different properties of the same defect, and the
+mismatch has consequences for what can be detected, at what range, and with which
+label. Table~\ref{tab:phenomenology} states the position for the three defect
+classes in scope.
+
+\begin{table}[htbp]
+\centering
+\caption{How the three defect classes in scope present to each modality, and what
+limits detection. The right-hand column is the design constraint it imposes on the
+benchmark of Chapter~\ref{ch:data}.}
+\label{tab:phenomenology}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.1cm}L{3.5cm}L{3.5cm}Y}
+\toprule
+\textbf{Defect} & \textbf{Optical signature} & \textbf{Acoustic signature} & \textbf{Detection limit and benchmark consequence} \\
+\midrule
+Spalling & Loss of surface finish, exposed aggregate or rebar, colour and texture discontinuity; shadowing in the depression &
+Geometric depression with strong edge returns and an acoustic shadow; impedance contrast at the rebar &
+Limited optically by contrast loss with range and turbidity, acoustically by cross-range resolution; label by defect extent relative to the resolution cell, not by class alone \\
+Cracking & Dark linear feature whose contrast depends on illumination angle and on infill &
+Below the acoustic resolution at any useful range: a millimetre-wide crack is a fraction of a wavelength &
+Effectively an optical-only defect at inspection ranges; the benchmark must not score a sonar-only method on cracks \\
+Exposed reinforcement & Distinct metallic colour and specular behaviour; often localised &
+Strong, elongated return with a characteristic shadow; frequently more visible acoustically than optically &
+The class where acoustic sensing earns its place; label it separately rather than folding it into spalling \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two statements in that table are worth pulling out, because they shape the thesis
+rather than decorate it.
+
+First, detectability is relative to resolution, not absolute. A defect is detectable
+when its extent exceeds the resolution cell of the sensor at the range of
+observation, so the meaningful covariate is the ratio of defect size to resolution
+cell, which is dimensionless and comparable across sensors. This is why
+Chapter~\ref{ch:data} records extent and range for every annotated region and why
+Chapter~\ref{ch:decision} expects the missed-damage rate to depend on that ratio
+rather than on defect class alone. A detector that reports one accuracy for
+``spalling'' is averaging over a factor of ten in that ratio.
+
+Second, the modality complementarity is asymmetric, and one direction is empty.
+Sonar adds range and geometry for defects that displace the surface; it adds nothing
+for cracks narrower than its wavelength. A fusion method that treats the two
+modalities as symmetric channels is therefore learning to ignore the cases where one
+channel is uninformative, which is precisely the \emph{absence of evidence} problem
+that Chapter~\ref{ch:decision} formalises. The physical asymmetry is the reason the
+decision layer needs a vacuity term and not merely a fusion weight.
 
 \section{Consequences for learning}
-\label{sec:ch:physics-consequences-for-learning}
+\label{sec:physics-learning}
 
-Rotation and range dependence in sonar, illumination dependence in optics, and
-the invariances a cross-modal representation must and must not have.
+Three requirements follow for any representation that spans the two modalities.
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+\textbf{Invariance to acquisition, sensitivity to scale.} The representation should
+not encode range, turbidity, or gain --- these are nuisance parameters that vary
+between visits and carry no information about the asset --- but it must preserve the
+size of a defect relative to the resolution cell, because that ratio is what
+determines detectability. The two requirements pull in opposite directions, and the
+usual augmentation recipe satisfies the first while destroying the second. The
+rendering pipeline of Chapter~\ref{ch:representation} addresses this by generating
+the same geometry across a range of $\bm{\theta}$ with $\bm{\theta}$ recorded, so
+that acquisition can be factored out while scale is retained.
+
+\textbf{Range-conditioned acoustic features.} Because cross-range resolution scales
+with range, an acoustic feature learned at one range is not the same feature at
+another. Either the network is given range explicitly, or the representation is
+learned over a range distribution wide enough to cover deployment. The first is
+cheaper and is the choice made here.
+
+\textbf{An explicit model of what the sensor cannot see.} Both modalities have
+regions where they are blind --- sonar for fine cracks, optics beyond the visibility
+limit --- and those regions are not missing data to be imputed. They are the ground
+truth for the \defer{} action, and the physical analysis in this chapter is what
+makes the visibility criterion of Chapter~\ref{ch:data} defensible rather than
+arbitrary.
+
+\keypoint{The point of the physics is not to be admired. It supplies the covariate
+record, the rendering parameters, the detectability ratio, and the reason a vacuity
+term is necessary at all.}
