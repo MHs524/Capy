@@ -1,37 +1,104 @@
 \chapter{Discussion: What the Guarantees Do and Do Not Cover}
 \label{ch:discussion}
 
-A distribution-free bound is a strong claim with narrow conditions. This chapter
-states them plainly and derives the deployment guidance that follows.
+A distribution-free bound is a strong claim with narrow conditions, and a thesis that
+reports one owes the reader a plain statement of both. This chapter states what is
+actually guaranteed, where it breaks, what an asset owner should do with it, and
+which threats to validity the thesis cannot exclude.
 
 \section{The exact content of the guarantee}
-\label{sec:ch:discussion-the-exact-content-of-the-guarantee}
+\label{sec:guarantee-content}
 
-What is bounded, over which population, and what an asset owner may and may not
-infer from it.
+Three qualifications turn the headline claim into a true one. The bound is
+\emph{marginal over the calibration distribution}, not conditional on a particular
+structure: it says that if the calibration regions and the deployment regions are
+exchangeable, then in expectation over that distribution the missed-damage rate among
+cleared regions does not exceed $\alpha$ with probability $1-\delta$. It is a
+statement about a procedure applied to samples, not a statement about any single
+surface.
+
+Second, the guarantee is on the \emph{rate}, not on the individual error. A system
+meeting a five percent bound will miss approximately one defect in twenty of the
+surface it clears, and no arrangement of the certification changes that. An asset
+owner who reads ``five percent'' as ``this structure is safe'' has misread it in a way
+the thesis should make difficult, which is why Chapter~\ref{ch:data} requires the
+missed rate to be reported beside every coverage figure rather than in a footnote.
+
+Third, the certificate assumes the rule is applied as calibrated. Any adaptation that
+changes the score distribution --- a fine-tune on new data, a threshold tweak, a change
+of backbone --- voids it until recalibration, and the code enforces this by requiring
+the calibration set to be passed explicitly rather than caching a threshold.
 
 \section{When the bound breaks}
-\label{sec:ch:discussion-when-the-bound-breaks}
+\label{sec:break}
 
-The covariate regimes where validity degrades, how the degradation is detected,
-and what the fallback should be.
+The central negative result of Chapter~\ref{ch:decision} is that reweighting by an
+acquisition covariate carries the bound across a shift in the distribution of that
+covariate and not across a change in the score--label mechanism. Under turbidity that
+degrades the defect signal while leaving intact surface nearly unchanged, both the
+plain and the weighted rule missed more than a third of defects against a five percent
+target. That is a factor of seven, not a rounding error, and it is reachable in the
+conditions where inspection matters most.
+
+The detector of \S\ref{sec:shift-detector} makes the regime visible from unlabelled
+data, and its own error rate is a quantity the thesis must report. A detector with a
+high false-negative rate is a guarantee that quietly becomes a promise again. The
+thresholds chosen for it in Chapter~\ref{ch:experiments} are therefore set
+conservatively, accepting more deferral in exchange for fewer unsignalled failures.
 
 \section{Deployment guidance}
-\label{sec:ch:discussion-deployment-guidance}
+\label{sec:deployment}
 
-Operating points by asset criticality, annotation budget, and survey cadence.
+The results support a recommendation with three tiers, and it is deliberately
+conservative at the bottom.
+
+\begin{description}[leftmargin=1.7em,itemsep=0.3em]
+\item[Critical elements.] Do not clear surface on the strength of this system alone.
+Use it to prioritise where a human looks, and treat a cleared region as a candidate
+for inspection rather than a substitute for it. The guarantee is a screening bound.
+\item[Standard elements.] Clear at a stated risk and coverage, with the detector of
+\S\ref{sec:shift-detector} gating the output, and reinspect deferred regions at the
+next opportunity. This is the operating point the thesis is designed for.
+\item[Low-consequence surface.] Clear aggressively and accept a higher deferral effort
+as the price of a tighter bound. The effort is recoverable; a missed defect is not.
+\end{description}
+
+The general rule is that the bound should be spent where the consequence is, and the
+deferral budget should be spent where the water is worst. A system that trades the
+other way --- tight bounds on clear water, loose ones in turbidity --- is optimising the
+wrong quantity, and it is what a naive accuracy objective will do.
 
 \section{Environmental and ethical footprint}
-\label{sec:ch:discussion-environmental-and-ethical-footprint}
+\label{sec:footprint}
 
-Survey cost, disturbance, data governance, and the case for not surveying
-everything.
+A survey has a cost beyond its computation. Vessel time, fuel, and the disturbance of
+a reinspection pass are real, and they are the reason deferral is modelled as effort
+rather than treated as free. The thesis is explicit that a fifth of the surface
+deferred is a fifth of the surface deferred: not a rounding, but a second boat trip.
+
+Two ethical points follow from the subject matter. Data from privately owned assets is
+usually confidential, which is why the benchmark of Chapter~\ref{ch:data} is designed
+to be releasable from public corpora and a single campaign rather than requiring a
+consortium. And a system that reports a bound invites reliance, so the reporting
+checklist of Appendix~\ref{app:protocol} exists to make the conditions attaching to the
+bound as visible as the number itself.
 
 \section{Threats to validity}
-\label{sec:ch:discussion-threats-to-validity}
+\label{sec:threats}
 
-Annotator bias, site selection, sensor ageing, and the temptation to report the
-best split.
+Five threats are named rather than mitigated by assertion. \emph{Annotator bias}: the
+label tiers of Chapter~\ref{ch:data} reduce disagreement but do not remove it, and a
+bound calibrated against one annotator's judgement inherits it. \emph{Site selection}:
+a campaign of three structures chosen for access is not a random sample of assets, so
+the transfer claim is about structures of the same kind, not about the population.
+\emph{Sensor ageing}: a bound calibrated on a new sonar unit drifts as the unit does,
+which is the mechanism shift of \S\ref{sec:break} arriving slowly. \emph{Dataset
+substitution}: if the field arm fails and the tank ladder stands in, the external
+validity of the transfer result is weaker, and the thesis says so where the claim is
+made. And the \emph{temptation to report the best split}, addressed only by declaring
+the split before the experiment, which the evidence contract of
+Appendix~\ref{app:protocol} makes a written commitment rather than an intention.
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+\keypoint{The contribution is not a claim that the system is safe. It is a claim that
+the system can be told what it does not know, and that this claim is itself
+falsifiable.}

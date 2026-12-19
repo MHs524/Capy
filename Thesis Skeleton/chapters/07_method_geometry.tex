@@ -1,40 +1,168 @@
 \chapter{Method III: Risk-Annotated Asset Models}
 \label{ch:geometry}
 
-An inspector does not consume a folder of frames; they consume an asset. This
-chapter lifts per-observation risk onto a three-dimensional model of the
-structure, so that coverage and confidence can be read together and the next
+An inspector does not consume a folder of frames; they consume an asset. A region
+cleared in one photograph is not a surface cleared on the structure, and a hundred
+well-classified images of the same corroded corner do not tell anyone whether the
+rest of the leg was ever imaged. This chapter lifts the decision of
+Chapter~\ref{ch:decision} from the image plane onto a three-dimensional model of the
+element, so that coverage and confidence are inspectable together and the next
 observation can be chosen rather than scheduled.
 
-\section{Asset-scale representation}
-\label{sec:ch:geometry-asset-scale-representation}
+The chapter is a design chapter. Its algorithms are specified precisely enough to be
+falsified, and \S\ref{sec:geom-falsify} states what would count as falsification.
+The experiments that would settle it are specified in Chapter~\ref{ch:experiments}
+and, at the time of writing, not yet run. Nothing in the thesis's central claim
+depends on this chapter; it is the integration that turns two papers into a
+programme of work on an asset.
 
-Gaussian and truncated-distance representations of a submerged element, and the
-registration assumptions each imposes.
+\section{Why asset scale changes the question}
+\label{sec:asset-scale}
 
-\section{Per-primitive risk}
-\label{sec:ch:geometry-per-primitive-risk}
+At image scale, every quantity of interest is conditional on the frame: a patch was
+cleared, given that it was observed at that range and that turbidity. At asset scale
+the conditioning becomes the problem. Three states must be distinguished, and each
+appears in this thesis at a smaller scale.
 
-Attaching a calibrated risk estimate to each primitive, propagating observation
-geometry into that estimate, and the visual grammar for showing doubt.
+\begin{description}[leftmargin=1.7em,itemsep=0.3em]
+\item[Observed and cleared.] Surface that was imaged well enough, and whose cleared
+regions are covered by a certified bound from Chapter~\ref{ch:decision}.
+\item[Observed but deferred.] Surface that was imaged, and about which the system
+declines to conclude. This is the image-scale \defer{} action, aggregated.
+\item[Unobserved.] Surface with no coverage at all: behind a member, below the
+sediment line, outside the survey path. No detector reports this, which is why it is
+the most common cause of a confident and wrong asset-level conclusion.
+\end{description}
+
+The third state is why this chapter exists. It is also the one an inspector cannot
+see in a folder of images, however good each image is.
+
+\section{Representation}
+\label{sec:asset-representation}
+
+Two representations are plausible and they trade different things. A truncated
+signed distance field gives a metrically accurate surface and a straightforward
+notion of free space and occlusion, at the cost of a resolution decision made in
+advance and a reconstruction pipeline that assumes reasonably accurate poses. A
+Gaussian splatting representation carries appearance, admits rendering from novel
+views, and is the natural companion to the renderer of
+Chapter~\ref{ch:representation}, at the cost of a less explicit surface and a memory
+footprint that grows with scene complexity rather than with area.
+
+The design here uses splatting for appearance and a distance field for coverage, and
+accepts the duplication because the two answer different questions: the distance
+field answers \emph{was this surface observed}, and the splats answer \emph{what does
+it look like}. Registration uses the pose solution of the survey, refined by
+photometric alignment against the splats; the residual is recorded per view and
+enters the risk of \S\ref{sec:risk-lifting} rather than being discarded.
+
+\section{Lifting per-observation risk}
+\label{sec:risk-lifting}
+
+Let $\mathcal{P}$ be the set of surface primitives in the model and let
+$\mathcal{O}(p)$ be the observations that see primitive $p$. Each observation $o$
+carries the quantities that the physics of Chapter~\ref{ch:physics} says determine
+detectability: range $r_o$, incidence angle $\varphi_o$, the resolution cell
+$\delta_o$ at that range, the turbidity covariate, and the decision the system
+reached on the region containing $p$ in that view.
+
+For a defect of extent $a$ on primitive $p$, the probability that observation $o$
+detects it is modelled as
+\begin{equation}
+q_o(a) = \sigma\!\left(\beta_0 + \beta_1 \log\frac{a}{\delta_o}
+  + \beta_2 \cos\varphi_o + \beta_3 \,\tau_o\right),
+\label{eq:detectability}
+\end{equation}
+where $\tau_o$ is the turbidity covariate and $\sigma$ the logistic function. The
+ratio $a/\delta_o$ is the detectability ratio of Chapter~\ref{ch:physics}, and it is
+the only term that is invariant to the choice of sensor, which is what makes a model
+fitted on one rig meaningful on another.
+
+If observations are treated as conditionally independent given the defect, the
+probability that a defect of extent $a$ present on $p$ is missed by every view is
+\begin{equation}
+M_p(a) = \prod_{o\in\mathcal{O}(p)} \bigl(1 - q_o(a)\bigr),
+\label{eq:missed}
+\end{equation}
+and the risk attached to the primitive is the worst miss probability over the defect
+sizes that matter for maintenance,
+\begin{equation}
+R_p = \max_{a \in \mathcal{A}_{\mathrm{crit}}} M_p(a).
+\label{eq:primitive-risk}
+\end{equation}
+
+The independence assumption in Equation~\eqref{eq:missed} is optimistic: two views
+from the same station share an illumination and a turbidity. The thesis does not
+defend it. It is corrected empirically by inflating $M_p$ with the residual
+correlation estimated from repeated visits, and the inflation factor is reported
+rather than folded silently into a tuning constant.
 
 \section{Coverage as a first-class quantity}
-\label{sec:ch:geometry-coverage-as-a-first-class-quantity}
+\label{sec:coverage}
 
-Distinguishing observed, unobserved, and uninformative surface, which is the
-three-dimensional analogue of the thesis's central distinction.
+Equation~\eqref{eq:primitive-risk} is undefined when $\mathcal{O}(p)$ is empty, and
+that is not a numerical inconvenience: it is the unobserved state, and it deserves
+the worst possible risk rather than an undefined one. The model therefore assigns
+$R_p = \alpha_{\max}$ to unobserved primitives and renders them distinctly, so that a
+map of the asset shows three things at once: where the system cleared surface, where
+it declined, and where nobody looked.
 
-\section{Next-best-view by expected risk reduction}
-\label{sec:ch:geometry-next-best-view-by-expected-risk-reduction}
+This is the same three-way distinction as Equation~\eqref{eq:rule-form}, lifted by one
+dimension. The correspondence is not decorative. It means the calibration of
+Chapter~\ref{ch:decision} carries over with the substitution of surface area for
+region count, and the certified missed rate becomes an area-weighted statement about
+the element.
 
-An acquisition policy that spends survey time where the risk bound is weakest;
-simulated comparison against lawnmower and operator-driven paths.
+\section{Choosing the next observation}
+\label{sec:nbv}
+
+Given a model with per-primitive risk and a vehicle with a finite survey budget, the
+natural objective is to reduce the expected risk remaining on the asset,
+\begin{equation}
+J(\pi) = \int_{\mathcal{P}} R_p \,\mathrm{d}A
+\label{eq:asset-objective}
+\end{equation}
+over candidate viewpoints $\pi$. The expected reduction from a candidate view is the
+integral of the risk it would retire, weighted by the probability that the view
+actually observes each primitive given the pose uncertainty and the occlusion
+geometry,
+\begin{equation}
+\Delta J(\pi) = \int_{\mathcal{P}} R_p \, \Prob\bigl(p \text{ visible from } \pi\bigr)
+\, \bigl(1 - M_p(\cdot \mid \pi)\bigr) \,\mathrm{d}A .
+\label{eq:nbv}
+\end{equation}
+
+The policy is greedy in $\Delta J$ with a travel-cost term, and it is compared in
+Chapter~\ref{ch:experiments} against a lawnmower path and an operator-driven path on
+the same asset. The comparison is the point: a next-best-view policy that does not
+beat a lawnmower on risk per minute of survey is not worth its complexity, and it
+would be easy to publish one that appears to win by measuring risk per view instead.
 
 \section{Change between visits}
-\label{sec:ch:geometry-change-between-visits}
+\label{sec:change}
 
-Aligning two surveys of the same element, separating real change from
-acquisition drift, and reporting change with its own uncertainty.
+Inspection is repeated, and the interesting question is usually difference rather
+than state. Two surveys of the same element must be aligned before they can be
+subtracted, and the alignment error is comparable to the change being sought: a few
+millimetres of registration residual is the same order as the growth of a spall over
+a year. The model therefore reports change with its own uncertainty and refuses to
+report a change smaller than the combined registration and reconstruction error,
+which is the asset-scale analogue of declining to answer.
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: planned; candidate third paper Target length for this chapter: see the page budget in the research plan.\end{quote}
+\section{What would falsify this chapter}
+\label{sec:geom-falsify}
+
+Three claims are load-bearing and each has a cheap test. First, that the
+detectability model of Equation~\eqref{eq:detectability} predicts which primitives
+are found: falsified if a model fitted on one rig fails to order the primitives of
+another by observed detection rate. Second, that area-weighted risk is a better
+survey objective than frame-level accuracy: falsified if the next-best-view policy of
+\S\ref{sec:nbv} does not reduce integrated risk per survey minute against a lawnmower
+on the same element. Third, that the three-state map changes what an inspector does:
+falsified if inspectors shown the risk-annotated model make the same decisions as
+inspectors shown the images alone, which is the study specified in
+Chapter~\ref{ch:experiments}.
+
+\keypoint{A cleared surface on an asset is a claim about area, not about frames. The
+contribution of this chapter is to make that claim expressible, and to make the
+unobserved part of the structure impossible to omit from the picture.}

@@ -1,30 +1,76 @@
 \chapter{Conclusion}
 \label{ch:conclusion}
 
-The thesis closes by returning to the sentence it opened with: a negative
-finding is ambiguous, and an inspection system that cannot express that ambiguity
-cannot be trusted with a decision.
+The thesis began with a sentence an inspector would recognise: a survey that reports
+no damage has told you either that the surface is intact or that it could not see.
+This chapter states what has been established, what would overturn it, and what
+remains open.
 
 \section{Summary of contributions}
-\label{sec:ch:conclusion-summary-of-contributions}
+\label{sec:summary}
 
-Four claims, each with the evidence that supports it.
+The first contribution is a \emph{defect-level benchmark with a covariate record}
+(Chapter~\ref{ch:data}). Paired optical--acoustic corpora exist at scene level; the
+thesis adds defect labels, an \emph{uninformative} tier that grounds the defer action,
+the acquisition covariates that make a shift measurable, three transfer splits, and an
+obligation list a submission must meet to be comparable. Its argument is that a
+leaderboard rewarding accuracy rewards a system that answers everything and hides its
+failures.
+
+The second is \emph{physics-grounded cross-modal pretraining}
+(Chapter~\ref{ch:representation}), whose claim is a label-efficiency curve: a
+representation learned from rendered pairs should reach the accuracy of supervised
+training with fewer real pairs, and should transfer to a site and a sensor it never
+saw. That claim is testable and has not yet been tested, which the thesis says
+plainly rather than implying otherwise.
+
+The third is the \emph{certified three-way decision} (Chapter~\ref{ch:decision}). A
+rule that clears, flags, or defers, with a finite-sample bound on the missed-damage
+rate among cleared regions; a measured account of the calibration sample such a bound
+requires; and the boundary result that reweighting corrects the estimate of a shifted
+risk but cannot repair a change in the score--label mechanism, where the bound fails
+by a factor of seven. This is the thesis's most defensible contribution because it is
+the one that includes its own refutation.
+
+The fourth is the \emph{risk-annotated asset model} (Chapter~\ref{ch:geometry}), which
+lifts per-observation risk onto the structure, makes unobserved surface a first-class
+quantity, and chooses the next observation by expected risk reduction. It is a design
+whose tests are specified and not yet run.
 
 \section{What would change the conclusions}
-\label{sec:ch:conclusion-what-would-change-the-conclusions}
+\label{sec:falsifiers}
 
-The observations or results that would falsify each contribution.
+The decision result would be weakened if the shift detector proved unable to
+distinguish the regime in which the bound holds from the regime in which it does not,
+since the system then could not know when to withdraw its guarantee. It would be
+strengthened, and the paper considerably better, if test-time recalibration recovered
+part of the lost bound under mechanism shift --- a possibility the current results make
+plausible but do not demonstrate.
+
+The representation claim would be refuted if pretraining on rendered pairs did not beat
+pretraining on real weakly-paired data at equal label budget. That is the comparison
+Chapter~\ref{ch:experiments} must run, and a negative result there is publishable and
+would reorder the thesis's emphasis rather than invalidate it.
 
 \section{Open problems}
-\label{sec:ch:conclusion-open-problems}
+\label{sec:open-problems}
 
-Cross-modal retrieval for inspection records, long-term drift across a decade of
-surveys, and the governance of risk-bounded automation on safety-critical assets.
+Three problems are visible from here and none is closed. \emph{Retrieval}: matching an
+optical record of a defect to its acoustic observation, and a present observation to
+its predecessor from three years ago, needs an embedding robust to the appearance gap
+and evaluated on rare defects rather than common ones. \emph{Decade-scale drift}: a
+model calibrated in one year is obsolete in another, and maintaining an evidence base
+across equipment and condition changes is as much a data-management problem as a
+learning one. \emph{Governance}: a bound with conditions is only useful if the
+conditions travel with the number, which is a reporting-standard problem before it is
+a technical one.
 
 \section{Final remarks}
-\label{sec:ch:conclusion-final-remarks}
+\label{sec:final}
 
-A short statement of what decision-grade underwater perception requires.
-
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+Decision-grade underwater perception is not a matter of a better detector. It requires
+a benchmark that measures the decision rather than the picture, a representation that
+learns what light and sound share rather than what each shows on its own, a bound that
+survives a change of water or is withdrawn when it cannot, and a map of the asset that
+shows where nobody looked. Each of those is a chapter here, and each is testable. The
+thesis's claim is that they are the right four, not that they are finished.
