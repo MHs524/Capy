@@ -8,9 +8,13 @@ CPU in seconds.
 ```
 mhs/decisions/risk_control.py   three-way decisions with a certified missed-damage rate
 mhs/metrics/calibration.py      ECE, reliability curves, Brier score
+mhs/eval/splits.py              site-, sensor- and visibility-held-out splits that cannot leak
+mhs/eval/metrics.py             defect-level metrics and the three-way Pareto front
+mhs/eval/aggregate.py           cluster bootstrap over structures, not over regions
+mhs/eval/report.py              LaTeX tables generated from artefacts, escaped
 data/manifest.json              the corpus register, with what still needs auditing
 scripts/audit_datasets.py       prints that register and the open items
-tests/                          12 tests, all CPU, all deterministic
+tests/                          24 tests, all CPU, all deterministic
 ```
 
 ```sh
