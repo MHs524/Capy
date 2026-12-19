@@ -1,46 +1,227 @@
 \chapter{Related Work and the Two Open Gaps}
 \label{ch:related}
 
-The literature splits into four communities that rarely cite one another:
-underwater optics and restoration, sonar perception, infrastructure inspection,
-and uncertainty quantification. This chapter reviews each and then states the two
-gaps that survive the review.
+The literature that bears on this thesis lives in four communities that rarely
+cite one another: underwater optics and restoration, sonar perception,
+infrastructure inspection, and uncertainty quantification. Each has solved part of
+the problem and each has institutionalised an assumption that the other three
+break. This chapter reviews them in turn, states what each contributes, and then
+does the only thing a review is for: it locates the two gaps that survive the
+combination, and names the chapter that closes each.
 
 \section{Underwater optical restoration and enhancement}
-\label{sec:ch:related-underwater-optical-restoration-and-enhancement}
+\label{sec:rel-optics}
 
-Physical-model and learning-based restoration, their evaluation problem, and
-why restored appearance is not the same as usable evidence.
+Underwater images are degraded by a process that is well modelled and hard to
+invert. The classical account separates light that reaches the camera after a
+single scattering event from light scattered into the path by the medium, giving
+the familiar decomposition of an observed image into a transmitted scene term and
+a veiling-light term attenuated by a transmission map \citep{jaffe1990,
+mcglamery1980}. The model is simple; the parameters are not observable from a
+single image without assumptions.
+
+Two research lines attack the inversion. The first estimates the water
+parameters physically, either from a colour chart or from the statistics of the
+image itself, and reconstructs the scene radiance; Sea-thru is the clearest
+statement of this programme and it also makes plain why it is fragile, since it
+needs multiple views and a range estimate \citep{seaThru2019}. The second learns a
+mapping from degraded to restored appearance, usually on paired synthetic data or
+unpaired real data, and reports gains on perceptual and full-reference metrics
+\citep{uieb2020}. The benchmark that underpins the second line, UIEB, is also its
+main limitation: the reference images are the target of a style transfer as much
+as a physical inversion, and a method can improve every reported metric while
+making a defect less visible, because the metrics reward contrast and colour
+plausibility rather than evidentiary content.
+
+That last point is the thesis's first quarrel with this literature. Restoration
+is treated as an end, evaluated by image-quality measures, when the quantity that
+matters is whether a defect that was marginal before restoration is decidable
+after it. Chapter~\ref{ch:representation} therefore uses restoration only as a
+warm start and as an augmentation source, and evaluates it by its effect on the
+downstream decision rather than by its own metrics.
+
+Stereo and pose-annotated datasets have changed what is possible here. SQUID
+supplies quantitative stereo imagery for evaluating restoration against real
+geometry \citep{squid2020}, and UWBundle supplies geometry and pose for
+three-dimensional reconstruction \citep{uwbundle2017}. Both matter for
+Chapter~\ref{ch:geometry}, and both are optical only, which is the recurring
+shape of this literature.
 
 \section{Sonar perception and optical--acoustic fusion}
-\label{sec:ch:related-sonar-perception-and-optical-acoustic-fusion}
+\label{sec:rel-sonar}
 
-Detection and segmentation on forward-looking and side-scan data, the growing
-paired RGB--sonar corpus, and the feature-fusion track that dominates 2022--2026.
+Imaging sonar solves the range problem that optics cannot. Forward-looking sonar
+returns an azimuth--range image in which a target is a bright return whose shape
+is measurable and whose texture is largely absent; side-scan sonar returns a
+swath in which the geometry of a pipeline or a scour is legible and the surface is
+not. The perception literature on these images has converged on detection and
+segmentation architectures borrowed from optical vision, with adjustments for the
+aspect ratio, the multiplicative speckle, and the extreme class imbalance of a
+return in which most pixels are water.
+
+The interesting development for this thesis is the arrival of \emph{paired}
+optical--acoustic data. RGBS50 supplies fifty time-aligned RGB--sonar sequences
+with more than eighty-seven thousand annotated boxes, together with a tracker that
+handles the spatial misalignment between the modalities by cross-attention
+\citep{rgbs50_2024}. Its more consequential contribution is a training trick:
+convert RGB images into sonar-like saliency images to manufacture pseudo-pairs
+when real ones are scarce. RGBS2K extends the paired corpus to nearly two thousand
+synchronised pairs with ten semantic classes \citep{rgbs2k2026}. Both are
+scene-level. Neither carries a defect label, a range record, or a visibility
+annotation, and neither is about a structure.
+
+This is the thesis's second quarrel. The paired-data problem is being solved for
+scene understanding and remains open for inspection, where the label of interest
+is rare, small, and defined by an engineering criterion rather than by an object
+category. SRST also sets the bar that any simulation-based method must clear:
+converting appearance is cheap, and a physics-grounded renderer that does not beat
+it on transfer has not earned its complexity. Chapter~\ref{ch:representation}
+takes that bar seriously and reports the comparison.
 
 \section{Deep learning for underwater concrete damage}
-\label{sec:ch:related-deep-learning-for-underwater-concrete-damage}
+\label{sec:rel-damage}
 
-The sonar-and-camera literature on bridge piers, including the sequential
-screen-then-confirm workflows that motivate the two-paper structure.
+The inspection literature is the most directly competitive, and the last three
+years have closed most of the obvious ground. Sonar with a deep convolutional
+network was applied to bridge substructures early \citep{aei2022sonar}. Local
+damage detection on underwater structures followed at higher sonar resolution
+\citep{autcon2024sonar}, then a two-step workflow in which sonar screens a pier and
+a camera confirms the candidate, with deep learning at both stages
+\citep{sun2025two}. Sonar-only spall segmentation with an auxiliary loss and a
+dynamic training schedule appeared the following year
+\citep{oceaneng2026spall}. Fusion of segmentation with three-dimensional point
+clouds has also been reported for underwater bridge surfaces.
+
+Read as a body, this literature establishes three things. Camera and sonar are
+complementary in the way practitioners believed; a sequential screen-then-confirm
+workflow is workable on a real asset; and spalling is segmentable from sonar alone
+with a good enough training recipe. It also establishes, implicitly, that the
+field has been optimising accuracy on a handful of sites. None of these papers
+reports a bound on the rate at which it misses damage, a calibration-set size, a
+transfer test to a structure held out of development, or a statement of the
+conditions under which its detector should not be trusted.
+
+That absence is not an oversight so much as a disciplinary boundary: civil
+engineering venues reward demonstrated detection on a real asset, and the
+machinery for quantifying what a detector does not know lives in a different
+community. The thesis sits deliberately on the boundary, and
+Chapter~\ref{ch:decision} is where it pays the price for doing so, since a bound
+that fails under turbidity has to be reported as failing.
 
 \section{Foundation models and efficient adaptation}
-\label{sec:ch:related-foundation-models-and-efficient-adaptation}
+\label{sec:rel-foundation}
 
-Frozen visual backbones, promptable segmentation, low-rank adaptation, and what
-transfers when the target domain is turbid water rather than natural images.
+The second half of the decade changed what a small-data project can assume. Frozen
+visual backbones trained at scale transfer to domains far from their training
+distribution, and low-rank or adapter-based tuning extracts most of the benefit at
+a small fraction of the parameter cost \citep{dinov3_2025}. Promptable
+segmentation turned annotation itself into a model-assisted activity: a click
+produces a mask, an annotator corrects it, and the cost per labelled region falls
+by an order of magnitude \citep{sam2_2024}. For a thesis whose binding constraint
+is the number of labelled regions (Chapter~\ref{ch:decision}), these are not
+conveniences but enablers.
+
+Two caveats matter. Foundation features are trained on images formed in air, and
+the statistics of a turbid underwater scene are not a small perturbation of that
+distribution; whether frozen features survive the gap is an empirical question that
+Chapter~\ref{ch:representation} answers with a label-efficiency curve rather than
+an assertion. And the efficient sequence models that suit long, narrow sonar
+returns \citep{mamba2023} are architectural proposals without an inspection
+literature behind them, so their use here is a hypothesis to be tested against
+convolutional and attention baselines rather than an assumption.
 
 \section{Uncertainty, calibration, and selective prediction}
-\label{sec:ch:related-uncertainty-calibration-and-selective-prediction}
+\label{sec:rel-uncertainty}
 
-Evidential and ensemble uncertainty, conformal prediction and risk control, and
-the exchangeability assumption that underwater acquisition violates.
+The final community supplies the tools this thesis turns into a decision.
+Selective classification introduced the risk--coverage curve and the idea that a
+model may decline to answer \citep{selective2017}. Evidential deep learning
+replaced the softmax with a Dirichlet posterior whose parameters carry evidence
+rather than preference, which is what makes \emph{absence of evidence} expressible
+at all \citep{evidential2018}. Conformal prediction supplied distribution-free
+guarantees from exchangeability alone \citep{vovk2005}, and risk control extended
+them from coverage to an arbitrary bounded loss, including guarantees at a chosen
+level in finite samples \citep{angelopoulos2024crc}.
 
-\section{The gap table}
-\label{sec:ch:related-the-gap-table}
+What this literature has not done is confront a deployment distribution that
+changes between calibration and test in a way that is measurable but not
+enumerable. Weighted conformal prediction handles covariate shift and is the right
+starting point; the open question is how far it reaches when the shift changes the
+relationship between the score and the label rather than the distribution of the
+covariate. Chapter~\ref{ch:decision} answers that question with a counterexample
+in which a five percent target is missed by more than a factor of four, and draws
+the methodological consequence: risk control needs a detector that can withdraw
+its own guarantee.
 
-A single table: what exists, what it cannot do, and which thesis chapter closes
-which row. This table is reproduced in modified form in both papers.
+\section{Physics-grounded rendering}
+\label{sec:rel-rendering}
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+Between optics and learning sits a third line that this thesis leans on. Neural
+radiance fields parameterised by the water column can reconstruct a scene and
+render it under changed water conditions \citep{seaThruNeRF2023}; Gaussian
+Gaussian-splatting variants have since made the same idea fast enough for sparse
+views, and the underwater adaptations of the last two years are numerous enough
+that they are no longer separately notable; the physics-aware variants differ
+mainly in how they parameterise attenuation and veiling light, not in what they
+enable. For an inspection thesis these are not reconstruction results but a
+supervision source: a scene whose geometry and water parameters are known can be
+rendered at any range and turbidity, and the acoustic branch can be simulated
+against the same geometry \citep{bellhop2011, arlpy2020}.
+
+The literature treats these renderers as ends. Chapter~\ref{ch:representation}
+treats them as a means, with a validity criterion attached: a rendered pair must
+match a real tank capture on the quantities the physics predicts --- colour
+attenuation with range, contrast loss with turbidity, speckle statistics in the
+acoustic branch --- or it is not a training signal.
+
+\section{The two open gaps}
+\label{sec:gap-table}
+
+Table~\ref{tab:gaps} states the position of the thesis against the four
+communities. The left column is what exists and is cited; the middle column is what
+the combination cannot do; the right column is where this thesis tries to close it.
+The two rows that no cited work addresses are the thesis's contribution, and the
+rest are the foundation it stands on.
+
+\begin{table}[htbp]
+\centering
+\caption{What the literature establishes, what it cannot do, and which chapter
+addresses the difference.}
+\label{tab:gaps}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.4cm}L{4.9cm}Y L{1.5cm}}
+\toprule
+\textbf{Established} & \textbf{What it cannot do} & \textbf{Response} & \textbf{Ch.} \\
+\midrule
+Water-column models and restoration benchmarks \citep{jaffe1990, uieb2020, seaThru2019} &
+Restoration is scored by image quality; no link from restoration to a decision &
+Restoration enters only as warm start and augmentation, evaluated downstream &
+\ref{ch:representation} \\
+Paired RGB--sonar corpora and cross-modal trackers \citep{rgbs50_2024, rgbs2k2026} &
+Scene-level labels, no defect, no range or visibility record, no structure &
+A defect-level benchmark with a covariate record and three transfer splits &
+\ref{ch:data} \\
+Sonar and camera workflows for underwater damage \citep{aei2022sonar, autcon2024sonar, sun2025two, oceaneng2026spall} &
+Accuracy on a few sites; no bound on missed damage, no held-out structure &
+Risk-controlled decisions validated on held-out structures &
+\ref{ch:decision}, \ref{ch:experiments} \\
+Conformal prediction and risk control \citep{vovk2005, angelopoulos2024crc} &
+Guarantees assume exchangeability; no account of a mechanism change under water &
+Weighted calibration, a measured boundary, and a shift detector that withdraws the guarantee &
+\ref{ch:decision} \\
+Neural rendering of the water column \citep{seaThruNeRF2023} &
+Reconstruction is the end; no acoustic branch, no defect-level supervision &
+Rendered pairs as cross-modal supervision, with a plausibility protocol &
+\ref{ch:representation} \\
+Foundation features and promptable segmentation \citep{dinov3_2025, sam2_2024} &
+Trained in air; transfer to turbid scenes unquantified &
+Label-efficiency curves against convolutional and attention baselines &
+\ref{ch:representation}, \ref{ch:experiments} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\keypoint{The thesis does not claim that any one of these communities is wrong. It
+claims that their combination leaves two things untested --- how much paired
+supervision a cross-modal representation needs, and what a guarantee is worth when
+the water changes --- and that both can be measured.}
