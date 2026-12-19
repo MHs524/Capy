@@ -46,6 +46,7 @@
 
 \RequirePackage{setspace}
 \onehalfspacing
+\setlength{\emergencystretch}{1.5em}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.45em}
 \raggedbottom

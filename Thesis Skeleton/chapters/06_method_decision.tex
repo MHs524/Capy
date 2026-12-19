@@ -1,45 +1,261 @@
 \chapter{Method II: Risk-Controlled Selective Detection}
 \label{ch:decision}
 
-This chapter converts a detector into a decision procedure. The device is a
-calibrated score, a risk bound that survives a change of water, and an action set
-that includes the honest answer.
+This chapter converts a detector into a decision procedure. The device is three
+things together: a score that separates absence of evidence from evidence of
+absence, a certificate that bounds the missed-damage rate over the regions the
+system clears, and an explicit third action for the cases where the certificate
+does not hold. The first two are constructive. The third is what makes the chapter
+honest, because the certificate fails in a regime that is reachable in the field,
+and the system must be able to say so.
+
+The chapter draws on the journal article prepared as Paper~2. The decision layer
+described here is implemented in \texttt{code/mhs/decisions/risk\_control.py},
+with the measurements of \S\ref{sec:decision-results} reproduced by its test
+suite.
 
 \section{From detection to decision}
-\label{sec:ch:decision-from-detection-to-decision}
+\label{sec:det-to-dec}
 
-The cost structure of inspection: a missed defect, a false alarm, and a
-reinspection, and why the third is not a failure of the system.
+An inspection decision has three possible outcomes and three costs. Clearing a
+surface saves a reinspection. Flagging damage triggers a repair assessment. The
+third outcome --- remission to a human --- costs a second pass over the same
+surface, and it is the action that the detection literature does not model, even
+though it is what an inspector actually does when the water is bad.
 
-\section{Evidential segmentation}
-\label{sec:ch:decision-evidential-segmentation}
+Two properties follow, and both are departures from the standard framing. First,
+abstention is not free, so a risk--coverage curve is an incomplete description:
+two rules with the same risk and the same coverage can differ substantially in how
+much reinspection they demand. The object of evaluation is therefore a
+three-way front over risk, coverage, and deferral effort. Second, the quantity
+worth bounding is not marginal coverage but the missed-damage rate among cleared
+regions, because an asset owner is exposed only to what the system cleared.
 
-A Dirichlet head that separates absence of evidence from conflicting evidence,
-its loss, and the pathologies it removes relative to a softmax baseline.
+\begin{definition}[Admissible rule]
+\label{def:admissible}
+A rule $g$ that maps each observation to one of the three actions is
+admissible at level $\alpha$ for a deployment distribution $\mathcal{Q}$ if
+\begin{equation}
+R(g)=\Prob_{\mathcal{Q}}\bigl(y=1 \mid g(x)=\text{no damage}\bigr)\le\alpha .
+\label{eq:admissible}
+\end{equation}
+\end{definition}
 
-\section{Conformal risk control with three actions}
-\label{sec:ch:decision-conformal-risk-control-with-three-actions}
+The rule is restricted to the threshold form of Equation~\eqref{eq:rule-form},
+which keeps the calibration problem one-dimensional and the guarantee auditable.
 
-The bound, the sample-splitting protocol, the choice of the risk functional
-(missed-defect rate, not marginal coverage), and the guarantee statement.
+\begin{equation}
+g(x)=
+\begin{cases}
+\text{damage}, & s(x)\ge\lambda_{\mathrm{d}},\\
+\text{no damage}, & s(x)<\lambda_{\mathrm{c}},\\
+\defer, & \text{otherwise}.
+\end{cases}
+\label{eq:rule-form}
+\end{equation}
 
-\section{Validity under water-condition shift}
-\label{sec:ch:decision-validity-under-water-condition-shift}
+\section{An evidential head}
+\label{sec:evidential-head}
 
-Why exchangeability fails, weighting by measurable acquisition covariates, and
-an adaptive scheme that re-estimates the threshold online.
+The distinction the \defer{} action requires is between \emph{absence of evidence}
+and \emph{evidence of absence}. A softmax head cannot express it. A region
+obscured by turbidity and a region that is genuinely intact both produce a
+confident low probability, because the network was trained to put probability mass
+somewhere and the only available somewhere is the negative class. The failure is
+systematic, and it is exactly correlated with the condition that matters.
 
-\section{Coverage--risk--availability front}
-\label{sec:ch:decision-coverage-risk-availability-front}
+The head therefore outputs evidence $e=(e_0,e_1)\ge 0$ in place of logits, with a
+Dirichlet posterior $\mathrm{Dir}(\alpha_0,\alpha_1)$, $\alpha_k=e_k+1$. The
+predictive probability and the vacuity of the belief are
+\begin{equation}
+\hat p=\frac{e_1}{e_0+e_1+2},\qquad
+u=\frac{2}{e_0+e_1+2},
+\label{eq:evidential}
+\end{equation}
+where $u$ is the mass the model has not committed to either class. Two diagnostics
+follow from the same quantity: vacuity, which is high when there is no evidence,
+and dissonance, which is high when the two classes receive conflicting evidence
+and is computed from the belief masses. The decision layer consumes $\hat p$ as its
+score; $u$ and the dissonance enter the shift analysis of
+\S\ref{sec:shift-detector} as diagnostics, because a rise in mean vacuity across a
+survey is an early signal that the water has changed.
 
-The three-way trade-off as the object of evaluation, and the operating points an
-asset owner can actually choose between.
+Training minimises the Dirichlet negative log-likelihood with a Kullback--Leibler
+term towards the uniform belief on the classes not present, which penalises
+confident errors without rewarding silence. The regulariser is what prevents the
+degenerate solution in which vacuity rises everywhere and the system becomes
+uniformly useless but never wrong.
 
-\section{Test-time adaptation to a new sensor}
-\label{sec:ch:decision-test-time-adaptation-to-a-new-sensor}
+\section{Certifying the cleared set}
+\label{sec:certify}
 
-Label-free adaptation when the sonar unit is replaced mid-programme, and the
-effect on the bound.
+Fix a target $\alpha$ and a confidence level $1-\delta$. For a candidate clear
+threshold $\lambda$, let $\mathcal{C}(\lambda)=\{i:s_i<\lambda\}$ be the cleared
+calibration regions, $n(\lambda)=|\mathcal{C}(\lambda)|$, and
+$k(\lambda)=|\{i\in\mathcal{C}(\lambda):y_i=1\}|$. The missed rate on that set is
+a binomial proportion, and its one-sided Clopper--Pearson bound
+$U(k,n,\delta')$ holds with probability $1-\delta'$ under exchangeability.
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline plus Paper 2 skeleton in Papers/paper2\_riskcontrol Target length for this chapter: see the page budget in the research plan.\end{quote}
+Evaluating $U$ at a single threshold gives a certificate for a rule chosen in
+advance. The rule here is chosen \emph{after} seeing the data, so the certificate
+must hold for the threshold actually selected. The procedure evaluates $U$ at
+$\delta'=\delta/m$ over $m$ candidate thresholds and applies a union bound, which
+is conservative and requires no assumption about the dependence between
+candidates:
+
+\begin{enumerate}[label=\textbf{S\arabic*.},itemsep=0.25em]
+\item Form a candidate grid of at most four hundred quantiles of the calibration
+scores.
+\item For each candidate in increasing order with $n(\lambda)\ge n_{\min}$,
+compute $U\bigl(k(\lambda),n(\lambda),\delta/m\bigr)$.
+\item Return the largest candidate whose bound does not exceed $\alpha$ as
+$\lambda_{\mathrm{c}}$. If no candidate qualifies, return
+$\lambda_{\mathrm{c}}=-\infty$.
+\item Set $\lambda_{\mathrm{d}}$ from the conformal order statistic of the negative
+scores at a false-alarm level $\beta$, so that flagging carries its own marginal
+guarantee.
+\end{enumerate}
+
+Step three is the part practitioners are tempted to soften, and it should not be.
+A rule that clears nothing is the correct output when the calibration sample cannot
+support the claim: it defers every region to a human, which is expensive and true.
+Reporting a threshold with no warrant behind it is cheap and false.
+
+\section{What the certificate costs}
+\label{sec:decision-results}
+
+The bound is a property of the procedure, not of the network, so it can be studied
+in isolation on scores whose distributions are known exactly. Table~\ref{tab:cal-size}
+reports a synthetic calibration study at a five percent target and ninety percent
+confidence, with defect scores drawn from $\mathcal{N}(0.9,1)$ and intact scores
+from $\mathcal{N}(-0.6,1)$ at thirty percent prevalence.
+
+\begin{table}[htbp]
+\centering
+\caption{Calibration sample required for a certificate at $\alpha=0.05$,
+$\delta=0.1$, on synthetic scores. Coverage is measured on a held-out sample of
+twenty thousand regions. The procedure is conservative throughout, as a
+simultaneous bound should be.}
+\label{tab:cal-size}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Calibration regions} & \textbf{Coverage} & \textbf{Realised missed rate} & \textbf{Certified} \\
+\midrule
+1{,}000 & 0.000 & --- & no \\
+2{,}000 & 0.000 & --- & no \\
+5{,}000 & 0.195 & 0.030 & yes \\
+10{,}000 & 0.256 & 0.035 & yes \\
+20{,}000 & 0.301 & 0.043 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two conclusions follow, and the first is a planning constraint rather than a
+result. At a five percent target, two thousand labelled regions certify nothing at
+all; the annotation budget is a design variable of the same rank as the
+architecture. The second conclusion is about where the conservatism comes from. At
+these sample sizes the multiplicity correction over four hundred candidates is not
+what binds: the sample size is. A thesis that reported only the coverage of its
+preferred operating point would hide both facts.
+
+\section{The boundary of reweighting}
+\label{sec:boundary-ch}
+
+Between surveys the acquisition distribution moves. Weighted conformal prediction
+is the standard remedy: reweight the calibration sample by the estimated density
+ratio $w(r)=q(r)/p(r)$ of an acquisition covariate, and validity is retained while
+the variance grows with the dispersion of $w$. With the covariate record of
+Chapter~\ref{ch:data} this is directly applicable, and it works:
+
+\begin{itemize}
+\item With a common attenuation applied to damaged and intact regions, the
+deployment rate at a fixed threshold moves from $0.085$ in the calibration
+distribution to $0.075$ in deployment. The plain estimate stays at $0.085$; the
+weighted estimate lands at $0.078$, within a third of a percentage point of the
+truth.
+\end{itemize}
+
+The remedy has a boundary, and stating it exactly is the contribution of this
+section. Reweighting changes which calibration regions count; it does not change
+the conditional distribution $p(s\mid y,r)$. If a change of water degrades the
+score of damaged and intact regions alike, weighting corrects the estimate and the
+bound survives. If it destroys the defect signal while leaving intact surface
+nearly unchanged --- because spalling loses its edge contrast under turbidity while
+a flat sound surface still returns a clean echo --- then the shifted quantity is
+$p(s\mid y)$, and no choice of weights recovers Definition~\ref{def:admissible}.
+
+\begin{table}[htbp]
+\centering
+\caption{Label-mechanism shift: turbidity destroys the defect signal while intact
+surface is nearly unchanged. Both rules are calibrated at $\alpha=0.05$ and
+evaluated on a shifted sample of nine thousand regions.}
+\label{tab:boundary}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Rule} & \textbf{Coverage} & \textbf{Realised missed rate} & \textbf{Target} \\
+\midrule
+Plain calibration & 0.748 & 0.372 & 0.05 \\
+Covariate-weighted & 0.658 & 0.403 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:boundary} is the central negative result of the chapter. Under a
+mechanism change both rules clear two thirds to three quarters of a turbid surface
+and miss more than a third of its defects against a five percent promise. The
+weighted rule is not better than the plain one and is slightly worse, because it
+corrects a distribution that was not the problem.
+
+\keypoint{A bound that holds in the laboratory and fails silently in turbid water
+is worse than no bound, because it invites an asset owner to trust a cleared
+surface. The remainder of this chapter is about making that failure visible.}
+
+\section{Detecting the regime where the bound is void}
+\label{sec:shift-detector}
+
+The failure of Table~\ref{tab:boundary} is invisible from labelled data, since in
+deployment there are no labels. It is not invisible from unlabelled data. Two
+statistics are computed per survey:
+
+\begin{enumerate}
+\item the maximum mean discrepancy between the calibration and deployment
+distributions of the acquisition covariates $r$;
+\item the same statistic on the score distribution $s$ within covariate bins.
+\end{enumerate}
+
+The first detects the regime where weighting is sound and required. The second
+detects the regime where the score--label mechanism has moved, which voids the
+certificate regardless of weighting. When the second statistic fires, the system
+withholds the guarantee for the affected covariate bins and defers them: it
+declares ignorance rather than absence, which is the honest output and the one the
+three-action rule can express.
+
+A rise in mean vacuity across a survey, computed from
+Equation~\eqref{eq:evidential}, serves as a third, cheaper diagnostic. It is
+correlated with the second statistic but available without a reference sample,
+which makes it the practical trigger on a vehicle with limited compute.
+
+\section{Recalibration without labels}
+\label{sec:tta-ch}
+
+When the detector itself is at fault --- a replaced sonar unit, a changed gain
+curve, a fouled lens --- part of the mechanism shift can be undone without labels,
+by entropy minimisation and augmentation consistency on the deployment batch,
+followed by recalibration of $\lambda_{\mathrm{c}}$ on a small labelled sample from
+the new regime when one becomes available. Adaptation narrows the gap. It does not
+restore the certificate, and the detector of \S\ref{sec:shift-detector} continues
+to gate the output, which is the difference between adapting and pretending.
+
+\section{What this chapter does not solve}
+\label{sec:dec-limits}
+
+Three limits are stated rather than buried. The certificate is marginal over the
+calibration distribution, so it says nothing about a single structure whose
+casting differs from everything in the calibration set. The covariate record is a
+proxy set, and a shift in a quantity nobody recorded is undetectable by
+construction. And the negative result of \S\ref{sec:boundary-ch} means that the
+system's guarantee is conditional on a diagnostic that can itself fail, so the
+thesis reports the detector's own false-negative rate in
+Chapter~\ref{ch:experiments} rather than asserting that it never misses.

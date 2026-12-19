@@ -45,12 +45,15 @@ anyone.
 
 ## Filling order, by which the thesis becomes writable
 
-1. `chapters/04_data.tex` — the corpus audit and annotation protocol. Everything
-   downstream depends on it, and it can be written in month one.
-2. `chapters/03_related.tex` — the gap table already exists in the plan
+1. `chapters/04_data.tex` — **written** (4 pp). Corpus register with its audit
+   column, three label tiers, the acquisition covariate record, the three splits,
+   the tank degradation ladder, the field campaign, and the benchmark obligations.
+2. `chapters/03_related.tex` — next. The gap table already exists in the plan
    (Chapter 3); port it and cite it properly.
-3. `chapters/05_method_representation.tex` — Paper 1 material.
-4. `chapters/06_method_decision.tex` — Paper 2 material.
+3. `chapters/06_method_decision.tex` — **written** (5 pp). Paper 2 in thesis form:
+   the certificate, its cost in calibration regions, the boundary of reweighting,
+   the shift detector, recalibration, and what the chapter does not solve.
+4. `chapters/05_method_representation.tex` — Paper 1 material, needs the renderer.
 5. `chapters/08_experiments.tex` — grows as results arrive; written last.
 
 ## What is not here yet

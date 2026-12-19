@@ -1,47 +1,204 @@
 \chapter{Data, Benchmark, and Annotation Protocol}
 \label{ch:data}
 
-Claims about generality are only as good as the splits that test them. This
-chapter specifies the corpora, the labelling protocol, the degradation
-experiments, and the reporting obligations that make cross-site claims
-falsifiable.
+Claims about generality are only as good as the splits that test them. A chapter
+that reports a mean intersection over union on a random partition of one survey
+has reported the fit of a model to a camera, a site, and a day. This chapter
+specifies what the thesis measures, on which corpora, with which labels, under
+which splits, and with which obligations to the reader. It is written first among
+the empirical chapters because every experiment downstream inherits its decisions,
+and because it can be written before any experiment is run.
 
-\section{Corpus audit}
-\label{sec:ch:data-corpus-audit}
+\section{The corpus register}
+\label{sec:corpora}
 
-Public optical, sonar, and paired corpora with licence, size, and permitted use;
-the datasheet template of Appendix~B.
+Fourteen corpora carry the work. They fall into four groups: paired
+optical--acoustic data, which teaches a shared representation; sonar-only data,
+which pretrains the acoustic branch; optical-only data, which pretrains the
+optical branch and supplies auxiliary dense tasks; and the field campaign, which
+tests transfer. Table~\ref{tab:corpora} is the register, and the status column is
+part of the method rather than an administrative detail: an entry marked
+\emph{audit} has not had its licence, version, and exact counts verified, and no
+experiment may cite it until it does.
 
-\section{Defect-level annotation protocol}
-\label{sec:ch:data-defect-level-annotation-protocol}
+\begin{table}[htbp]
+\centering
+\caption{Corpus register. \emph{Verified} means the entry was checked against its
+source in this programme; \emph{audit} means licence, version, and counts remain
+to be confirmed, and no claim may rest on it until they are.}
+\label{tab:corpora}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.0cm}L{1.1cm}L{2.5cm}Y}
+\toprule
+\textbf{Corpus} & \textbf{Kind} & \textbf{Label level} & \textbf{Role in the thesis} \\
+\midrule
+RGBS2K & paired & semantic, ten classes & cross-modal pretraining; scene-level benchmark \\
+RGBS50 & paired & tracking boxes & temporal consistency; the simulation baseline to beat \\
+Pengcheng sonar corpus & sonar & segmentation masks & acoustic-branch pretraining (audit) \\
+NKSID & sonar & classification, eight classes & robustness of the acoustic representation \\
+Marine\_PULSE & sonar & classification & structure-like geometry; domain shift \\
+FLS marine-debris & sonar & classification & physical plausibility of the renderer \\
+SeaThru-NeRF & optical & posed scenes & parameterised water column for rendering \\
+UWBundle & optical & geometry, pose & three-dimensional baseline for Chapter~\ref{ch:geometry} \\
+LSUI & optical & instance masks & optical-branch pretraining (audit) \\
+UIEB, UFO-120, EUVP & optical & paired restoration & restoration warm start, ablations \\
+SQUID & optical & stereo, depth & range-aware reasoning, depth priors \\
+SUIM, USIS10K & optical & semantic, salient instance & auxiliary dense tasks \\
+TrashCan, J-EDI & optical & debris & hardest generalisation test \\
+Own campaign & own & defect-level, verified & the transfer test, and Paper~2's field arm (audit) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Tiered labelling: model-assisted pre-annotation, expert verification, and the
-adjudication rule for ambiguous patches; inter-annotator agreement.
+Three entries in Table~\ref{tab:corpora} are still open, and the register says so
+rather than implying a completeness it does not have. The Pengcheng corpus and
+LSUI need their licences read before results depend on them, which matters because
+a licence that forbids redistribution would make a released benchmark impossible.
+The field campaign is unaudited because it does not exist yet.
+
+The gap that the register exposes is the thesis's opening. Paired
+optical--acoustic data at \emph{scene} level is available and growing; paired
+optical--acoustic data at \emph{defect} level does not exist publicly. Every
+method that needs dense pairs therefore trains on a handful of private surveys and
+reports on the same ones. The contribution of Chapter~\ref{ch:representation} is
+to manufacture the missing supervision rather than to wait for it.
+
+\section{Three tiers of label}
+\label{sec:label-tiers}
+
+A binary mask is not enough, because the ambiguity this thesis is about lives
+between \emph{damage} and \emph{no damage}. The protocol therefore has three
+tiers.
+
+\begin{description}[leftmargin=1.6em,itemsep=0.3em]
+\item[Damage.] A surface-breaking defect is visible at the stated minimum extent
+and range. Annotators record the defect class, its extent polygon, and the range
+at which it was observed.
+\item[No damage.] The region was imaged well enough that a defect of the stated
+extent would have been visible, and none is present. This tier is a positive
+claim about visibility, and it is falsifiable: it requires the acquisition
+covariate record of \S\ref{sec:covariates} to place it above the visibility
+threshold.
+\item[Uninformative.] The region fails the visibility criterion. This is not a
+rejection but the ground truth for the \defer{} action, and the protocol for
+assigning it is what makes the abstention results in
+Chapter~\ref{ch:decision} measurable at all.
+\end{description}
+
+Annotation is tiered in the operational sense: a model-assisted pre-pass proposes
+candidate regions, an annotator accepts, splits, or rejects them, and an
+independent second annotator verifies a stratified sample. Disagreements are
+adjudicated by a stated rule, and inter-annotator agreement is reported per
+stratum rather than pooled, because pooling hides the disagreement that matters ---
+the borderline region whose label decides whether a system looks calibrated.
+
+\section{The acquisition covariate record}
+\label{sec:covariates}
+
+Every observation carries a record of the conditions under which it was made. The
+record has four entries, chosen because each is measurable at capture and each is
+known to affect observability:
+
+\begin{itemize}
+\item \textbf{Turbidity proxy}: the backscatter-to-signal ratio estimated from the
+optical image's veiling light, a quantity that can be computed without a
+turbidimeter.
+\item \textbf{Range}: sensor-to-surface distance, from the stereo pair, the sonar
+geometry, or the platform's navigation solution.
+\item \textbf{Echo signal-to-noise ratio}: the sonar return strength relative to
+the estimated noise floor, per region.
+\item \textbf{Ambient illumination}: measured or inferred, since artificial
+lighting changes the optical contrast independent of the water.
+\end{itemize}
+
+The record is not decoration. Chapter~\ref{ch:decision} uses these quantities as
+the covariate of a weighted calibration, and the boundary result there --- that
+weighting corrects a distribution over covariates but cannot repair a change in
+the score--label mechanism --- is only stateable because the covariates are
+recorded rather than assumed.
 
 \section{Splits that test transfer}
-\label{sec:ch:data-splits-that-test-transfer}
+\label{sec:splits}
 
-Site-held-out, sensor-held-out, and visibility-held-out splits, and why random
-splits of a single survey overstate performance.
+Three splits are used, and a result reported on the wrong one is not evidence for
+the claim it appears to support.
+
+\begin{enumerate}
+\item \textbf{Site-held-out}: entire structures are removed, so no surface in the
+test set shares casting, curing, or fouling with a surface in training. This is
+the split that speaks to deployment on a new asset.
+\item \textbf{Sensor-held-out}: one sonar unit or optical rig is removed, so the
+test set exercises a different gain curve, beam pattern, and mounting geometry.
+This is the split that speaks to a sensor replacement mid-programme.
+\item \textbf{Visibility-held-out}: calibration and test differ in the acquisition
+covariates by design, with the shift measured rather than asserted. This is the
+split that speaks to a change of season, site, or water.
+\end{enumerate}
+
+A random partition of a single survey is reported only as an upper bound on
+performance, never as a result, and it appears in the thesis labelled as such.
 
 \section{Controlled degradation}
-\label{sec:ch:data-controlled-degradation}
+\label{sec:degradation}
 
-Tank protocol for varying turbidity, range, and illumination with a reference
-chart and a scale bar, so that the acquisition covariates are measured rather
-than assumed.
+Field conditions cannot be varied on demand, so the mechanism is reproduced in a
+tank. A concrete panel carrying cast and drilled defects of known geometry is
+imaged at a ladder of conditions: five turbidity levels spanning a
+signal-to-background ratio from clear to unusable, four ranges, and two lighting
+states, with a colour reference chart and a scale bar in every frame. The panel
+gives something the field cannot: a defect whose extent is known to the
+millimetre and a condition that is measured rather than inferred.
 
-\section{Field campaign design}
-\label{sec:ch:data-field-campaign-design}
+The tank is also where the renderer of Chapter~\ref{ch:representation} is
+validated. A rendered pair that does not match a real tank capture on the
+quantities the physics predicts --- colour attenuation with range, contrast loss
+with turbidity, speckle statistics in the acoustic branch --- is not a training
+signal, and the protocol rejects it before it reaches a network.
 
-Structures, visits, calibration artefacts, ground-truth defect survey by a
-certified inspector, and the minimum viable version if access fails.
+\section{The field campaign}
+\label{sec:field}
 
-\section{Benchmark specification and datasheet}
-\label{sec:ch:data-benchmark-specification-and-datasheet}
+The campaign is designed to be failure-tolerant, because field access is the least
+controllable part of a doctorate. The full design is three structures, two visits
+each, two visibility regimes per visit, with a ground-truth defect survey by a
+certified inspector and a calibration artefact in every deployment. The minimum
+viable version is one structure and two visits, and it is enough for the transfer
+claim the thesis actually needs, which is that a method developed on public data
+performs on a structure it has never seen.
 
-Task definitions, metrics, submission format, and the metadata every record
-carries; released with the thesis.
+If the campaign fails entirely, the transfer claim falls back to Marine\_PULSE and
+to the tank ladder, and the thesis states the substitution and its cost in
+Chapter~\ref{ch:discussion}. That is a weaker thesis than one with a validated
+field arm. It is not a dishonest one, provided the substitution is declared where
+the claim is made rather than in a footnote.
 
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline only Target length for this chapter: see the page budget in the research plan.\end{quote}
+\section{Benchmark specification}
+\label{sec:benchmark}
+
+The benchmark is released with the thesis and is specified so that a submission
+can be reproduced by someone who was not there.
+
+\begin{itemize}
+\item \textbf{Tasks}: defect segmentation at patch level; defect detection at
+instance level with a localisation tolerance; and the three-way decision task of
+Chapter~\ref{ch:decision}, which is scored by realised missed-damage rate at
+declared coverage and by deferral effort.
+\item \textbf{Splits}: the three splits of \S\ref{sec:splits} are published as
+fixed lists, with the covariate records that define them.
+\item \textbf{Obligations}: every submission states its calibration-set size, its
+target risk, whether its bound is certified or empirical, and the conditions under
+which it declines to answer.
+\item \textbf{Metadata}: every record carries the covariate record of
+\S\ref{sec:covariates}, the sensor model, the calibration date, and the annotation
+tier.
+\end{itemize}
+
+The obligation list is the part that distinguishes this benchmark from a dataset
+release. A leaderboard that ranks methods by accuracy rewards a system that
+answers everything and hides its failures; a leaderboard that requires the
+calibration size and the conditions of abstention rewards a system an inspector
+could use.
+
+\keypoint{A negative finding is only as trustworthy as the record of the
+conditions under which it was obtained. The covariate record, the three label
+tiers, and the declared splits are what turn a reported number into evidence.}
