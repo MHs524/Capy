@@ -1,9 +1,9 @@
 \chapter{Dataset Datasheet and Annotation Manual}
 \label{app:datasheet}
 
-Following the datasheet convention for documented datasets, every corpus used in
-this thesis is recorded with the fields below. The table is completed during the
-month-one audit and kept current.
+Following the datasheet convention for documented datasets, every corpus used in this
+thesis is recorded with the fields below. The table is completed during the month-one
+audit and kept current.
 
 \begin{longtable}{L{4.2cm}L{10.6cm}}
 \toprule
@@ -23,12 +23,98 @@ Maintenance and contact & \\
 \bottomrule
 \end{longtable}
 
-\section{Annotation manual, condensed}
+\section{The three tiers, defined operationally}
+\label{app:tiers}
 
-A patch is labelled \emph{damage} when a surface-breaking defect is visible with
-the specified minimum extent at the specified range; \emph{no damage} when the
-patch is imaged well enough that such a defect would have been visible and none
-is present; and \emph{uninformative} when the patch fails the visibility
-criterion. The third label is not a rejection: it is the ground truth for the
-\defer{} action, and the protocol for assigning it is what makes the abstention
-results meaningful.
+A tier is assigned to a region, not to an image, and the assignment rule is written
+so that two annotators working independently reach the same answer on the same
+evidence.
+
+\paragraph{Damage.} A surface-breaking defect is present and its extent is at least
+three times the resolution cell at the range of observation,
+\begin{equation}
+a \;\ge\; 3\,\delta(r),
+\label{eq:app-detectable}
+\end{equation}
+where $a$ is the smaller dimension of the defect and $\delta(r)$ the resolution cell
+of the sensor used at range $r$ (Chapter~\ref{ch:physics}). The factor of three is a
+protocol choice, not a physical constant: below it, a human annotator is being asked
+to adjudicate something the sensor cannot resolve, and the resulting label measures the
+annotator rather than the surface.
+
+\paragraph{No damage.} The region satisfies Equation~\eqref{eq:app-detectable} in the
+opposite direction --- any defect would have been resolvable --- and none is present.
+This is a claim about visibility, and it is the tier that most often goes wrong in
+practice, because annotators assign it to regions they simply could not see well.
+
+\paragraph{Uninformative.} The region does not meet the visibility criterion at the
+resolution the sensor actually achieved in that frame. Verifying this requires the
+range and turbidity record; a region assigned \emph{uninformative} without that record
+is a guess.
+
+\section{Ambiguous cases and their adjudication}
+\label{app:ambiguous}
+
+Six situations account for most disagreement in pilot annotation. Each has a rule,
+and the rule is stated before the labels are collected rather than negotiated after.
+
+\begin{enumerate}[label=\textbf{A\arabic*.},itemsep=0.3em]
+\item \textbf{Surface staining without loss of material.} Not damage. Staining is a
+change of appearance, not a surface-breaking defect, and the maintenance question it
+raises is different. Record it as a separate attribute so that it can be studied
+without contaminating the damage label.
+\item \textbf{A defect partly outside the frame.} Label the visible portion as
+\emph{damage} if it meets Equation~\eqref{eq:app-detectable} within the frame, and mark
+the region \emph{clipped} so that the evaluation can exclude it from defect-level
+recall if it chooses.
+\item \textbf{Marine growth obscuring the surface.} \emph{Uninformative}, not
+\emph{no damage}. Growth is a second occluder on top of the water column and the
+visibility criterion cannot be evaluated through it.
+\item \textbf{A repair patch.} Recorded as an attribute, not a defect class. A repair
+that is intact is not damage; a repair that has failed is, and the annotator records
+both the patch and the failure.
+\item \textbf{A shadow beside a genuine defect.} The shadow is evidence, not a second
+defect. Annotate the defect, and record the shadow direction as a metadata attribute
+because it constrains the illumination geometry.
+\item \textbf{Disagreement about extent rather than existence.} Adjudicated by a third
+annotator on the polygon, with the existence label kept from the first pass. Existence
+and extent disagreements are reported separately, because only the second is
+tolerable in a benchmark.
+\end{enumerate}
+
+\section{What each record carries}
+\label{app:records}
+
+Every labelled region stores: a stable identifier, the source capture, the tier, the
+defect class where applicable, the extent polygon, the range, the resolution cell, the
+turbidity proxy, the annotator identifier, the annotation pass, and the adjudication
+flag. The identifier is stable across passes so that a re-annotation can be compared
+with the original rather than replacing it.
+
+\section{Agreement, reported per stratum}
+\label{app:agreement}
+
+Agreement is reported as nominal Krippendorff's alpha per stratum --- water condition
+crossed with defect class --- rather than pooled over the dataset, because pooling
+averages a stratum with strong agreement against one where annotators disagree about
+a third of the boundary cases, and the average hides the second.
+
+The statistic tolerates the structure the protocol produces: a second annotator sees a
+stratified sample rather than everything, so many units carry one label, and alpha
+discards those units rather than imputing them. Cohen's kappa is reported in addition
+where exactly two annotators covered a stratum completely, since reviewers ask for it
+and it is cheap to provide.
+
+The reporting tool is shipped with the dataset and produces both the table and the
+LaTeX for it, so the number in this appendix and the number in the released artefact
+cannot drift apart:
+
+\begin{code}[caption={Agreement report, from the released annotation file.}]
+python code/scripts/annotation_report.py annotations.csv
+python code/scripts/annotation_report.py annotations.csv --latex
+\end{code}
+
+A stratum whose alpha is below 0.6 is not silently included: it is reported with the
+disagreement visible, and its contribution to any downstream metric is flagged. This
+is the annotation-level analogue of the principle that runs through the thesis ---
+declining to report a number with no warrant behind it is better than reporting it.

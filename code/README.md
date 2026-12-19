@@ -12,9 +12,11 @@ mhs/eval/splits.py              site-, sensor- and visibility-held-out splits th
 mhs/eval/metrics.py             defect-level metrics and the three-way Pareto front
 mhs/eval/aggregate.py           cluster bootstrap over structures, not over regions
 mhs/eval/report.py              LaTeX tables generated from artefacts, escaped
+mhs/data/agreement.py           Cohen's kappa and nominal Krippendorff alpha, per stratum
+scripts/annotation_report.py    agreement report from a labelling CSV, with --latex
 data/manifest.json              the corpus register, with what still needs auditing
 scripts/audit_datasets.py       prints that register and the open items
-tests/                          24 tests, all CPU, all deterministic
+tests/                          33 tests, all CPU, all deterministic
 ```
 
 ```sh
