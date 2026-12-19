@@ -13,9 +13,15 @@
   "commands": [
     {
       "name": "build-documents",
-      "command": "set -euo pipefail\n\nroots=$(find . -maxdepth 4 -type f \\( -name main.tex -o -name plan.tex \\) \\\n        -not -path '*/build/*' -not -path './.git/*' | sort)\n[ -n \"$roots\" ] || { echo \"no document roots found (main.tex or plan.tex)\" >&2; exit 1; }\n\necho \"$roots\" | sed 's/^/document: /'\nfail=0\nfor tex in $roots; do\n  dir=$(dirname \"$tex\"); base=$(basename \"$tex\")\n  echo \"=== building $tex\"\n  ( cd \"$dir\" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build \"$base\" ) || fail=1\ndone\nexit \"$fail\"\n",
+      "command": "bash build.sh",
       "icon": "files",
       "timeout": 1200
+    },
+    {
+      "name": "build-thesis",
+      "command": "bash build.sh thesis",
+      "icon": "files",
+      "timeout": 900
     },
     {
       "name": "latex-smoke",
