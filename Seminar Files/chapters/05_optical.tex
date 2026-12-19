@@ -1,0 +1,123 @@
+\chapter{Optical Restoration as Evidence Recovery}
+\label{ch:optical}
+
+Underwater images are often described as ``degraded'' and then ``enhanced'' as if the goal were to make them look like photographs taken in air. The description is misleading in a subtle way. The camera did not fail to record a clear image; it recorded a physical scene through a water column that changed the light before it reached the sensor. The task is to recover what can be recovered about that scene, not to impose a preferred appearance. This chapter treats restoration as evidence recovery. It reviews the main physical and learning-based approaches, examines what they can and cannot recover, and argues that evaluation should be tied to the inspection task.
+
+\section{Enhancement, restoration, and the difference that matters}
+\label{sec:enhancement-restoration}
+
+A useful distinction is between enhancement and restoration. \emph{Enhancement} changes an image to improve its appearance or its suitability for a downstream task. It may increase contrast, correct colour, sharpen edges, or remove noise. It makes no strong claim about the true scene radiance. \emph{Restoration} starts from a model of image formation and attempts to estimate the scene or the medium parameters. The output is meant to be closer to what a camera without the water column would have measured, at least within the assumptions of the model. Both can be useful for inspection, and the boundary is not always sharp in practice. The distinction still matters because it determines what the output can be used for.
+
+A contrast-enhanced image can make a crack easier to see, but it can also turn a shadow into a dark line or amplify noise into something that resembles pitting. Schettini and Corchs \cite{schettini2010underwater} give an early overview of restoration and enhancement that makes a similar point: the methods solve different problems, and comparing them by visual appeal alone is not informative.
+
+\section{Physical restoration: priors, assumptions, and failure}
+\label{sec:physical-restoration}
+
+Equation~\eqref{eq:image-model} is underdetermined: for each pixel, there are three unknowns ($J_c$, $t_c$, and $B_c$) and only one observation per colour channel. Physical methods supply the missing information through priors. The dark channel prior (DCP) is built on the observation that in many outdoor haze-free images, at least one colour channel has a very low value in most local patches \citep{he2011single}. Underwater, this prior is weakened by the colour cast and by the fact that the brightest channel is often the one that survives best. The prior still provides a useful estimate of the veiling light and the transmission, and it became the basis for many underwater variants.
+
+Drews et al. \cite{drews2016underwater} proposed the underwater dark channel prior (UDCP), which focuses on the green and blue channels because red is heavily attenuated. Their method estimates depth from the difference between the red channel and the green--blue channels, then restores colour and contrast. Peng and Cosman \cite{peng2017underwater} combined image blurriness with light absorption to estimate depth, arguing that blur is a useful cue in scenes where the colour-based depth is unreliable. The haze-line method of Berman et al. \cite{berman2021underwater} represents the colours of a scene as lines in RGB space that converge toward the veiling light; the distance along a line gives a transmission estimate. These methods differ in their priors and in their sensitivity to the scene, but they share a common structure: estimate the background light, estimate a transmission or depth map, and invert the model.
+
+The most influential recent step was the revision of the image formation model by Akkaynak and Treibitz \cite{akkaynak2018revised}. They pointed out that the attenuation coefficient in the standard model is not a single constant per channel, because the direct and backscattered light travel along different paths and have different attenuation. Their revised model separates the direct signal attenuation from the backscatter attenuation. It is more faithful to the physics, and it explains why methods based on the simple model often leave a residual colour cast or over-correct distant regions. The Sea-thru method builds on this model and uses a 3D reconstruction from multiple views to estimate depth and the attenuation coefficients, producing restored images that are strikingly faithful in scenes where the assumptions hold \citep{akkaynak2019sea}. The method needs multiple overlapping views and a stable scene, which is often feasible for an ROV survey but not for a single frame.
+
+The lesson from physical restoration is not that one prior is correct and the others are wrong. It is that each method encodes assumptions about the scene, the lighting, and the water. DCP assumes that dark pixels exist and that the veil is locally smooth. Haze-lines assume that colours cluster along lines toward the veiling light. Sea-thru assumes that a 3D reconstruction can supply depth and that attenuation is constant over the survey. When those assumptions fail, the method fails in a structured way: it may overestimate depth in a scene with no dark pixels, hallucinate colour in a region with no reliable signal, or confuse a change in illumination with a change in the water.
+
+\section{Learning-based restoration}
+\label{sec:learning-restoration}
+
+Learning-based methods learn a mapping from degraded to enhanced images, or learn the parameters of a physical model. Supervised methods train on paired images, where the ``clean'' target is either captured in a tank, synthesised by applying a degradation model to an in-air image, or produced by another method. The UIEB benchmark of Li et al. \cite{li2020uieb} provided a large paired dataset and a reference-based evaluation, and methods such as Water-Net use a gated fusion of multiple inputs to produce an enhanced image. The dataset was a major contribution because it made comparisons possible, but its targets are themselves enhanced images judged by humans, not physical ground truth. A model trained on UIEB learns to produce images that look like UIEB targets. That is useful for visual inspection and not the same as recovering the true radiance.
+
+Unpaired and self-supervised methods avoid the need for clean targets by learning from the statistics of degraded images. FUnIE-GAN, for example, trains a generative adversarial network on paired and unpaired data to produce enhanced images quickly enough for real-time use \citep{islam2020fast}. The advantage is practicality: a lightweight model can run on a vehicle with limited compute. The risk is that adversarial training rewards realism as judged by a discriminator, not physical fidelity. A GAN can sharpen edges that were never measured, change the colour of a corrosion product, or remove a faint crack as if it were noise. Diffusion models raise the same concern in a different form: they can generate plausible detail with high perceptual quality, but plausibility is not evidence.
+
+A more promising direction is to make restoration aware of the downstream task. If the goal is to detect a crack, the restoration should preserve the features that distinguish a crack from a scratch. If the goal is to estimate the extent of corrosion, it should preserve colour and texture statistics. Training a restoration network jointly with a detector or a segmentation model can help, provided the evaluation checks that the detector's improvement is not bought by hallucinated structure. A restoration method that improves a benchmark by inventing plausible defects is worse than useless in inspection.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative optical restoration and enhancement methods. ``Paired'' means the method uses degraded--clean image pairs during training. The table is illustrative, not exhaustive.}
+\label{tab:optical-methods}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.3cm}L{1.65cm}Y Y}
+\toprule
+\textbf{Method family} & \textbf{Training} & \textbf{Core idea} & \textbf{Main assumption or weakness} \\
+\midrule
+Dark channel prior \citep{he2011single} & None & Low intensity in at least one colour channel estimates haze and transmission & Weak under strong colour cast; can amplify noise \\
+UDCP \citep{drews2016underwater} & None & Uses green--blue channels for depth and colour restoration & Assumes red is the most attenuated channel; scene-dependent \\
+IBLA \citep{peng2017underwater} & None & Combines blurriness and light absorption for depth & Blur cues fail on textured or low-contrast targets \\
+Haze-lines \citep{berman2021underwater} & None & Models colour clusters as lines converging to veiling light & Sensitive to colour distribution; multiple scattering not handled \\
+Sea-thru \citep{akkaynak2019sea} & None & Optimisation of a revised formation model with 3D reconstruction for depth & Needs multiple views; assumes constant water and stable scene \\
+Fusion-based \citep{ancuti2018color} & None & Fuses multiple colour-corrected and contrast-enhanced versions & No physical model; appearance-driven \\
+Water-Net \citep{li2020uieb} & Paired & Gated fusion of features learned from multiple inputs & Trained targets are enhanced images, not physical radiance \\
+FUnIE-GAN \citep{islam2020fast} & Paired / unpaired & Lightweight GAN for real-time enhancement & Perceptual realism does not guarantee physical fidelity \\
+Polarisation descattering \citep{treibitz2009active} & None & Estimates veiling light and removes polarised scatter & Requires controlled polarisation; sensitive to illumination geometry \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Polarisation and illumination control}
+\label{sec:polarisation}
+
+Polarisation is the most physically grounded way to separate the veiling light from the scene. Scattered light is partially polarised, and the degree and angle of polarisation depend on the scattering medium and the illumination. By capturing images through a polariser at different angles, a system can estimate the veiling light and subtract part of it \citep{schechner2004clear}. Treibitz and Schechner \cite{treibitz2009active} extended the idea to active illumination, where the polarisation of the source is controlled and the backscatter is separated more reliably. The method can produce impressive results in a tank, and it has been used in field prototypes. It is not a universal solution because the separation assumes that the veiling light is spatially uniform or can be modelled, that the polariser is precisely controlled, and that the scene is stable across the polarisation measurements. Multiple lamps with different polarisation states, moving particles, and a moving vehicle all break those assumptions.
+
+\section{What restoration cannot do}
+\label{sec:optical-restoration-limits}
+
+It is worth stating the limits plainly. Restoration cannot recover detail that the sensor never recorded. If a defect is smaller than the pixel footprint, no amount of deconvolution will reveal its shape. If the optical signal is buried under backscatter, restoration can improve contrast but cannot invent the missing photons. If the water conditions changed during the dive, a constant attenuation model will produce inconsistent results across the sequence. If the method uses a generative model, the output may contain details that are statistically plausible and factually wrong.
+
+These limits matter for fusion. A restored optical image is often used as the input to a multimodal network, and the network may treat the restored edges as if they were measured. This is a subtle circularity: restoration makes the optical image look more informative, so the fusion model relies on it more, even though some of that information is synthetic. The best defence is to keep the raw image and the restored image as separate inputs, to record the restoration method and its confidence, and to test the fusion system with both. If the fusion gain disappears when the raw image is used, the gain may be an artefact of the restoration model rather than a property of the scene.
+
+\section{Colour constancy and white balance}
+\label{sec:colour-constancy}
+
+A restored image must choose a colour reference. In air, white balance assumes that the illuminant is known or that the scene contains a neutral surface. Underwater, the illuminant is the lamp, whose spectrum differs from sunlight, and the medium itself acts as a coloured filter that changes with distance. A white balance that works at one metre may be wrong at three metres, and a global correction can shift the colour of a rust stain or a coating patch. The practical advice is to record the lamp spectrum and the distance, to apply correction per region or per depth rather than globally when possible, and to treat the colour of a restored image as an estimate with its own uncertainty.
+
+\section{Choosing a restoration method}
+\label{sec:choosing-restoration}
+
+The choice between enhancement and restoration, and between physical and learned methods, should follow the inspection question. Table~\ref{tab:restoration-choice} gives a coarse guide. It is not a ranking; it is a way to match a method to a need.
+
+\begin{table}[htbp]
+\centering
+\caption{A coarse guide to choosing an optical processing approach. The right choice depends on the question, the data, and the available validation.}
+\label{tab:restoration-choice}
+\small
+\begin{tabularx}{\textwidth}{L{2.6cm}L{3.4cm}Y}
+\toprule
+\textbf{Need} & \textbf{Approach} & \textbf{Caution} \\
+\midrule
+Quick visual screening & Contrast enhancement & May hide or invent features; not for measurement \\
+Colour-corrected review image & White balance plus mild enhancement & Colour is an estimate; record the method \\
+Physical radiance estimate & Physical restoration with a depth or transmission model & Assumptions may fail in turbid or dynamic water \\
+Detector or segmenter input & Task-aware restoration or joint training & Test that gains are not from hallucinated structure \\
+Real-time on-vehicle use & Lightweight learned enhancer & Validate on the target water and sensor \\
+High-fidelity documentation & Multi-view physical restoration with calibrated geometry & Needs stable scene and multiple views \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Restoration and fusion together}
+\label{sec:restoration-fusion}
+
+When a restored image is used as the input to a fusion network, the restoration method becomes part of the fusion system and should be evaluated as such. A useful test is to run the fusion system with the raw image, the restored image, and a deliberately degraded image, and to compare the decisions. If the fusion gain is large only with the restored image, the gain may come from the restoration model rather than from the scene. If the gain holds with the raw image, it is more likely to be real. Either way, the raw image should remain in the evidence log, and the restoration method and its settings should be recorded with every result.
+
+\section{Generative models and the risk of hallucination}
+\label{sec:generative-hallucination}
+
+Diffusion models and generative adversarial networks can produce images of striking perceptual quality. They can sharpen edges, fill in missing regions, and synthesise plausible texture. The risk for inspection is that plausibility is not evidence. A generative model can produce a crack-like feature that is statistically consistent with the training data but was not in the raw measurement. The feature may be visually convincing and physically wrong. The appropriate use of generative models in inspection is therefore cautious: as a proposal mechanism, as a denoising prior with explicit uncertainty, or as a way to explore what a scene might look like under better conditions. They should not be used as the sole source of evidence for a defect, and their outputs should be compared against the raw data and against physical constraints.
+
+\section{Benchmarking restoration honestly}
+\label{sec:benchmarking-restoration}
+
+A restoration benchmark should test more than visual quality. It should include a defect-preservation test, a false-content test, and a task-transfer test, as described in Section~\ref{sec:restoration-evaluation}. It should also report performance under varying water conditions, not only on a single dataset. A method that wins on a clear-water dataset may lose on a turbid one. The benchmark should state the degradation model used to create the paired data, because a method that inverts that model exactly will score well without generalising. Finally, the benchmark should include a human baseline, because the inspector is the ultimate consumer of the restored image.
+
+\section{A note on reporting restoration results}
+\label{sec:reporting-restoration}
+
+When a restoration method is reported, the following should be stated: the method and its version; the parameters used; whether the raw image is retained; the water conditions and the depth; the lighting geometry; and the evaluation metrics, including at least one task-relevant metric. Without these details, the result cannot be reproduced or compared, and the claim cannot be checked. A restoration result reported with only a PSNR value and a pretty picture is not evidence; it is an advertisement.
+
+\keypoint{Restoration should be judged by whether it helps the inspector reach a correct decision, not by whether the result looks like a clear photograph. A beautiful image that hides a crack is a failed restoration; a modest image that preserves the evidence is a success.}
+
+\section{Evaluating restoration for inspection}
+\label{sec:restoration-evaluation}
+
+Restoration is usually evaluated with full-reference metrics such as peak signal-to-noise ratio (PSNR) and structural similarity (SSIM) \citep{wang2004image}, or with no-reference underwater image quality measures such as UIQM \citep{panetta2016human}. These metrics are useful for comparing methods under controlled conditions, but they answer narrow questions. PSNR measures pixelwise fidelity to a reference that is usually synthetic or itself enhanced. SSIM measures structural similarity, not the preservation of a defect. UIQM combines colourfulness, sharpness, and contrast, which is close to a definition of a pleasing image and far from a definition of a reliable inspection image.
+
+For inspection, three additional evaluations are more informative. First, a \emph{defect-preservation} test: inject or select images with known defects and measure whether the defect remains detectable and its size estimate remains unbiased after restoration. Second, a \emph{false-content} test: compare restored images with a physical reference, or use a human expert to identify features that appear in the restored image but not in the raw data. Third, a \emph{task transfer} test: run the same detector, segmentation model, or human observer on raw and restored images and measure the change in decision quality, not just image quality. A restoration method that improves all three is a strong candidate. A method that improves only UIQM is a hypothesis.

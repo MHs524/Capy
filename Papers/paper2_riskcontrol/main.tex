@@ -1,0 +1,195 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{cleveref}
+\journal{Reliability Engineering \& System Safety}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\defer}{\textsc{defer}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\indic}[1]{\mathbf{1}\{#1\}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\opt}{o}
+\newcommand{\son}{s}
+\newcommand{\xopt}{\bm{x}^{\opt}}
+\newcommand{\xson}{\bm{x}^{\son}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{When to Say Reinspect: Conformal Risk Control for Optical--Sonar Damage
+Detection under Water-Condition Shift}
+
+\author[mhs]{M. H. S.\corref{cor1}}
+\ead{mhs@example.edu}
+\cortext[cor1]{Corresponding author}
+\affiliation[mhs]{organization={Department of \ldots, University of \ldots},
+  country={Iran}}
+
+\begin{abstract}
+An automated underwater inspection that reports no damage has either observed an
+intact surface or failed to observe it, and the two cases are indistinguishable
+from the detector's output. We make the distinction operational. Given
+synchronised optical and sonar observations of a submerged concrete surface, we
+learn a three-way decision --- \emph{damage}, \emph{no damage}, or
+\emph{reinspect} --- whose missed-damage rate is bounded at a level chosen by the
+asset owner, using conformal risk control with the missed-defect rate as the risk
+functional rather than marginal coverage. Two obstacles are addressed that
+current selective-prediction methods do not: the acquisition distribution shifts
+between surveys, which breaks the exchangeability that conformal guarantees
+assume, and the abstention decision has an operational cost, so the relevant
+object is a three-way trade-off among risk, coverage, and inspection effort
+rather than a single risk--coverage curve. We weight the calibration set by
+measurable physical covariates --- turbidity proxy, range, and echo
+signal-to-noise ratio --- and re-estimate the defer threshold under an adaptive
+scheme, restoring empirical validity across visibility regimes that violate
+exchangeability outright. On held-out structures and a controlled tank study the
+method holds the missed-damage rate within \todo{enter margin} of its target
+while assessing \todo{enter number}\% more surface than a risk-matched softmax
+baseline, and we report the conditions in which the guarantee degrades.
+\end{abstract}
+
+\begin{keyword}
+Selective prediction \sep Conformal risk control \sep Underwater inspection \sep
+Distribution shift \sep Uncertainty quantification \sep Damage detection
+\end{keyword}
+
+\end{frontmatter}
+
+\section*{Highlights}
+\begin{itemize}
+\item Three-way inspection decisions with a distribution-free missed-damage bound
+\item Validity preserved under water-condition shift by covariate weighting
+\item Risk--coverage--effort front as the evaluation object
+\item Validated on held-out structures and a controlled degradation study
+\end{itemize}
+
+\section{Introduction}
+\label{sec:intro}
+
+\todo{Motivate from the asset owner's decision, not from the model. A missed
+defect is silent; a false alarm is expensive; a reinspection is neither, and it
+is the action the literature ignores. Position against conformal segmentation for
+industrial defects (2025), selective conformal risk control (2025), and
+fault-aware selective prediction for bridge monitoring (2026): none controls a
+missed-defect rate under a measured shift in acquisition conditions.}
+
+Contributions:
+\begin{enumerate}
+\item A three-way decision formulation for underwater damage detection with an
+  explicit operational cost on abstention (\cref{sec:formulation}).
+\item A risk-control procedure on the missed-defect rate that remains valid when
+  the calibration and test distributions differ in water condition, using
+  physical covariates rather than learned embeddings (\cref{sec:shift}).
+\item An evidential segmentation head that separates absence of evidence from
+  conflicting evidence, and an analysis of why this distinction is what the
+  defer action requires (\cref{sec:evidential}).
+\item Empirical validity checks across visibility regimes, with the failure
+  conditions reported (\cref{sec:results}).
+\end{enumerate}
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Selective prediction and abstention}
+\todo{Risk--coverage curves; the implicit assumption that abstention is free.}
+
+\subsection{Conformal prediction and risk control}
+\todo{Exchangeability, the risk-control bound, and why a bound on the missed
+rate is not a bound on coverage.}
+
+\subsection{Distribution shift in sensing}
+\todo{Weighted conformal under covariate shift; adaptive conformal inference;
+what makes an underwater covariate measurable.}
+
+\section{Problem formulation}
+\label{sec:formulation}
+
+For a patch $x=(\xopt,\xson)$ and label $y\in\{0,1\}$, a decision rule
+$g(x)\in\{\text{damage},\text{no damage},\defer\}$ is admissible at level
+$\alpha$ if
+\begin{equation}
+\Prob\bigl(y=1 \;\big|\; g(x)=\text{no damage}\bigr)\;\le\;\alpha ,
+\label{eq:risk}
+\end{equation}
+with the probability taken over the acquisition distribution. The associated
+effort is $\E[\indic{g(x)=\defer}]$, and the coverage is
+$\Prob(g(x)\neq\defer)$. The design problem is to choose the rule that minimises
+effort subject to \cref{eq:risk} at the coverage the asset owner requires, under
+an acquisition distribution that differs from the calibration one.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Evidential damage head}
+\label{sec:evidential}
+\todo{Dirichlet parameters, the loss, and the decomposition of predictive
+uncertainty into vacuity and dissonance.}
+
+\subsection{Risk control with three actions}
+\todo{Thresholding the damage score; the calibration split; the choice of
+$n$ and the finite-sample correction; the guarantee statement and its
+assumptions.}
+
+\subsection{Validity under water-condition shift}
+\label{sec:shift}
+\todo{Covariate definition (turbidity proxy from backscatter-to-signal ratio,
+range, echo SNR); density-ratio estimation; weighted calibration; adaptive
+re-estimation of $\lambda$ online.}
+
+\subsection{Test-time adaptation}
+\todo{Label-free adaptation to a replaced sensor and its effect on the bound.}
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\todo{Datasets; visibility regimes; the degradation protocol; baselines:
+softmax thresholding, deep ensembles, MC dropout, evidential without risk control,
+conformal segmentation with pixel coverage.}
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Empirical missed-damage rate at target $\alpha$ across visibility
+regimes.}
+\label{tab:validity}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & Clear & Moderate & Turbid & Shifted \\
+\midrule
+Softmax threshold & \todo{} & & & \\
+Ensemble & & & & \\
+Unweighted CRC & & & & \\
+Weighted CRC (ours) & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Validity (\cref{tab:validity}); risk--coverage--effort fronts by regime;
+ablation on the covariate set; comparison at matched risk rather than matched
+threshold; the regimes where validity fails and why.}
+
+\section{Discussion}
+\todo{What the bound licenses an asset owner to do; the cost of conservative
+weighting; interaction with the annotation protocol.}
+
+\section{Conclusion}
+\todo{Three sentences: the decision, the guarantee, the condition.}
+
+\section*{Data and code availability}
+\todo{Calibration splits, decision layer, and evaluation code.}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

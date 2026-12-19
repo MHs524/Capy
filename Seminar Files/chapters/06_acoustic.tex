@@ -1,0 +1,158 @@
+\chapter{Acoustic Imaging: Geometry, Echoes, and Maps}
+\label{ch:acoustic}
+
+Sonar is the reason underwater inspection can cover an asset larger than a few metres. It is also the reason many multimodal papers are harder to reproduce than they look. An optical image has an obvious spatial layout: the top of the frame is up, the bottom is down, and the scene is seen from a single viewpoint. A sonar image is built from echoes, organised by range and bearing, and shaped by the vehicle's motion. Before acoustic and optical evidence can be fused, the acoustic side must be understood on its own terms.
+
+This chapter explains how sonar forms an image, how the main acoustic modalities differ, why sonar images are hard to interpret, and how individual pings become maps. It closes with a realistic account of what acoustics can contribute to inspection and what it cannot.
+
+\section{From a pulse to an image}
+\label{sec:pulse-to-image}
+
+An active sonar transmits a pulse and records the returning echo as a function of time. For a single beam pointing in a known direction, the two-way travel time $\tau$ gives the range
+\begin{equation}
+r = \frac{c\,\tau}{2},
+\label{eq:sonar-range}
+\end{equation}
+where $c$ is the sound speed. The factor of two accounts for the round trip. The echo amplitude depends on the transmitted power, the spreading loss, the absorption along the path, the scattering strength of the target, and the noise at the receiver. This dependence is often summarised by the active sonar equation
+\begin{equation}
+SL - 2TL + TS - NL + DI = DT,
+\label{eq:sonar-equation}
+\end{equation}
+where $SL$ is the source level, $TL$ is the one-way transmission loss, $TS$ is the target strength, $NL$ is the noise level, $DI$ is the directivity index, and $DT$ is the detection threshold \citep{lurton2010introduction}. The equation is a bookkeeping device: it says that detection depends on how loudly the source speaks, how much the water attenuates the sound on the way out and back, how strongly the target reflects, and how much noise the receiver hears.
+
+Two consequences follow. First, frequency is a trade-off. Higher frequencies give shorter wavelengths and better resolution, but they are absorbed more quickly in seawater. A high-frequency sonar can produce centimetre-scale images at close range; a lower-frequency sonar can survey hundreds of metres but will not resolve a small crack. Second, target strength is not a simple material label. It depends on the size of the target relative to the wavelength, its shape, its orientation, and its acoustic impedance relative to water. A gas-filled void is a very different reflector from a steel plate, and a thin shell can resonate in ways that make its echo stronger or weaker than a solid object of the same size.
+
+\section{Side-scan sonar and the geometry of shadows}
+\label{sec:side-scan}
+
+Side-scan sonar is conceptually simple. A towfish or vehicle carries two transducers, one looking to port and one to starboard. Each emits a narrow fan-shaped pulse perpendicular to the track. As the vehicle moves forward, successive pulses build a strip image on each side. The horizontal axis of the image is range across track; the vertical axis is along-track distance; the brightness is the echo amplitude. A strong reflector appears bright, and the region behind it, where the sound was blocked, appears as a dark shadow.
+
+Figure~\ref{fig:side-scan} shows the geometry. The vehicle flies at an altitude $h$ above the seabed. A target of height $z$ at horizontal range $r$ casts a shadow of length approximately
+\begin{equation}
+s \approx \frac{z\, r}{h - z},
+\label{eq:shadow-length}
+\end{equation}
+for a flat seabed and small angles. The shadow length therefore depends on the target height, the range, and the altitude. It is tempting to estimate the size of an object from its shadow, and inspectors often do, but the estimate is only as good as the altitude and the assumption of a flat bottom. A rock on a slope, a target that is partly buried, or a vehicle pitching in a current will change the shadow and mislead the estimate.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  % water and seabed
+  \fill[mist] (0,1.0) rectangle (12,4.8);
+  \fill[sand!70] (0,0) rectangle (12,1.0);
+  \draw[thick,teal!60!black] (0,1.0) -- (12,1.0);
+  % vehicle
+  \draw[fill=navy,rounded corners=2pt] (5.3,3.1) rectangle (6.7,3.55);
+  \node[font=\scriptsize,text=white] at (6.0,3.32) {sonar};
+  % beam fan to right
+  \fill[teal,opacity=0.16] (6.7,3.3) -- (11.6,1.0) -- (7.2,1.0) -- cycle;
+  \draw[teal,thick] (6.7,3.3) -- (11.6,1.0);
+  \draw[teal,thick] (6.7,3.3) -- (7.2,1.0);
+  % target
+  \draw[fill=navy!75!black] (8.7,1.0) rectangle (9.15,1.65);
+  \node[font=\scriptsize,align=center] at (8.9,0.55) {target};
+  % shadow
+  \fill[black,opacity=0.35] (9.15,1.0) -- (9.9,1.0) -- (9.15,1.62) -- cycle;
+  \node[font=\scriptsize,align=center] at (9.85,0.55) {shadow};
+  % altitude and range
+  \draw[<->,thick] (5.3,3.3) -- (5.3,1.0);
+  \node[font=\scriptsize,fill=mist,inner sep=1pt] at (5.3,2.15) {$h$};
+  \draw[<->,thick] (6.7,2.55) -- (8.9,2.55);
+  \node[font=\scriptsize,fill=mist,inner sep=1pt] at (7.8,2.75) {$r$};
+  \draw[<->,thick] (8.9,1.9) -- (9.15,1.9);
+  \node[font=\scriptsize,fill=sand!70,inner sep=1pt] at (8.9,2.15) {$z$};
+  \node[font=\scriptsize,text=muted,align=left,anchor=west] at (0.25,4.25) {vehicle track};
+  \draw[->,thick,muted] (0.35,3.85) -- (1.55,3.85);
+  \node[font=\scriptsize,text=muted,align=left,anchor=west] at (0.25,3.45) {towfish moves into the page};
+\end{tikzpicture}
+\caption{Side-scan sonar geometry. The target produces a bright echo and a shadow whose length depends on target height, range, altitude, and seabed slope. The drawing is schematic and not to scale.}
+\label{fig:side-scan}
+\end{figure}
+
+Side-scan sonar is excellent for finding objects that stand proud of the seabed: pipelines, cables, debris, wrecks, and boulders. It is less useful for measuring the exact shape of an object or for seeing a flush defect. Its across-track resolution degrades with range because the pulse length and beam width spread over a larger footprint. Its along-track resolution is set by the beam width and the ping rate. The image also contains a nadir region directly beneath the vehicle where the returns are strong and the geometry is poorly constrained.
+
+\section{Synthetic aperture, multibeam, and acoustic cameras}
+\label{sec:other-acoustic}
+
+Synthetic aperture sonar (SAS) addresses the resolution problem by recording the phase of the echo over a sequence of pings and combining them coherently. The vehicle motion synthesises an aperture much longer than the physical array, and the along-track resolution becomes approximately half the along-track length of the real aperture, independent of range under ideal conditions \citep{hayes2009synthetic}. The result can be a centimetre-scale image of the seabed at ranges of tens of metres, which is why SAS is used for detailed surveys of cables, pipelines, and mine-like objects. The difficulty is motion. Coherent processing requires the vehicle position to be known to a fraction of a wavelength, and small attitude errors can defocus the image. SAS systems therefore need high-quality inertial navigation, motion compensation, and often autofocus algorithms. The images are impressive when everything works and can be unusable when the navigation drifts.
+
+Multibeam echosounders (MBES) form a fan of beams and measure depth from the travel time of the echo in each beam. The output is a bathymetric point cloud, often with a co-registered backscatter intensity. MBES is the standard tool for mapping the seabed and for measuring scour, free spans, and the position of structures. Its resolution is typically coarser than a close-range optical or SAS image, and the point cloud is sparse on vertical or overhanging surfaces because the beams are designed for a downward-looking geometry. For inspection, MBES is often the context provider: it shows where the pipeline lies, where the seabed has eroded, and where a structure meets the sediment.
+
+Acoustic cameras use a two-dimensional array of transducer elements and beamforming to produce a range-resolved image at video rate over a short range. They are valuable for navigation and for approaching a target, because they give a real-time picture in water where the optical camera is blind. Their resolution is lower than a good camera, and their images are still echo-strength maps with strong specular effects. They are best treated as a situational-awareness sensor, not as a replacement for close-up optics.
+
+\section{Why sonar images are hard to read}
+\label{sec:sonar-interpretation}
+
+A sonar image is a record of echo strength, and echo strength is shaped by geometry. A flat plate at normal incidence returns a strong echo; the same plate at a grazing angle may return almost nothing. A pipe running across the track produces a bright line with a shadow behind it; a pipe running along the track may produce a weak, extended return that is easy to miss. Rough surfaces scatter sound in many directions and can look bright even when they are not strong reflectors. A school of fish, a bubble plume, and a rough rock can all produce similar bright patches.
+
+Speckle is another difficulty. Coherent acoustic imaging produces a granular pattern that is not simply random noise. It is the result of interference between echoes from many small scatterers within a resolution cell. Speckle reduces the ability to distinguish small objects and makes automatic detection harder. Filtering can reduce speckle, but it also blurs edges and can remove the small highlights that indicate a target. A robust detector has to work with the trade-off rather than assume that a denoised image is a clean one.
+
+The shadow is often more informative than the highlight. A raised object blocks the sound and leaves a shadow whose shape and position depend on the object's height and the viewing geometry. An inspector reads shadows as cues to relief. A learned detector may not unless it is trained on enough geometry variation. If the training set contains shadows only from one altitude or one direction, the detector may learn the dataset's geometry rather than the concept of a raised object. This is a concrete example of why acoustic data augmentation and physics-aware modelling matter.
+
+Finally, sonar does not measure colour or fine surface texture in the way an optical camera does. It can distinguish a rough from a smooth surface under some conditions, and high-frequency SAS can resolve small features, but it cannot tell a rust stain from a patch of algae on the same geometry. That is not a failure of sonar. It is a division of labour, and it is the reason optical and acoustic evidence are complementary.
+
+\section{From pings to maps: mosaicking and SLAM}
+\label{sec:sonar-slam}
+
+Single sonar images are rarely enough for an inspection. The inspector needs a map: where the pipeline runs, where the anomaly lies, and how the anomaly relates to other features. Building that map requires estimating the vehicle trajectory and registering successive pings. This is the sonar version of simultaneous localisation and mapping (SLAM).
+
+Sonar SLAM is difficult because the data are noisy, the geometry is distorted by motion, and the environment is often feature-poor. Early work used geometric beacons or man-made structures to constrain the trajectory \citep{ribas2008underwater}. Later systems fused acoustic ranging with side-scan images, or used Fourier-based registration to align successive sonar frames \citep{fallon2011efficient,hurtos2015fourier}. AUVs equipped with higher-quality navigation and sonar can now produce consistent maps over long tracks, and point-cloud SLAM with laser or multibeam data has been used for structural inspection \citep{palomer2019inspection}. Loop closure, pose-graph optimisation, and explicit modelling of registration uncertainty are central to these systems.
+
+For multimodal inspection, the sonar map is often the backbone onto which optical observations are attached. The sonar provides global geometry and coverage; the optical images provide local appearance. The quality of the final product depends on the alignment between the two. If the sonar trajectory drifts by half a metre over the survey, an optical image of a crack may be attached to the wrong location on the map. If the sonar map is built with a different time base from the camera, the optical image may correspond to a different pass. Chapter~\ref{ch:alignment} treats this problem directly.
+
+\section{Target strength and backscatter classification}
+\label{sec:target-strength}
+
+Target strength, denoted $TS$, is the logarithmic measure of how strongly an object reflects sound back toward the source. It depends on the object's size relative to the wavelength, its shape, its orientation, and the impedance contrast between the object and water. A simple model for a sphere of radius $a$ much smaller than the wavelength is the Rayleigh scattering formula, in which the backscattered intensity scales with the sixth power of the radius and the fourth power of the frequency. For larger objects, the target strength becomes a function of aspect angle and can have strong lobes and nulls as the sound waves interfere across the surface.
+
+This matters for inspection because a sonar image is not a map of material. A smooth steel plate at normal incidence can return a strong echo, while the same plate at a grazing angle returns almost nothing. A rough, biofouled surface can scatter sound in many directions and look bright even when it is not a strong reflector. A gas-filled void, such as a bubble or a hollow pipe, can be a very strong reflector because of the large impedance contrast. An inspector who reads brightness as ``material'' will be misled. The sonar image is a record of geometry and reflectivity under a specific viewing condition, and the condition must be recorded with the data.
+
+\section{Acoustic conditioning and speckle reduction}
+\label{sec:acoustic-conditioning}
+
+Raw sonar data are rarely used directly. Conditioning steps include time-varying gain to compensate for spreading and absorption, slant-range correction to convert travel time to horizontal distance, and speckle reduction. Speckle is the granular pattern produced by interference between echoes from many small scatterers in a resolution cell. It is not random noise, and reducing it is not simply smoothing. A mean filter reduces speckle but blurs edges and can remove small highlights. A median filter preserves edges better but can remove thin features. Wavelet and anisotropic filters try to reduce speckle while preserving structure, with varying success. The choice of filter changes what the detector sees, and it should be reported with the result.
+
+A useful practice is to keep the raw data and to run the detector on more than one conditioned version. If a feature appears in all versions, it is more likely to be real. If it appears only after heavy filtering, it may be an artefact of the filter. This is the acoustic counterpart of keeping the raw optical image alongside the restored one.
+
+\section{Mosaicking and its errors}
+\label{sec:mosaicking}
+
+A sonar mosaic stitches successive pings into a single image. The process assumes that the vehicle trajectory is known and that the seabed is flat or that the topography is accounted for. When the trajectory drifts, the mosaic develops seams and double images. When the seabed is sloped or rough, the assumption of a flat bottom distorts the geometry. When the sonar altitude changes, the across-track resolution changes, and adjacent strips may not match. A mosaic that looks continuous can hide these errors, because the human eye tolerates small misalignments. A detector trained on the mosaic inherits them.
+
+The practical defence is to keep the individual pings or the per-ping metadata, to record the trajectory and its uncertainty, and to test the mosaic by checking features that appear in overlapping strips. If a feature appears twice at different positions, the mosaic is inconsistent. A mosaic that cannot be verified should not be used for measurement, even if it is useful for visual review.
+
+\section{Acoustic SLAM in practice}
+\label{sec:acoustic-slam-practice}
+
+Acoustic SLAM estimates the vehicle trajectory from sonar data, often combined with inertial and acoustic positioning. The difficulty is that sonar data are noisy, the environment is often feature-poor, and the vehicle motion is not always smooth. Loop closure, where the vehicle revisits a place, is the main tool for reducing drift, but it requires recognising a place from sonar data, which is hard when the viewpoint changes. False loop closures are dangerous because they can distort the whole map. Robust SLAM systems use conservative loop-closure criteria and verify closures with independent sensors or with manual review.
+
+For inspection, the sonar map is often the backbone onto which optical observations are attached. The quality of the final product depends on the map's consistency and on the alignment between the optical and acoustic frames. A drift of half a metre over a survey can place an optical image of a crack on the wrong part of the structure. The map's uncertainty should be reported and used to set the change-detection threshold.
+
+\section{Choosing a sonar frequency}
+\label{sec:frequency-choice}
+
+Frequency selection is a trade-off between resolution and range. Higher frequencies give shorter wavelengths and finer resolution, but they are absorbed more quickly and do not travel as far. Lower frequencies travel farther but resolve less. Table~\ref{tab:frequency-choice} gives a coarse guide. The choice should follow the inspection question: a small crack at close range needs a high frequency, while a wide-area survey of a pipeline route needs a lower one. Many systems carry two frequencies, or use a broadband pulse, to cover both needs.
+
+\begin{table}[htbp]
+\centering
+\caption{A coarse guide to sonar frequency selection. Values are indicative and depend on the system and the water.}
+\label{tab:frequency-choice}
+\small
+\begin{tabularx}{\textwidth}{L{2.0cm}L{2.2cm}L{2.2cm}Y}
+\toprule
+\textbf{Frequency band} & \textbf{Typical range} & \textbf{Resolution} & \textbf{Typical use} \\
+\midrule
+Very high ($>$500 kHz) & A few metres to tens of metres & Centimetre or finer & Acoustic cameras, close inspection, navigation \\
+High (100--500 kHz) & Tens of metres & A few centimetres & Side-scan detail, SAS, object detection \\
+Medium (30--100 kHz) & Hundreds of metres & Decimetre & Route survey, wide-area search \\
+Low ($<$30 kHz) & Kilometres & Metre or coarser & Bathymetry, deep-water mapping \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\keypoint{Sonar is not a low-resolution camera. It is a geometric measurement of echo strength, with its own physics, artefacts, and interpretability. Treating it as a camera is the most common conceptual error in optical--acoustic fusion.}
+
+\section{What acoustics contributes to inspection}
+\label{sec:acoustic-contribution}
+
+Acoustics contributes coverage where optics cannot reach, geometry in the form of bathymetry and object height, context for optical close-ups, and an independent check on optical interpretations. It rarely provides material identity, fine surface condition, or colour: a hairline crack or a thin coating blister is below the resolution or outside the contrast mechanism of most inspection sonars. The strongest systems are therefore asymmetric. Sonar finds and locates, optics characterises, and fusion carries the evidence between the two. The next chapter explains why that is harder than it sounds.

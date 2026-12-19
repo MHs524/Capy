@@ -1,0 +1,39 @@
+{
+  "$schema": "https://api.capy.ai/schemas/setup.v1.json",
+  "format_version": 1,
+  "scripts": {
+    "initialize": "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\n\npkgs=\"texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science texlive-publishers texlive-extra-utils latexmk biber\"\n\n# Install only when the toolchain or a class this project's documents need is absent,\n# so re-runs and rebuilds stay cheap.\nif ! command -v latexmk >/dev/null 2>&1 || ! kpsewhich elsarticle.cls >/dev/null 2>&1; then\n  sudo apt-get update -qq\n  sudo apt-get install -y -qq --no-install-recommends $pkgs\nfi\n\n# Fail loudly on any package the thesis class or the paper templates require.\nfor f in lmodern.sty tikz.sty tabularx.sty booktabs.sty cleveref.sty caption.sty \\\n         titlesec.sty enumitem.sty listings.sty natbib.sty hyperref.sty setspace.sty \\\n         geometry.sty amsthm.sty longtable.sty float.sty xspace.sty xcolor.sty \\\n         elsarticle.cls IEEEtran.cls; do\n  kpsewhich \"$f\" >/dev/null || { echo \"missing LaTeX dependency: $f\" >&2; exit 1; }\ndone\n\n# Prove the toolchain end to end and warm the font maps, so the first real build is fast.\ntmp=\"$(mktemp -d)\"\ncat > \"$tmp/smoke.tex\" <<'TEX'\n\\documentclass[11pt]{report}\n\\usepackage[T1]{fontenc}\\usepackage[utf8]{inputenc}\\usepackage{lmodern}\n\\usepackage{amsmath,amssymb}\\usepackage{tikz}\\usepackage{booktabs,tabularx}\n\\usepackage{cleveref}\\usepackage{listings}\\usepackage[hidelinks]{hyperref}\n\\begin{document}\nToolchain smoke test: $\\int_0^1 x\\,\\mathrm{d}x = \\tfrac12$.\n\\begin{tikzpicture}\\draw[->] (0,0) -- (1,0.5);\\end{tikzpicture}\n\\begin{tabularx}{\\textwidth}{lX}\\toprule a & b \\\\ \\bottomrule\\end{tabularx}\n\\end{document}\nTEX\nif ! latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=\"$tmp\" \"$tmp/smoke.tex\" >/dev/null 2>&1; then\n  latexmk -pdf -interaction=nonstopmode -outdir=\"$tmp\" \"$tmp/smoke.tex\" | tail -25\n  echo \"toolchain smoke test failed\" >&2\n  exit 1\nfi\ntest -s \"$tmp/smoke.pdf\"\nrm -rf \"$tmp\"\n\necho \"TeX Live ready: $(pdflatex --version | head -1)\"\n",
+    "refresh": "set -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\n\n# Startup waits on this phase, so keep it to a dependency check plus the one\n# repair it can need: the TeX toolchain is this project's only install input.\nif ! command -v latexmk >/dev/null 2>&1 || ! kpsewhich elsarticle.cls >/dev/null 2>&1; then\n  sudo apt-get update -qq\n  sudo apt-get install -y -qq --no-install-recommends \\\n    texlive-latex-base texlive-latex-recommended texlive-latex-extra \\\n    texlive-fonts-recommended texlive-science texlive-publishers texlive-extra-utils latexmk biber\nfi\n\nkpsewhich tikz.sty >/dev/null\nkpsewhich cleveref.sty >/dev/null\necho \"LaTeX toolchain present at $(command -v latexmk)\"\n"
+  },
+  "timeouts": {
+    "initialize": 1800,
+    "refresh": 300
+  },
+  "startup": [],
+  "commands": [
+    {
+      "name": "build-documents",
+      "command": "set -euo pipefail\n\nroots=$(find . -maxdepth 4 -type f \\( -name main.tex -o -name plan.tex \\) \\\n        -not -path '*/build/*' -not -path './.git/*' | sort)\n[ -n \"$roots\" ] || { echo \"no document roots found (main.tex or plan.tex)\" >&2; exit 1; }\n\necho \"$roots\" | sed 's/^/document: /'\nfail=0\nfor tex in $roots; do\n  dir=$(dirname \"$tex\"); base=$(basename \"$tex\")\n  echo \"=== building $tex\"\n  ( cd \"$dir\" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build \"$base\" ) || fail=1\ndone\nexit \"$fail\"\n",
+      "icon": "files",
+      "timeout": 1200
+    },
+    {
+      "name": "latex-smoke",
+      "command": "set -euo pipefail\ntmp=\"$(mktemp -d)\"\ncat > \"$tmp/t.tex\" <<'TEX'\n\\documentclass{article}\n\\usepackage{lmodern,tikz,booktabs,tabularx,cleveref,listings}\n\\begin{document}\n\\LaTeX{} works: $\\sum_{i=1}^{n} i = \\tfrac{n(n+1)}{2}$.\n\\end{document}\nTEX\nlatexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=\"$tmp\" \"$tmp/t.tex\" >/dev/null\ntest -s \"$tmp/t.pdf\"\nrm -rf \"$tmp\"\necho \"latex smoke test passed\"\n",
+      "icon": "task",
+      "timeout": 180
+    },
+    {
+      "name": "clean-builds",
+      "command": "find . -type d -name build -prune -exec rm -rf {} +",
+      "icon": "console",
+      "timeout": 120
+    },
+    {
+      "name": "wordcount",
+      "command": "for t in $(find . -maxdepth 4 -name '*.tex' -not -path '*/build/*'); do printf '%8d  %s\n' \"$(detex \"$t\" 2>/dev/null | wc -w)\" \"$t\"; done | sort -rn | head -20",
+      "icon": "chart",
+      "timeout": 120
+    }
+  ]
+}

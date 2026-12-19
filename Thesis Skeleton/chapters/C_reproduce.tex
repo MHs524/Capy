@@ -1,0 +1,15 @@
+\chapter{Reproduction Guide}
+\label{app:reproduce}
+
+\begin{code}[caption={Minimal environment for every result in this thesis.}]
+uv sync --frozen            # pinned environment, CPU and CUDA variants
+python -m mhs.data.audit    # verifies corpus hashes and licences
+python -m mhs.train --config configs/paper1/base.yaml
+python -m mhs.decide --config configs/paper2/crc.yaml
+make tables                 # regenerates every table from stored artefacts
+\end{code}
+
+Each table and figure in Chapters~5--8 names the artefact directory and the
+configuration file that produced it. Artefacts are content-addressed, so a table
+can be regenerated without retraining. Hardware, driver, and library versions are
+recorded automatically and reported alongside latency measurements.

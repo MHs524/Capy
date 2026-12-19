@@ -1,0 +1,149 @@
+\chapter{The Underwater Channel: Two Kinds of Sight}
+\label{ch:channel}
+
+Water is transparent enough to tempt us and opaque enough to punish us. A diver can see a boat hull from several metres away, yet the same hull loses its colour and sharp edges long before it disappears. Sound behaves in almost the opposite way: it crosses hundreds of metres of water, but the picture it returns is patchy and governed by geometry. To design a multimodal inspection system, one needs a working understanding of why these two channels fail. The failures are not random noise layered on top of a clean signal. They are structured consequences of physics, and that structure is what makes fusion possible.
+
+\section{Light in water}
+\label{sec:light-in-water}
+
+Pure water absorbs light, and the absorption depends strongly on wavelength. In the clearest ocean water, red light is largely gone by a depth of about ten metres, while blue-green light penetrates much farther. Dissolved organic matter, phytoplankton, and suspended sediment change the picture: coastal water can be green or brown, with a useful visibility of a few metres, and harbour water can be so turbid that a lamp illuminates little more than the particles in front of the lens. Jerlov's classic classification of ocean and coastal water types captures this variability in broad categories \citep{jerlov1976marine}, and radiative transfer models describe how light propagates through the water column \citep{mobley1994light}.
+
+Absorption is only half of the problem. Particles and water molecules scatter light out of the direct path and into other directions. Scattering has two consequences for imaging. Forward scattering smears the light from each scene point across neighbouring pixels, blurring edges and reducing contrast. Backward scattering sends light from the artificial source back toward the camera before it ever reaches the target. This is the bright veil that appears when a lamp points into turbid water, and it is often the dominant limitation in close-range inspection. A stronger lamp does not simply brighten the scene; it also brightens the veil. The signal-to-backscatter ratio can even get worse when the lamp is placed too close to the optical axis.
+
+\section{Water types and how visibility is reported}
+\label{sec:water-types}
+
+Visibility in water is not a single number. An inspector who says ``the visibility was five metres'' usually means the distance at which a Secchi disk or a standard target disappears, which depends on the instrument, the light, and the observer. For system design, it is more useful to report the diffuse attenuation coefficient $K_d$ for the relevant wavelength, or an equivalent turbidity in nephelometric turbidity units (NTU), together with the depth, the sun angle or lamp geometry, and the time of day. Two surveys with the same reported visibility can have very different image quality if one was lit by the sun at noon and the other by a single lamp at dusk.
+
+Jerlov's water types give a coarse but useful classification of the open ocean and coastal water \citep{jerlov1976marine}. They range from type I, very clear ocean water, to type 9, very turbid coastal water, with intermediate types. The table below gives typical diffuse attenuation coefficients for blue-green light and the corresponding rough visibility. The values are indicative; local conditions, especially river outflow, algal blooms, and resuspended sediment, can move a site between types within a single tide.
+
+\begin{table}[htbp]
+\centering
+\caption{Indicative Jerlov water types and their optical properties. $K_d$ is the diffuse attenuation coefficient for blue-green light. Visibility is the approximate distance at which a large dark target disappears under daylight.}
+\label{tab:jerlov}
+\small
+\begin{tabularx}{\textwidth}{L{1.6cm}L{2.6cm}L{2.2cm}Y}
+\toprule
+\textbf{Type} & \textbf{Description} & \textbf{$K_d$ (m$^{-1}$)} & \textbf{Typical visibility and inspection implication} \\
+\midrule
+I & Very clear ocean & 0.03--0.05 & Tens of metres; optical survey feasible at long standoff \\
+IA / IB & Clear ocean & 0.05--0.10 & Good optical range; colour persists to several metres \\
+II / III & Coastal ocean & 0.10--0.20 & Moderate range; colour cast strong; sonar often needed for context \\
+1--3 & Turbid coastal & 0.20--0.50 & Short optical range; backscatter dominant; sonar-guided approach \\
+5--9 & Very turbid / harbour & $>$0.50 & Optical inspection very limited; acoustics and laser dominate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For inspection planning, the useful question is not ``what is the water type?'' but ``what resolution can the optical system deliver at the required standoff in this water, and how does that compare with the target size?'' A $5$~mm crack cannot be resolved by a camera whose useful range is one metre if the vehicle cannot hold a one-metre standoff. The answer to that question determines whether the mission is optical, acoustic, or both, and whether cleaning or a closer pass is needed.
+
+\section{The image formation model and what it hides}
+\label{sec:image-model}
+
+The widely used image formation model treats an observed colour channel $I_c$ as a mixture of attenuated scene radiance and veiling light \citep{jaffe1990computer,mcglamery1975computer}:
+\begin{equation}
+I_c(\bmx{x}) = J_c(\bmx{x})\, t_c(\bmx{x}) + B_c\,\bigl(1 - t_c(\bmx{x})\bigr) + \varepsilon_c(\bmx{x}),
+\label{eq:image-model}
+\end{equation}
+where $\bmx{x}$ is a pixel coordinate, $J_c$ is the scene radiance without the water column, $B_c$ is the background veiling light, $\varepsilon_c$ is noise, and $t_c$ is the transmission. Under a simple exponential attenuation model,
+\begin{equation}
+t_c(\bmx{x}) = \exp\!\bigl(-c_c\, d(\bmx{x})\bigr),
+\label{eq:transmission}
+\end{equation}
+where $c_c$ is an effective attenuation coefficient for channel $c$ and $d$ is the distance from camera to scene point. The model has the right shape: as $d$ grows, $t_c$ falls and the observed image approaches $B_c$. But it compresses a great deal of physics into three terms. The Jaffe--McGLamery formulation separates direct illumination, forward-scattered light, and backward-scattered light, with the last term depending on the source and camera geometry \citep{jaffe1990computer}. Equation~\eqref{eq:image-model} folds forward scattering and backscatter into an effective veil and a scalar transmission. That simplification is useful for deriving restoration algorithms, and it is misleading if taken literally.
+
+For one thing, the attenuation coefficient is not the same as the absorption coefficient. A photon can be absorbed or scattered, and both remove it from the direct path, but scattered light may still reach the camera and blur the image rather than add a uniform veil. For another, $c_c$ depends on wavelength, depth, turbidity, and the angular distribution of light, and it changes between surveys and even within a single dive. The scene radiance $J_c$ is not a fixed property of the surface: it depends on illumination, viewing angle, and the reflectance of the material, which may change with biofouling or wetness. The model is a useful first-order description, not an invertible law of nature \citep{akkaynak2018revised}.
+
+\section{What restoration can and cannot invert}
+\label{sec:channel-restoration-limits}
+
+If $B_c$, $t_c$, and $J_c$ were all known, restoration would be a subtraction and a division. In practice, all three are unknown. The background colour can be estimated from bright pixels, but only if such pixels exist and if they are truly veiling light rather than white paint. The depth $d$ is unknown for a monocular camera, so methods either estimate a depth proxy from the image or rely on additional sensors. The attenuation coefficients are unknown and vary with water type. Every restoration method therefore adds assumptions, and those assumptions are where failures enter.
+
+The distinction between \emph{enhancement} and \emph{restoration} matters here. Enhancement adjusts colour, contrast, and sharpness to make an image more useful to a human or a downstream model. It makes no claim to recover the physical scene. Restoration attempts to invert a physical model and therefore makes a claim, however approximate, about the true radiance. A strongly enhanced image can be excellent for finding a crack and useless for estimating the crack's colour. A restored image can be physically plausible and still be wrong if the water conditions changed during the dive. The practical lesson is not to abandon restoration. It is to state which claim the output supports and to attach the right uncertainty to it.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  % water region
+  \fill[mist] (0,0) rectangle (12,4.6);
+  \fill[teal!18] (0,0) rectangle (12,0.55);
+  \draw[teal!70!black,thick] (0,0.55) -- (12,0.55);
+  % camera
+  \draw[fill=navy!85!black,rounded corners=2pt] (1.0,2.1) rectangle (2.2,3.2);
+  \draw[fill=white] (2.2,2.35) rectangle (2.45,2.95);
+  \node[font=\scriptsize,align=center] at (1.6,1.75) {camera};
+  % lamp
+  \draw[fill=sand,rounded corners=2pt] (1.0,3.45) rectangle (1.75,3.9);
+  \node[font=\scriptsize,align=center] at (1.38,4.2) {lamp};
+  % target
+  \draw[fill=navy!70!black] (8.4,1.25) rectangle (9.0,2.9);
+  \node[font=\scriptsize,align=center] at (8.7,0.95) {target};
+  % lamp cone
+  \fill[sand,opacity=0.45] (1.75,3.67) -- (8.4,2.9) -- (8.4,1.35) -- cycle;
+  \draw[sand!50!brown,dashed] (1.75,3.67) -- (8.4,2.9);
+  \draw[sand!50!brown,dashed] (1.75,3.67) -- (8.4,1.35);
+  % direct path
+  \draw[->,thick,teal] (2.45,2.65) -- (8.4,2.2);
+  \node[font=\scriptsize,text=teal,above] at (5.4,2.55) {attenuated signal};
+  % backscatter
+  \draw[->,thick,sand!45!brown] (3.4,3.3) .. controls (4.1,2.85) and (4.3,2.75) .. (2.45,2.55);
+  \node[font=\scriptsize,text=sand!45!brown,above] at (3.9,3.35) {backscatter};
+  % particles
+  \foreach \x/\y in {3.2,2.1/2.2,4.8/3.1,5.2/1.6,6.4/2.9,6.8/2.0,7.4/3.3,4.0/1.4,5.9/2.4} {
+    \fill[teal!55] (\x,\y) circle (0.045);
+  }
+  \node[font=\scriptsize,text=muted,align=left,anchor=west] at (10.0,3.6) {forward scatter\\blurs edges};
+  \node[font=\scriptsize,text=muted,align=left,anchor=west] at (10.0,2.4) {absorption\\removes signal};
+  \node[font=\scriptsize,text=muted,align=left,anchor=west] at (10.0,1.2) {backscatter\\adds a veil};
+\end{tikzpicture}
+\caption{A schematic of optical image degradation in water. The lamp illuminates the target, but particles scatter light back into the camera before it reaches the target. Direct light is absorbed and scattered along the path. The figure is conceptual and not drawn to scale.}
+\label{fig:light-path}
+\end{figure}
+
+\section{Sound as a different kind of image}
+\label{sec:sound-image}
+
+Acoustic imaging works by sending a pulse of sound into the water and listening for the echo. The travel time gives range if the sound speed is known; the beam direction gives bearing; the strength and phase of the echo give information about the reflector. Because sound travels at about $1500$~m/s in seawater, a pulse that travels to a target $10$~m away and back takes about $13$~ms. That delay is easy to measure, which is why sonar can cover large areas quickly. The wavelength sets the resolution. At $300$~kHz, a wavelength in water is about $5$~mm, so a well-designed system can resolve features at the centimetre scale at short range. At $30$~kHz, the wavelength is about $5$~cm, and the achievable resolution is coarser, but the sound travels farther before absorption removes it \citep{lurton2010introduction}.
+
+An acoustic image is a map of echo strength, not a map of colour. A flat steel plate facing the transducer returns a strong echo; the same plate tilted a few degrees away may return almost nothing. A rough rock and a compact fish school can both produce bright patches. A raised object blocks the sound and casts a shadow behind it, and that shadow is often the most reliable clue to the object's presence. Side-scan sonar exploits this geometry: the vehicle moves along a track, the sonar beams point to the side, and the resulting image shows a strip of seabed with highlights and shadows \citep{blondel2010handbook}. Synthetic aperture sonar goes further by combining pings coherently along the track, synthesising a long aperture and improving along-track resolution \citep{hayes2009synthetic}. Multibeam echosounders measure depth across a fan of beams and produce bathymetry rather than a picture in the optical sense \citep{lurton2010introduction}.
+
+\begin{table}[htbp]
+\centering
+\caption{Why optical and acoustic images fail differently. The comparison is qualitative and assumes typical inspection systems, not extreme laboratory instruments.}
+\label{tab:optical-acoustic}
+\small
+\begin{tabularx}{\textwidth}{L{2.4cm}L{5.0cm}Y}
+\toprule
+\textbf{Property} & \textbf{Optical imagery} & \textbf{Acoustic imagery} \\
+\midrule
+Physical quantity & Radiance in a spectral band, integrated over exposure & Echo amplitude and phase as a function of range and bearing \\
+Useful range & Metres to tens of metres in clear water; often 1--5~m in turbid water & Tens to hundreds of metres, depending on frequency and target \\
+Resolution & Millimetre to centimetre at close range; degrades with distance and turbidity & Centimetre to decimetre for high-frequency systems; coarser at long range \\
+Colour and material & Rich colour and texture; material cues are indirect & No colour; echo strength depends on impedance, roughness, and incidence angle \\
+Dominant artefacts & Backscatter veil, colour cast, blur, non-uniform lighting & Speckle, shadows, specular dropouts, multipath, sidelobes \\
+Dependence on water & Strong: turbidity, light, and particles matter greatly & Moderate: salinity, temperature, and sound-speed profile matter; bubbles and suspended matter can scatter \\
+Human interpretability & High; resembles familiar photographs & Low without training; highlight--shadow geometry must be learned \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The structure of complementarity}
+\label{sec:channel-complementarity}
+
+Table~\ref{tab:optical-acoustic} suggests a simple story: optics gives detail, sonar gives coverage. The story is true enough to be useful and too simple to be a design principle. The complementarity is conditional. In clear water, optics may give both detail and sufficient coverage for a small target, while sonar adds registration and geometric context. In very turbid water, optics may fail completely at the range where sonar still works, so fusion becomes a form of sonar-guided optical targeting: use sonar to find a candidate, move closer, and then try to obtain an optical close-up. On a smooth, painted hull, optical imagery may show coating condition clearly while sonar sees mostly specular reflections and weak returns; on a rough, biofouled surface, sonar may be the more reliable detector.
+
+\section{Lighting design and backscatter control}
+\label{sec:lighting-design}
+
+The lamp is part of the optical system, and its geometry often matters more than its power. A lamp on the camera axis produces a flat image with strong backscatter, because the scattered light returns directly into the lens. Moving the lamps off-axis creates shadows that reveal relief and reduces the backscatter entering the lens, but it also creates dark regions and uneven colour. The optimal geometry depends on the standoff, the turbidity, and the target: a close, flat surface can tolerate a wide lamp separation, while a distant, curved surface may need the lamps closer to the axis to illuminate the whole field of view.
+
+A stronger lamp is not always better. In turbid water, increasing the lamp power increases the backscatter veil as well as the signal, and the signal-to-backscatter ratio can worsen. The better response is often to reduce the standoff, narrow the field of view, or move the lamps farther from the camera axis. Strobe lighting can freeze motion and reduce the average power, but it must keep up with the frame rate and can produce inconsistent illumination between frames. Whatever the choice, the illumination geometry should be recorded with the data, because it changes both the image and its interpretation.
+
+\section{Reading an optical image critically}
+\label{sec:reading-optical}
+
+An optical underwater image should be read with its degradation in mind. A dark region may be a hole, a shadow, a patch of light-absorbing biofilm, or a region where the lamp did not reach. A bright region may be a strong reflector, a specular highlight, or backscatter. A colour shift may be a real material change or an effect of distance and water. The inspector who treats the image as a photograph risks misreading these cues. The inspector who treats it as a measurement, with known limitations, can ask the right follow-up questions: what was the lighting geometry, what was the standoff, and what does the sonar show at the same location?
+
+\keypoint{Optical and acoustic images are not two views of the same variable. They are measurements of different physical quantities, degraded by different mechanisms. Fusion becomes meaningful only when the method respects that difference.}
+
+The next chapter turns from the channel to the instruments that probe it. It asks what each sensor measures, what platform can carry it, and what information must be recorded alongside the pixels and pings for the evidence chain to remain intact.

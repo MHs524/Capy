@@ -1,0 +1,139 @@
+\chapter{Learning from Two Modalities: Methods and Their Assumptions}
+\label{ch:learning}
+
+Machine learning has changed the practical ambition of underwater inspection. A network can detect a crack in an image, segment a pipe in a sonar frame, or match an optical patch to a sonar patch without a hand-written rule for each case. It is tempting to conclude that the hard part is now architecture design. The evidence says otherwise. The hardest parts remain data, alignment, and evaluation, and these are exactly the parts that a network cannot supply for itself.
+
+This chapter reviews learning-based multimodal fusion at a level that is useful for a doctoral researcher, not a catalogue of architectures. It begins with simple baselines, moves through attention, contrastive learning, uncertainty, and 3D representations, and ends with a critical assessment of what current methods assume. The central question is not ``which network is best?'' but ``what does this network learn, and when will it stop working?''
+
+\section{What multimodal learning means in practice}
+\label{sec:multimodal-learning-meaning}
+
+In the underwater inspection literature, ``multimodal'' can mean several different things. It can mean multiple optical views (multi-view), multiple sensor types (optical and acoustic), multiple spectral bands (RGB and hyperspectral), or multiple data types (images and text). The distinctions matter because the methods and the evaluation differ. This seminar is mainly concerned with optical--acoustic fusion, with some attention to optical--geometric and spectral combinations.
+
+A second distinction concerns supervision. \emph{Paired} data contain observations from both modalities of the same scene with known correspondence, usually from a rigid rig and a shared clock. \emph{Unpaired} data contain observations from each modality collected separately, without exact correspondence. \emph{Weakly paired} data have approximate correspondence from navigation or co-occurrence in time. Most underwater multimodal datasets are weakly paired at best. A network trained on weakly paired data may learn the site, the vehicle, or the time of day rather than the relationship between modalities. This is not a reason to abandon learning; it is a reason to test the learned relationship explicitly.
+
+\section{Simple baselines that are hard to beat}
+\label{sec:baselines}
+
+Before a sophisticated fusion architecture is proposed, three baselines should be established.
+
+\paragraph{Early fusion by concatenation.} The optical and sonar inputs are aligned and stacked as channels, and a single network processes them. This is the simplest form of feature-level fusion. It can work well when the inputs are already spatially aligned and when the training set is large. It fails when the modalities have different statistics and the network learns to rely on one of them, or when the alignment is imperfect and the network memorises the misalignment pattern.
+
+\paragraph{Late fusion by decision combination.} A separate network is trained for each modality, and their outputs are combined by averaging, weighted voting, or a small meta-classifier. Late fusion is robust to missing modalities and easy to diagnose: one can measure the performance of each branch and the benefit of combining them. It is a strong baseline for inspection because it directly answers the question ``does the second sensor improve the decision?'' If late fusion does not help, a more complex feature-level method should have a good explanation for why it does.
+
+\paragraph{Attention-based fusion.} A cross-attention module lets one modality query the other, so that features at a location in the optical image can be informed by features at the corresponding location in the sonar image. The transformer architecture \citep{vaswani2017attention} and its vision variants \citep{dosovitskiy2021image} provide the machinery. Cross-attention is attractive because it can model long-range and non-local relationships, and it can learn to weight modalities depending on their reliability. It is also data-hungry and opaque. A cross-attention map can show where the model looked, but not why the two modalities were combined in the way they were.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=navy,rounded corners=2pt,text width=2.4cm,minimum height=0.75cm,align=center,font=\scriptsize\bfseries},
+  inp/.style={draw=teal,fill=teal!8,rounded corners=2pt,text width=1.5cm,minimum height=0.6cm,align=center,font=\scriptsize},
+  arr/.style={-{Latex[length=1.8mm]},thick,color=navy},
+  lbl/.style={font=\tiny\itshape,text=muted,align=center}
+]
+% (a) early fusion
+\node[inp] (o1) at (0,1.2) {Optical};
+\node[inp] (s1) at (0,0.25) {Sonar};
+\node[blk,fill=mist] (f1) at (2.6,0.72) {Shared encoder};
+\draw[arr] (o1.east) -- (f1.west);
+\draw[arr] (s1.east) -- (f1.west);
+\node[lbl] at (1.4,-0.5) {(a) early fusion};
+% (b) late fusion
+\node[inp] (o2) at (5.6,1.2) {Optical};
+\node[inp] (s2) at (5.6,0.25) {Sonar};
+\node[blk,fill=mist] (e2a) at (8.05,1.2) {Encoder A};
+\node[blk,fill=mist] (e2b) at (8.05,0.25) {Encoder B};
+\node[blk,fill=sand!70] (d2) at (10.9,0.72) {Combine decisions};
+\draw[arr] (o2.east) -- (e2a.west);
+\draw[arr] (s2.east) -- (e2b.west);
+\draw[arr] (e2a.east) -- (d2.west);
+\draw[arr] (e2b.east) -- (d2.west);
+\node[lbl] at (8.4,-0.5) {(b) late fusion};
+% (c) cross-attention
+\node[inp] (o3) at (0,-1.95) {Optical};
+\node[inp] (s3) at (0,-2.85) {Sonar};
+\node[blk,fill=teal!10] (a3) at (2.6,-2.4) {Cross-attention};
+\draw[arr] (o3.east) -- (a3.west);
+\draw[arr] (s3.east) -- (a3.west);
+\node[lbl] at (1.4,-3.55) {(c) attention fusion};
+% (d) shared representation
+\node[inp] (o4) at (5.6,-1.95) {Optical};
+\node[inp] (s4) at (5.6,-2.85) {Sonar};
+\node[blk,fill=navy!8] (e4) at (8.05,-2.4) {Shared embedding};
+\node[blk,fill=sand!70] (t4) at (10.9,-2.4) {Inspection head};
+\draw[arr] (o4.east) -- (e4.west);
+\draw[arr] (s4.east) -- (e4.west);
+\draw[arr] (e4.east) -- (t4.west);
+\node[lbl] at (8.4,-3.55) {(d) shared representation};
+\end{tikzpicture}
+\caption{Four common fusion patterns. (a) Early fusion concatenates inputs; (b) late fusion combines decisions; (c) cross-attention exchanges information between modality-specific features; (d) a shared embedding maps both modalities into a common space.}
+\label{fig:fusion-patterns}
+\end{figure}
+
+\section{Contrastive alignment and shared embeddings}
+\label{sec:contrastive}
+
+A shared embedding can be learned by contrastive training: matching optical--sonar pairs are pulled together in a feature space, and mismatched pairs are pushed apart. This is the strategy used by large vision--language models such as CLIP \citep{radford2021learning}, adapted to sensor pairs. The approach has two advantages. It can learn a common representation without dense pixel labels, and it can support retrieval, cross-modal search, and zero-shot transfer. It is also a natural fit for weakly paired data, where exact pixel correspondence is unknown but co-occurrence in time and space provides a supervisory signal.
+
+The risks are familiar from multimodal learning more broadly. Contrastive models learn whatever is shared between the paired examples. If the dataset has a strong site or object prior, the embedding may encode the site rather than the defect. If one modality is more informative, the encoder for the weaker modality may collapse or become redundant. Hard-negative mining can help, but it can also amplify dataset biases. For inspection, a shared embedding is most useful when it is tested on retrieval of rare defects and on transfer to new sites, not only on the paired test set from the same survey.
+
+\section{Uncertainty-aware and missing-modality fusion}
+\label{sec:uncertainty-fusion}
+
+Uncertainty-aware fusion tries to weight modalities by their reliability. A simple approach estimates the predictive uncertainty of each branch and combines the branches with inverse-variance weights. A Bayesian neural network, a deep ensemble, or Monte Carlo dropout can provide the uncertainty \citep{gal2016dropout,lakshminarayanan2017simple}. Evidential deep learning and Dirichlet-based methods offer another route, though their calibration needs careful checking. The appeal for inspection is obvious: when the optical image is degraded, the system should down-weight it and rely more on sonar, and when the sonar image contains a specular dropout, it should rely more on optics.
+
+Missing-modality training is the practical counterpart. During training, one modality is randomly dropped or degraded, so the model learns to make a prediction when a sensor fails. At test time, the model can operate with either modality alone or with both. This is a good robustness practice, but it does not solve the deeper problem of deciding when a modality is unreliable. A network trained with random masking may learn to expect missing data and still be overconfident when both inputs are present but out of distribution. The evaluation should include sensor failure, turbidity shifts, and novel sites.
+
+\section{Three-dimensional representations}
+\label{sec:3d-representations}
+
+Inspection is inherently three-dimensional. A defect has a location on a surface, a size in metres, and a relation to the structure. Multimodal learning can be lifted from 2D images to 3D representations: point clouds, voxel grids, truncated signed distance fields (TSDFs), meshes, and neural fields. A TSDF or voxel map can fuse depth and occupancy from multiple views, and a mesh can be textured with optical images and annotated with acoustic measurements. These representations are useful because they make the geometry explicit and allow measurements in metres rather than pixels.
+
+Neural radiance fields and 3D Gaussian splatting have recently become popular for novel-view synthesis and reconstruction \citep{mildenhall2020nerf,kerbl2023gaussian}. Underwater, they face the same problems as optical restoration, multiplied by geometry: the water column attenuates light in a view-dependent way, backscatter is not explained by a simple radiance field, and a moving camera sees inconsistent colours. Some methods attempt to model the water column explicitly or to use a physically informed rendering equation. This is a promising research direction, especially for creating inspectable 3D reconstructions from ROV footage. It is not yet a replacement for calibrated photogrammetry or sonar mapping in a safety-critical inspection, because the reconstruction can contain plausible but incorrect geometry and texture.
+
+For multimodal fusion, the most defensible 3D approach is to keep the measurement provenance. A point in the model may come from stereo, laser, multibeam, or sonar. Its uncertainty depends on the source. A textured mesh that blends all sources into a single surface hides that provenance. An inspection-ready model should carry it, so that a measurement on a reconstructed surface can be traced back to the observations that support it.
+
+\section{Foundation models and promptable tools}
+\label{sec:foundation-models}
+
+Large pretrained models have entered underwater vision in two ways. Self-supervised vision transformers such as DINOv2 provide general-purpose features that fine-tune well with limited labels \citep{oquab2024dinov2}. Promptable segmentation models such as Segment Anything can propose masks from points or boxes and accelerate annotation \citep{kirillov2023segment}. The limits matter: an in-air foundation model has no physical understanding of sonar or underwater degradation, and a confident mask may include a shadow or exclude a faint defect. The sensible role is as a component, namely a feature extractor, proposal generator, or annotation aid, always evaluated against task-specific ground truth.
+
+\section{Critical assessment}
+\label{sec:learning-assessment}
+
+Three criticisms apply across the field of learning-based fusion.
+
+First, many papers compare a new fusion architecture with an optical-only baseline and a simple concatenation baseline, but not with a well-tuned late-fusion baseline or a human expert. The reported gain may come from extra parameters, longer training, or a better backbone rather than from fusion. A fair comparison controls for these factors and reports performance under modality degradation.
+
+Second, the datasets are small and narrow. Underwater multimodal data are expensive to collect, so a typical dataset covers one site, one vehicle, and a handful of water conditions. A model trained and tested on random splits of the same dataset can exploit the site and the sensor pair. Cross-site and cross-condition evaluation is rare, and it is the evaluation that matters for deployment.
+
+Third, the metrics are often not aligned with inspection. A segmentation mIoU of 0.82 may be excellent for a large pipe and poor for a small crack, because the crack occupies few pixels. The metrics that matter depend on the defect and the consequence of error.
+
+\section{Data augmentation for underwater multimodal data}
+\label{sec:data-augmentation}
+
+Augmentation can improve robustness, but underwater augmentation is easy to get wrong. Colour jitter that shifts the red channel may be harmless in air and physically meaningless underwater, where red is already attenuated. Random blur can simulate defocus but not the structured blur of forward scattering. Flipping an image horizontally may be fine for a general scene but can break the highlight--shadow geometry of a sonar image, where the shadow direction encodes the sensor position. Effective augmentation should respect the physics: vary the water colour and turbidity within plausible ranges, add backscatter with a physically motivated model, and vary the sonar viewing geometry by simulating different altitudes and ranges. Augmentation that ignores the physics may improve the benchmark and fail in the field.
+
+\section{Detecting shortcuts and spurious correlations}
+\label{sec:shortcuts}
+
+A network trained on paired optical and sonar data can learn a relationship that is not the physical one. If defects in the training set always appear near the centre of the image, the network may learn position rather than appearance. If one site has a particular biofouling colour, the network may learn the site. If the sonar image is always brighter when a defect is present because of how the crops were selected, the network may learn brightness. These shortcuts produce high training accuracy and fail on new data.
+
+The defence is explicit testing. Train a model on each modality alone and compare with the fused model; if the fused model is not better, fusion is not helping. Test on crops where the defect is moved or the background is changed. Test on data from a site not in the training set. Inspect the network's attention or saliency maps for evidence that it relies on spurious cues. These checks take time, but they are the difference between a model that has learned the task and one that has memorised the dataset.
+
+\section{Annotation and label quality}
+\label{sec:annotation}
+
+Underwater annotation is harder than it looks. A defect that is clear in one frame may be invisible in the next because of a change in angle or lighting. A boundary between corrosion and healthy coating is often gradual, and different annotators will draw it differently. The annotation protocol should define each class, the minimum defect size, how to handle ambiguity, and whether to annotate what is visible or what is believed to be there. A sample of annotations should be double-checked by a second annotator, and the agreement should be reported. For inspection, where the cost of error is high, the annotation quality is as important as the model architecture, because the model can only learn what the labels contain.
+
+\section{Compute, latency, and deployment}
+\label{sec:compute-deployment}
+
+A model that runs on a surface GPU may be unusable on an AUV. Edge deployment introduces trade-offs between accuracy, latency, and robustness. Pruning, distillation, quantisation, and early-exit architectures can reduce the compute cost, but the evaluation should measure decision quality under a realistic compute budget, not only frame rate on a desktop. A useful design is an adaptive pipeline: a cheap sonar detector runs continuously and flags candidate regions, and a costly optical fusion runs only on those regions. This spends computation where the evidence is ambiguous and keeps the system within its power and bandwidth limits.
+
+\section{Evaluating learned models beyond accuracy}
+\label{sec:eval-beyond-accuracy}
+
+Accuracy on a test set is a starting point, not a conclusion. A model should also be evaluated for calibration, so that its confidence means what it says; for robustness to missing modalities and degraded inputs; for transfer to new sites and conditions; for fairness across defect types and sizes, so that a high average does not hide poor performance on rare but critical defects; and for computational cost, so that the gain is worth the resources. A model that is slightly more accurate but much less calibrated, less robust, and more expensive may be worse in practice than a simpler one. The evaluation should report all of these, not only the headline number.
+
+\keypoint{A fusion network is only as trustworthy as the correspondences in its training data and the shifts in its test data. Before asking which architecture is best, ask what the architecture could learn from the data that is not a shortcut.}

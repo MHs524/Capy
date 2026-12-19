@@ -1,0 +1,46 @@
+\chapter{Method I: Physics-Grounded Cross-Modal Pretraining}
+\label{ch:representation}
+
+Dense optical--acoustic pairs of defects are the scarcest resource in this
+problem. The method in this chapter manufactures the supervision instead of
+waiting for it, and then proves that the manufactured supervision transfers.
+
+\section{Why weak pairing is the right problem}
+\label{sec:ch:representation-why-weak-pairing-is-the-right-problem}
+
+Co-occurrence, time alignment, and geometric alignment as three levels of
+pairing, and the level at which existing corpora actually sit.
+
+\section{Masked modality modelling}
+\label{sec:ch:representation-masked-modality-modelling}
+
+Objective, tokenisation of the sonar branch, reconstruction targets, and the
+mechanism by which correspondence emerges without pixel pairs.
+
+\section{Physics-grounded pair synthesis}
+\label{sec:ch:representation-physics-grounded-pair-synthesis}
+
+Rendering the water column with a physically parameterised scene
+representation, and generating the acoustic branch by beam-traced echo
+simulation; validity checks against real captures.
+
+\section{Adapters and low-rank tuning}
+\label{sec:ch:representation-adapters-and-low-rank-tuning}
+
+How much of a frozen foundation backbone to adapt for a domain this far from
+natural images, and the evidence that less is more at this data scale.
+
+\section{State-space encoders for sonar strips}
+\label{sec:ch:representation-state-space-encoders-for-sonar-strips}
+
+The aspect-ratio and sequence-length argument, the architecture, and the
+comparison against convolution and attention baselines.
+
+\section{Label-efficiency study}
+\label{sec:ch:representation-label-efficiency-study}
+
+Performance as a function of the number of real labelled pairs, with the
+transfer point identified; the central figure of Paper~1.
+
+\vspace{0.6cm}
+\begin{quote}\small\itshape\color{muted} Status: outline plus Paper 1 skeleton in Papers/paper1\_crossmodal Target length for this chapter: see the page budget in the research plan.\end{quote}

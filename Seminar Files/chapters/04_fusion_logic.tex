@@ -1,0 +1,113 @@
+\chapter{The Logic of Fusion: What Adding a Modality Can and Cannot Fix}
+\label{ch:fusion-logic}
+
+Fusion has an intuitive appeal that can survive too little scrutiny. If one sensor gives an incomplete view, two sensors should give a more complete one. The argument sounds like arithmetic, but it is not. Two views add up only when they are measurements of the same thing, when their errors are not perfectly correlated, and when the combination is used to answer a question that neither view can answer well alone. When those conditions fail, fusion can produce a confident answer that is worse than either input.
+
+This chapter sets out a disciplined way to think about fusion. It distinguishes levels of fusion, defines three conditions that a multimodal claim should satisfy, and examines the ways in which real systems violate them. The aim is not to dismiss fusion but to make it testable. A fusion method should be able to say what it adds, under which conditions it adds it, and what happens when the conditions do not hold.
+
+\section{Fusion is an answer to a question}
+\label{sec:fusion-question}
+
+The first question to ask about a fusion system is not ``how are the features combined?'' but ``what decision is being improved?'' A system that fuses optical and acoustic features to produce a nicer feature map has not yet shown that it helps an inspector. A system that reduces the false-negative rate for corrosion under turbid conditions, or that cuts the number of unnecessary close-up dives by half, has a claim that can be tested.
+
+Formally, let $Y$ be the variable the inspector cares about: the presence of a defect, its class, its size, or the appropriate action. Let $X_o$ and $X_a$ be the optical and acoustic observations. Fusion is useful for $Y$ if the joint observation provides information about $Y$ that the individual observations do not provide as well. In information-theoretic terms, one might ask whether the conditional mutual information
+\begin{equation}
+I(Y; X_a \mid X_o) > 0.
+\label{eq:cmi}
+\end{equation}
+This expression is a useful reminder that the value of the second modality is conditional on what the first already tells us. If the optical image already determines $Y$, the acoustic image adds no information about $Y$, even if it is interesting for another purpose. If the optical image is uninformative in turbid water, the acoustic image may add a great deal. The conditional dependence also explains why fusion gains are context-dependent: the same pair of sensors can be redundant in one environment and complementary in another.
+
+Equation~\eqref{eq:cmi} describes potential information in the observations. A real pipeline loses information at every step. Restoration may remove a cue. A detector may compress the image into a feature vector that discards small defects. A registration error may mix evidence from different locations. A fusion network trained on a narrow dataset may learn a shortcut. The realised value of fusion is therefore smaller than the information-theoretic potential, and the gap is an empirical question.
+
+\section{Levels of fusion}
+\label{sec:fusion-levels}
+
+The literature usually distinguishes three or four levels of fusion. The taxonomy is old \citep{hall1997introduction,khaleghi2013multisensor}, but it remains useful because the levels have different failure modes.
+
+\paragraph{Signal or pixel-level fusion.} The raw measurements are combined before high-level interpretation. Examples include early fusion of image channels, projection of sonar backscatter onto an optical image, or joint filtering of a depth map and a colour image. This level has access to the most information, but it demands accurate calibration and a common representation. Optical pixels measure radiance; sonar pixels measure echo strength. Combining them numerically before establishing what each value means is rarely meaningful. Pixel-level fusion is most defensible when the modalities are already geometrically aligned and when the combination has a physical or statistical model.
+
+\paragraph{Feature-level fusion.} Each modality is processed into features, and the features are combined. A CNN may extract texture features from an optical image and a geometric descriptor from a sonar patch; the two vectors are concatenated, added, or fused through attention. This is the dominant approach in recent multimodal learning. It is flexible and can tolerate moderate misalignment, but it hides what information is being combined. A feature vector may encode colour, shape, or dataset-specific context, and the fusion layer may exploit whichever is easiest. Feature-level fusion is only as interpretable as the features allow, which is often not very.
+
+\paragraph{Decision-level fusion.} Each modality produces a detection, classification, or segmentation, and the outputs are combined by voting, Bayesian updating, Dempster--Shafer theory, or a learned meta-classifier. Decision-level fusion is modular and can handle missing modalities, but it throws away information that was not captured by the individual decisions. If the optical detector misses a small defect and the sonar detector misses it too, no combination rule can recover it. Decision-level fusion is also sensitive to correlated errors: if both detectors fail on the same reflective surface, their agreement is not independent evidence.
+
+\paragraph{Mission-level fusion.} At the mission level, evidence is combined across time, viewpoints, and possibly vehicles to build a map, a 3D model, or a condition history of an asset. This is where inspection becomes more than per-frame perception. A defect seen in one pass may be confirmed in another; a change may be detected after aligning surveys. Mission-level fusion has more context but also more opportunities for drift, inconsistent calibration, and data association errors.
+
+The temptation is to treat feature-level fusion as the modern default because it is easy to implement with deep networks. A more useful view is that the level should follow the evidence. If the modalities are precisely calibrated and measure compatible quantities, early fusion can be principled. If they are heterogeneous and only partially overlapping, decision-level or mission-level fusion may be more honest. If the goal is a shared embedding for retrieval or active perception, feature-level alignment may be the right abstraction.
+
+\section{Complementarity, redundancy, and synergy}
+\label{sec:fusion-complementarity}
+
+It helps to separate three relationships between modalities. \emph{Redundancy} means that two sensors carry overlapping information. Redundancy can improve reliability and allow cross-checking, but it does not add new information about the target. \emph{Complementarity} means that each sensor carries information the other lacks. \emph{Synergy} means that the joint observation is more informative than the sum of the parts, usually because the combination resolves an ambiguity that neither sensor can resolve alone. The distinction is not merely semantic. A system that confuses redundancy with complementarity may report a large gain from fusion when it is really just averaging two noisy measurements. A system that seeks synergy should identify the ambiguity to be resolved.
+
+A concrete underwater example makes the point. An optical image of a hull may show a dark, irregular patch. Is it a missing coating, a shadow, or a patch of marine growth? The optical view alone is ambiguous. Sonar may show a raised, rough patch at the same location, which supports marine growth, or a flush region with a weak return, which supports a smooth surface. The combination resolves an ambiguity that neither sensor resolves with confidence. This is synergy: not simply more pixels, but a decision that becomes possible because the two measurements constrain different explanations. A fusion method that merely concatenates deep features may capture this interaction, or it may not. A method designed around the ambiguity is more likely to learn it.
+
+\section{When fusion fails}
+\label{sec:fusion-fails}
+
+The failures of fusion are more instructive than its successes. Two patterns recur.
+
+\paragraph{Fusing unaligned evidence.} If the optical image and the sonar image refer to different patches of the asset, the fusion model learns a relationship between unrelated observations. In a training set, this can still produce good accuracy if the dataset has a consistent bias, such as a defect always appearing near the centre of the crop. In the field, the bias disappears and the model fails. Misalignment is especially dangerous because it can look like a confidence problem rather than a data problem.
+
+\paragraph{Producing confidence without calibration.} Fusion networks often produce a single confidence score from a softmax layer. A high score does not mean that the prediction is likely to be correct under a shift in water conditions. Modern networks can be confidently wrong, especially when the inputs are far from the training distribution \citep{kendall2017uncertainties}. Without calibration and out-of-distribution testing, the confidence score is a ranking signal at best and a false assurance at worst.
+
+\section{Three conditions for justified fusion}
+\label{sec:three-conditions}
+
+The discussion above can be condensed into three conditions. They are not a theorem, but they are a practical test that can be applied to a proposed system before a single experiment is run.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.3em]
+\item \textbf{Observability.} Each modality must be sensitive to the variable that matters, at the range and conditions of the inspection. This is a physical question. If the target defect is smaller than the acoustic resolution, sonar cannot observe it, no matter how clever the fusion. If the water is too turbid for the optical camera at the required standoff, optical fusion cannot recover the missing detail.
+\item \textbf{Association.} The observations must be linked to the same entity, place, and time with an uncertainty that is small relative to the scale of the decision. This is a calibration and registration question. If the registration uncertainty is comparable to the size of the defect, the fused measurement cannot support a decision about that defect.
+\item \textbf{Decision value.} The combination must change a decision in a way that matters, and the improvement must be worth the added cost and risk. This is a task and economics question. A fusion method that improves a segmentation score by two points but doubles the mission time may not be justified for routine inspection. A method that reduces missed critical defects at the same cost may be.
+\end{enumerate}
+
+The conditions interact, as Figure~\ref{fig:three-conditions} suggests. A modality may be observable in principle but so poorly associated that its evidence cannot be used; a well-associated modality may add no decision value if the other sensor already solves the task. A system that fails any one condition may still be useful engineering, but its claim is weaker and its evaluation should reflect that.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  circ/.style={circle,draw=navy,fill=mist,minimum size=3.3cm,align=center,font=\small\bfseries,text width=2.4cm},
+  lab/.style={font=\scriptsize\itshape,align=center,text=muted}
+]
+\node[circ] (obs) at (0,1.65) {Observability};
+\node[circ] (assoc) at (-1.55,-0.55) {Association};
+\node[circ] (value) at (1.55,-0.55) {Decision value};
+\node[align=center,font=\small\bfseries,text=navy] at (0,0.15) {justified\\fusion};
+\node[lab,text width=7.6cm] at (0,-2.85) {A proposal should state how it satisfies all three conditions,\\ and what happens when one of them fails.};
+\end{tikzpicture}
+\caption{Three conditions for justified fusion. They are a design test, not a guarantee: satisfying them is necessary for a strong multimodal claim, but empirical validation is still required.}
+\label{fig:three-conditions}
+\end{figure}
+
+\section{Uncertainty as the currency of fusion}
+\label{sec:uncertainty-currency}
+
+If fusion is the combination of evidence, uncertainty is the currency in which that evidence is denominated. A sonar detection with high confidence and an optical detection with low confidence should not be weighted equally. A measurement made in calm water with a calibrated rig should count for more than a single frame from a turning vehicle. Yet many fusion architectures reduce uncertainty to a learned feature and leave the final confidence to an uncalibrated classifier.
+
+It is useful to distinguish two kinds of uncertainty. \emph{Aleatoric} uncertainty arises from noise and ambiguity in the observation. It is the uncertainty that remains even with a perfect model: the sonar speckle, the optical blur, the uncertain boundary of a corroded patch. \emph{Epistemic} uncertainty arises from lack of knowledge: an unfamiliar defect type, a water condition not seen in training, a sensor configuration not represented in the data. Aleatoric uncertainty can sometimes be reduced by better sensing or more averaging. Epistemic uncertainty can only be reduced by more representative data or by a model that knows what it does not know \citep{kendall2017uncertainties,gal2016dropout,lakshminarayanan2017simple}.
+
+For inspection, epistemic uncertainty is often the more important of the two: a model trained on one offshore field may be very confident about a defect it has never seen, or about an optical input that is only backscatter. The system should signal that the input is outside its experience, even if it cannot say what the correct answer is. Calibration, out-of-distribution detection, and field validation therefore belong in the same conversation as fusion architecture.
+
+\section{A worked example: when does fusion help?}
+\label{sec:fusion-worked-example}
+
+Consider a hull plate with a dark, irregular patch. The optical image shows a dark region about twenty centimetres across. Three explanations are plausible: coating loss with exposed steel, a shadow cast by a nearby anode, or a patch of marine growth. The optical image alone does not decide between them. The sonar image shows a raised, rough patch at the same location, which supports marine growth, or a flush region with a weak return, which supports a smooth surface. The combination resolves an ambiguity that neither sensor resolves with confidence.
+
+Now test the three conditions. \emph{Observability}: both sensors see the patch at the survey range, so the condition holds. \emph{Association}: the optical and sonar views must refer to the same patch, with an uncertainty small relative to the twenty-centimetre feature; with a good rig and a shared clock this is feasible, and without it the two images may refer to different patches. \emph{Decision value}: the decision is whether to clean and re-inspect, and the fused result changes that decision compared with either sensor alone. The example shows why fusion is not automatic: if the association fails, the system may confidently combine two unrelated patches and produce a wrong answer with high confidence.
+
+\section{Reporting the cost of fusion}
+\label{sec:fusion-cost}
+
+Every sensor added to a system carries a cost beyond the purchase price. There is the calibration effort, the synchronisation engineering, the extra data volume, the review time, and the added failure modes. There is also the opportunity cost: a mission that spends time on a second sensor may spend less time on coverage. A fusion method should therefore report not only the accuracy gain but the cost at which it was achieved. A useful reporting format is the gain in the decision metric per unit of added mission time, data volume, or operator effort. If the gain is small, the simpler system may be the better engineering choice, even if the fused system scores higher on a benchmark.
+
+\section{When not to fuse}
+\label{sec:when-not-to-fuse}
+
+Fusion is not always the right choice. If one modality already answers the question with sufficient confidence, adding another may add cost without adding value. If the two modalities cannot be aligned to the required accuracy, fusion may produce a worse result than either input. If the second modality introduces a failure mode that the first does not have, the system may become less reliable overall. If the mission budget or the review budget is tight, a simpler system that does one thing well may be preferable to a complex one that does several things adequately. The decision to fuse should be made on the evidence chain, not on the availability of a second sensor.
+
+\section{Failure case studies}
+\label{sec:fusion-failure-cases}
+
+Two recurring failure patterns are worth examining in detail. The first is the \emph{dataset shortcut}: a fusion network trained on paired data from one site learns that defects are always near the centre of the crop, or that a certain background colour always accompanies a defect. The network scores well on the test split and fails on a new site. The second is the \emph{restoration artefact}: a restored optical image contains a sharp edge that was not in the raw data, and the fusion network relies on that edge. The reported gain is real on the benchmark and absent on the raw data. Both failures are invisible in standard metrics and visible only in cross-site testing and in ablation studies that remove the suspicious component.
+
+\keypoint{Fusion is not a way to eliminate uncertainty. It is a way to represent and combine it. A multimodal system that cannot say which modality contributed what, and how reliable that contribution was, is not yet an inspection system.}

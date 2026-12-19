@@ -1,0 +1,23 @@
+# LaTeX build artefacts
+build/
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.spl
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store

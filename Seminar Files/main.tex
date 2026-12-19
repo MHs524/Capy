@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper,oneside,openany]{report}
+
+% ---------- Encoding, fonts and page layout ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.95cm,right=1.95cm,top=1.95cm,bottom=1.95cm,headheight=24pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\raggedbottom
+
+% ---------- Mathematics, figures and tables ----------
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,backgrounds,calc,decorations.pathmorphing,decorations.pathreplacing,patterns}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.15em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- Colour and section styling ----------
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{teal}{HTML}{1F6F78}
+\definecolor{sand}{HTML}{EFE7D8}
+\definecolor{mist}{HTML}{EDF2F5}
+\definecolor{muted}{HTML}{5B6770}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{navy}}
+  {\chaptertitlename\ \thechapter}{14pt}{\Huge\raggedright}
+\titlespacing*{\chapter}{0pt}{-12pt}{22pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{teal}}{\thesubsection}{0.7em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% ---------- Headers and footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{muted}Underwater Inspection with Multimodal Imagery}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{muted}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[R]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------- Links and PDF metadata ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Underwater Inspection with Multimodal Imagery},
+  pdfauthor={PhD Seminar},
+  pdfsubject={A doctoral seminar on underwater inspection, optical and acoustic imaging, multimodal fusion, and evaluation},
+  pdfkeywords={underwater inspection, multimodal imagery, optical imaging, sonar, sensor fusion, computer vision, marine robotics}
+}
+
+% ---------- Short commands ----------
+\newcommand{\keypoint}[1]{\begin{quote}\small\itshape\color{navy}#1\end{quote}}
+\newcommand{\term}[1]{\textit{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bmx}[1]{\bm{#1}}
+\newcommand{\mIoU}{\mathrm{mIoU}}
+\newcommand{\ie}{\textit{i.e.}\xspace}
+\newcommand{\eg}{\textit{e.g.}\xspace}
+\usepackage{xspace}
+\newcommand{\ours}{this seminar}
+
+\begin{document}
+
+% ============================================================
+% FRONT MATTER
+% ============================================================
+\pagenumbering{roman}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-3.1cm]current page.north east);
+  \fill[teal] ([yshift=-3.1cm]current page.north west) rectangle ([yshift=-3.25cm]current page.north east);
+  \node[anchor=west,text=white,font=\Large\scshape] at ([xshift=2.45cm,yshift=-1.55cm]current page.north west) {PhD Seminar};
+  \node[anchor=east,text=white,font=\small] at ([xshift=-2.45cm,yshift=-1.55cm]current page.north east) {Doctoral Seminar Series};
+  \draw[teal,line width=1.2pt] ([xshift=2.45cm,yshift=4.1cm]current page.south west) -- ([xshift=8.5cm,yshift=4.1cm]current page.south west);
+\end{tikzpicture}
+
+\vspace*{3.2cm}
+
+\begin{flushleft}
+{\color{muted}\large\scshape Seeing More Than Any One Sense Can Show}\\[0.7cm]
+{\color{navy}\Huge\bfseries Underwater Inspection\\[0.25cm] with Multimodal Imagery}\\[0.8cm]
+{\large\itshape A critical review, design framework, and research agenda for\\ optical--acoustic inspection of marine assets}
+\end{flushleft}
+
+\vfill
+
+\begin{flushleft}
+{\large PhD Candidate}\\[0.15cm]
+{\color{muted}Doctoral Seminar, December 2026}
+\end{flushleft}
+\end{titlepage}
+
+\clearpage
+
+% ---------- Abstract ----------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
+
+Underwater inspection is how society finds out whether a pipeline is cracked, a jacket leg is corroded, a cable is exposed, or a wreck is stable. The task is difficult because the sea does not transmit images the way air does. Light loses colour and contrast within a few metres, while sound travels much farther but returns a grainy, geometry-dominated picture that rarely looks like the scene a human inspector expects. No single sensor gives a complete account of an asset. Optical cameras provide rich appearance at short range. Sonar provides coverage and geometric context at longer range. Laser, multispectral, polarisation, and three-dimensional sensors add narrower kinds of evidence. Multimodal inspection promises to combine these views, yet the promise is often overstated. More sensors do not automatically produce better decisions; they produce more data that must be synchronised, aligned, interpreted, and trusted.
+
+This seminar examines underwater inspection with multimodal imagery as a problem of evidence, not merely a problem of sensor count. It develops a single argument: fusion is justified only when a modality adds information that changes a decision, and only when the resulting evidence can be aligned, qualified, and checked. The argument is organised as an \emph{inspection evidence chain}: a question about an asset is translated into observations, transformed into usable representations, associated across sensors and time, used for inference, and finally verified against a decision. Each link can fail, and a weak link cannot be repaired by adding another camera or a larger network.
+
+The seminar covers the optical and acoustic channel, sensor and platform choices, the logic of fusion, optical restoration as evidence recovery, sonar imaging and mapping, cross-modal registration, learning-based fusion, application cases, and evaluation. It then proposes a six-layer reference architecture and a doctoral research programme. The main conclusions are sober but useful: progress depends less on new fusion blocks than on calibrated acquisition, uncertainty that survives the pipeline, task-relevant benchmarks, and field validation. Multimodal underwater inspection is not a problem of seeing everything. It is a problem of knowing what has been seen, how well, and what follows from it.
+
+\vspace{0.6cm}
+\noindent\textbf{Keywords:} underwater inspection; multimodal imagery; optical imaging; sonar; sensor fusion; computer vision; marine robotics; uncertainty; evaluation.
+
+\clearpage
+
+% ---------- Contents and lists ----------
+\tableofcontents
+\clearpage
+
+% ---------- Abbreviations ----------
+\chapter*{Abbreviations and Symbols}
+\addcontentsline{toc}{chapter}{Abbreviations and Symbols}
+\markboth{Abbreviations and Symbols}{Abbreviations and Symbols}
+
+\begin{longtable}{L{2.2cm}L{12.4cm}}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\
+\midrule
+\endhead
+AUV & Autonomous underwater vehicle \\
+BSR & Backscatter-to-signal ratio; a measure of how much of an optical image is veiling light \\
+CNN & Convolutional neural network \\
+DCP & Dark channel prior \\
+FOV & Field of view \\
+IMU & Inertial measurement unit \\
+LiDAR & Light detection and ranging \\
+MBES & Multibeam echosounder \\
+mIoU & Mean intersection over union \\
+NLL & Negative log-likelihood \\
+PSNR & Peak signal-to-noise ratio \\
+ROV & Remotely operated vehicle \\
+SAS & Synthetic aperture sonar \\
+SLAM & Simultaneous localisation and mapping \\
+SSIM & Structural similarity index measure \\
+SSS & Side-scan sonar \\
+TSDF & Truncated signed distance field \\
+UIQM & Underwater image quality measure \\
+USV & Unmanned surface vehicle \\
+UWC & Underwater cultural heritage \\
+VIO & Visual--inertial odometry \\
+\bottomrule
+\end{longtable}
+
+\vspace{0.4cm}
+\noindent\textbf{Symbols used in the main text.} $I$ is the observed image; $J$ is the scene radiance without the water column; $t$ is the transmission map; $B_\infty$ is the background veiling light; $d$ is distance; $c$ is the attenuation coefficient; $\mathbf{T}$ is a rigid transformation; $\Sigma$ is a covariance matrix; $\mathcal{D}$ is a dataset. Other symbols are defined where they appear.
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================
+% CHAPTERS
+% ============================================================
+\input{chapters/01_introduction}
+\input{chapters/02_channel}
+\input{chapters/03_sensors}
+\input{chapters/04_fusion_logic}
+\input{chapters/05_optical}
+\input{chapters/06_acoustic}
+\input{chapters/07_alignment}
+\input{chapters/08_learning}
+\input{chapters/09_applications}
+\input{chapters/10_evaluation}
+\input{chapters/11_framework}
+\input{chapters/12_agenda}
+\input{chapters/13_conclusion}
+
+\appendix
+\input{appendices/B_checklists}
+\input{appendices/C_templates}
+
+% ============================================================
+% REFERENCES
+% ============================================================
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{References}
+\renewcommand{\bibname}{References}
+\input{references}
+
+\end{document}

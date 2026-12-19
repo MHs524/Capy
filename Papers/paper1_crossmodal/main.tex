@@ -1,0 +1,227 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{cleveref}
+\journal{Automation in Construction}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\opt}{o}
+\newcommand{\son}{s}
+\newcommand{\xopt}{\bm{x}^{\opt}}
+\newcommand{\xson}{\bm{x}^{\son}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\indic}[1]{\mathbf{1}\{#1\}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Physics-Grounded Cross-Modal Pretraining for Underwater Damage
+Segmentation: Learning from Weakly Paired Optical and Sonar Surveys}
+
+\author[mhs]{M. H. S.\corref{cor1}}
+\ead{mhs@example.edu}
+\cortext[cor1]{Corresponding author}
+\affiliation[mhs]{organization={Department of \ldots, University of \ldots},
+  country={Iran}}
+
+\begin{abstract}
+Automated inspection of submerged concrete requires both the appearance detail
+of optical imagery and the range and geometry that only acoustics provide, yet
+the two modalities are rarely available as densely paired, defect-level
+observations. Existing fusion methods therefore train on small, site-specific
+sets and degrade when the water changes. We argue that the binding constraint is
+weak supervision, not model capacity, and we address it by manufacturing the
+supervision: we pretrain a shared optical--acoustic representation with masked
+modality modelling over pairs synthesised from a physically parameterised water
+column, then adapt it to a target structure with a small number of labelled
+pairs. The synthesis exposes physically meaningful parameters --- attenuation,
+veiling light, range-dependent signal-to-background ratio --- and generates the
+acoustic branch by beam-traced echo simulation, so the pretraining signal
+respects the imaging physics rather than the appearance statistics of a
+particular site. On a defect-level benchmark assembled from public RGB--sonar
+corpora, a controlled tank study, and held-out field structures, the pretrained
+representation reaches the accuracy of fully supervised training with
+\todo{enter number}\% of the labels, and transfers to a structure and sensor pair
+never seen during pretraining. We report label-efficiency curves, cross-site and
+cross-sensor transfer, and ablations on pairing level and rendering fidelity, and
+we release the benchmark, the annotation protocol, and the rendering
+configuration.
+\end{abstract}
+
+\begin{keyword}
+Underwater inspection \sep Multimodal learning \sep Imaging sonar \sep
+Cross-modal pretraining \sep Damage segmentation \sep Sim-to-real transfer
+\end{keyword}
+
+\end{frontmatter}
+
+\section*{Highlights}
+\begin{itemize}
+\item A defect-level optical--acoustic benchmark with range and visibility metadata
+\item Masked modality pretraining over physically rendered, not collected, pairs
+\item Reaches supervised accuracy with \todo{N}\% of the labelled pairs
+\item Transfers to unseen structures and to a different sonar unit
+\end{itemize}
+
+\section{Introduction}
+\label{sec:intro}
+
+An inspection of a submerged structural element is only useful if a negative
+finding can be trusted. Optical imagery carries the appearance that distinguishes
+spalling from staining, but it is restricted to a few metres of clear water.
+Imaging sonar sees further and carries geometry, but returns a speckled,
+edge-dominated picture in which surface texture is largely absent. The two are
+complementary in principle. In practice, combining them is a supervision problem:
+a model needs observations of the same surface, from the same viewpoint, at the
+same time, with the same defect annotated in both --- and such data are scarce,
+expensive, and almost never shared.
+
+\todo{position against Sun et al.\ 2025 (two-step sonar--camera inspection),
+Automation in Construction 2024 (sonar local damage), Ocean Engineering 2026
+(sonar spall segmentation), and RGBS50/SCANet (RGB-to-sonar pseudo-pair
+simulation). State precisely what none of them does: transfer with weak pairing
+under a measured change of water.}
+
+The contributions of this paper are:
+\begin{enumerate}
+\item A defect-level optical--acoustic benchmark assembled from public corpora,
+  a controlled tank study, and held-out field structures, with the acquisition
+  metadata needed to define visibility-held-out splits (\cref{sec:data}).
+\item A masked modality modelling objective that learns cross-modal
+  correspondence without pixel-level pairs, and an analysis of how much pairing
+  --- temporal, geometric, or semantic --- it actually requires
+  (\cref{sec:mmm}).
+\item A physics-grounded pair synthesiser that renders the optical branch through
+  a parameterised water column and the acoustic branch by beam-traced echo
+  simulation, with a plausibility protocol against real captures
+  (\cref{sec:render}).
+\item Evidence that pretraining on synthesised pairs transfers to a real
+  structure and a real sonar unit with a measured label budget
+  (\cref{sec:results}).
+\end{enumerate}
+
+\section{Related work}
+\label{sec:related}
+
+\subsection{Optical--acoustic fusion}
+\todo{Feature-fusion track 2022--2026; attention-based cross-modal blocks;
+spatial misalignment as the recurring failure mode.}
+
+\subsection{Underwater restoration and physical image formation}
+\todo{Jaffe--McGregor model, Sea-Thru parameterisation, neural rendering of the
+water column (SeaThru-NeRF, UW-GS, UW-3DGS, RUSplatting).}
+
+\subsection{Self-supervised cross-modal learning}
+\todo{Masked modality modelling, contrastive alignment, and the pairing
+assumptions each makes.}
+
+\subsection{Underwater damage detection}
+\todo{Sonar and camera workflows on bridge piers; defect-level metrics; the
+absence of public defect-level paired data.}
+
+\section{Problem formulation}
+\label{sec:formulation}
+
+Let $\xopt\in\R^{H\times W\times 3}$ and $\xson\in\R^{H'\times W'}$ denote
+optical and acoustic observations of a surface patch $P$, and let
+$y\in\{0,1\}^{H\times W}$ be the defect mask over the patch. Densely paired
+supervision means access to $(\xopt,\xson,y)$ for the same $P$; weakly paired
+supervision means access only to $(\xopt_j,\xson_k)$ with $j\approx k$ in time
+and $y$ known for one modality. We write $\mathcal{D}_{\mathrm{weak}}$ for the
+latter and $\mathcal{D}_{\mathrm{strong}}$ for a small, target-specific set of
+the former, and we ask how small $|\mathcal{D}_{\mathrm{strong}}|$ can be while
+retaining accuracy on held-out structures.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Paired tokenisation}
+\todo{Optical patch tokens from a frozen foundation backbone; sonar tokens from a
+state-space encoder that respects the strip aspect ratio.}
+
+\subsection{Masked modality modelling}
+\label{sec:mmm}
+\todo{Objective, masking ratios per modality, reconstruction targets, and the
+mechanism by which defect-relevant correspondence emerges.}
+
+\subsection{Physics-grounded pair synthesis}
+\label{sec:render}
+\todo{Parameterised water column; attenuation and veiling light sampled from
+measured ranges; acoustic branch by beam tracing; validity checks.}
+
+\subsection{Adaptation to a target structure}
+\todo{Low-rank adapters and a label-efficiency schedule; what is frozen and what
+is not.}
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\begin{table}[t]
+\centering
+\caption{Corpora used in this study.}
+\label{tab:data}
+\small
+\begin{tabularx}{\columnwidth}{L{2.1cm}L{1.1cm}Y}
+\toprule
+Corpus & Role & Content \\
+\midrule
+RGBS2K & pretrain & 1{,}971 synchronised RGB--sonar pairs, 10 classes \\
+RGBS50 & pretrain & 50 sequences, 87k+ boxes \\
+Sonar corpus & pretrain & sonar images with segmentation masks \\
+Tank study & validate & controlled turbidity and range \\
+Field (held out) & test & \todo{structures, visits, defects} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\todo{Splits (site-held-out, sensor-held-out, visibility-held-out); metrics at
+patch and instance level; baseline list including SCANet, a convolutional
+fusion baseline, and a sonar-only segmenter; compute and hyperparameters.}
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Label efficiency: mIoU on held-out structures as a function of the
+number of real labelled pairs.}
+\label{tab:label-eff}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Method & 0 & 25 & 100 & 400 & Full \\
+\midrule
+Sonar only & \todo{} & & & & \\
+Supervised fusion & & & & & \\
+Ours, no rendering & & & & & \\
+Ours, full & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Label-efficiency curves (\cref{tab:label-eff}); transfer to a new site and
+a new sonar unit; ablations on pairing level, masking ratio, and rendering
+fidelity; failure cases where the acoustic branch dominates and misleads.}
+
+\section{Discussion}
+\todo{Why physics-grounded synthesis beats appearance-based pseudo-pairs; what
+the benchmark does and does not predict about field performance; cost of the
+rendering pipeline.}
+
+\section{Conclusion}
+\todo{Restate the supervision argument and the transfer result in three
+sentences.}
+
+\section*{Data and code availability}
+\todo{Benchmark, rendering configuration, and training code repositories.}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

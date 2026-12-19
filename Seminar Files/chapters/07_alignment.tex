@@ -1,0 +1,179 @@
+\chapter{Alignment: Making Two Views Talk About the Same Place}
+\label{ch:alignment}
+
+The most common reason a multimodal system fails is not that the fusion model is too simple. It is that the two inputs do not refer to the same thing. A camera image and a sonar image may be displayed next to each other in a paper, but they were taken from different positions, at different times, with different fields of view, and in different coordinate frames. Before any feature can be fused, the system must establish a correspondence between them. That correspondence is never exact. It has an uncertainty, and if the uncertainty is larger than the defect being inspected, the fusion cannot support a decision about that defect.
+
+This chapter treats alignment as a chain of four problems: time, space, image content, and global consistency. It explains the geometry, reviews classical and learned methods, and proposes a practical validation protocol. The aim is to move registration from an implementation detail to a first-class part of the inspection argument.
+
+\section{What alignment means}
+\label{sec:what-alignment}
+
+At a minimum, alignment must answer three questions. \emph{When} was each measurement taken? \emph{Where} was the sensor, and where was it pointing? And \emph{which pixel or point} in one observation corresponds to which pixel or point in the other? The first two are calibration and synchronisation problems. The third is registration in the narrow sense. All three are needed for quantitative fusion.
+
+A common coordinate frame makes the problem tractable. Let the world frame be fixed to the asset or the survey site. Each sensor $s$ has a pose $\bmx{T}_{ws}(t) \in SE(3)$ that maps points from the sensor frame to the world frame at time $t$. A point $\bmx{p}_s$ measured in the sensor frame is transformed as
+\begin{equation}
+\bmx{p}_w = \bmx{R}_{ws}(t)\,\bmx{p}_s + \bmx{t}_{ws}(t),
+\label{eq:pose-transform}
+\end{equation}
+where $\bmx{R}_{ws}$ is a rotation and $\bmx{t}_{ws}$ a translation. For a camera, the projection from a 3D point in the camera frame to a pixel is
+\begin{equation}
+\lambda \tilde{\bmx{u}} = \bmx{K}\,\bmx{T}_{cs}\,\bmx{p}_s,
+\label{eq:projection}
+\end{equation}
+with $\bmx{K}$ the intrinsic matrix and $\tilde{\bmx{u}}$ homogeneous pixel coordinates. For a sonar, the mapping from a measurement to a world point depends on range, bearing, sound speed, and the vehicle attitude. It is not a pinhole projection, and treating it as one introduces a geometry error that grows with range.
+
+\section{Time before space}
+\label{sec:time-before-space}
+
+Time synchronisation is logically prior to spatial alignment. If two sensors sample the world at different times, no single rigid transform can align them when the vehicle or the scene is moving. Suppose a camera and a sonar are mounted on the same rig, and the camera frame is timestamped $t_c$ while the sonar ping is timestamped $t_s$. If the vehicle moves with velocity $\bmx{v}$, the positional offset is approximately $\bmx{v}(t_c - t_s)$. At one metre per second, a $0.2$~s offset gives $0.2$~m of misalignment, which is larger than many defects of interest. If the vehicle is rotating, the angular offset produces an additional error that grows with range.
+
+The remedy is mostly engineering: a shared hardware trigger or a common time base, recorded exposure and ping timestamps, and a navigation solution interpolated to the measurement time. The harder part is verifying that the timestamps mean what they say. A camera driver may stamp the time at which a frame was received rather than at which the exposure began. A sonar may integrate returns over a finite ping interval. A navigation solution may be delayed by filtering and output at a lower rate. A careful system records the latency of each component and estimates the residual time offset from data, for example by observing a moving target or a known oscillating pattern. Treating time as a calibrated quantity, with its own offset and uncertainty, is a useful habit.
+
+\section{Two-dimensional registration within and across modalities}
+\label{sec:2d-registration}
+
+For two optical images of the same scene, registration is well developed. Feature-based methods match keypoints and estimate a homography or an essential matrix; direct methods optimise photometric consistency over all pixels. Both assume similar appearance and a mostly rigid scene, assumptions that underwater colour change, lighting variation, scattering, and moving particles strain.
+
+For sonar and optical images, the appearance gap is much larger. A sonar image contains highlights, shadows, and speckle; an optical image contains colour and texture. The same object can look like a bright blob in one and a detailed surface in the other. Simple intensity-based registration, which maximises the correlation between pixel values, will fail. Mutual information (MI) is a classic alternative because it measures statistical dependence rather than intensity equality:
+\begin{equation}
+I(A;B) = H(A) + H(B) - H(A,B),
+\label{eq:mutual-information}
+\end{equation}
+where $H$ is entropy. MI-based registration has been used for multimodal medical images for decades and has been applied to optical--acoustic pairs in favourable conditions. It works when the two images are already roughly aligned and when the statistical relationship between their intensities is stable. In underwater scenes, the relationship changes with angle, range, and target, so MI is a useful baseline and not a general solution.
+
+Learned cross-modal descriptors offer a way forward. A siamese or contrastive network can be trained to map optical patches and sonar patches from the same location to nearby embeddings, using paired data or known geometry. The approach can handle appearance differences that hand-crafted descriptors cannot. It depends on having a training set with reliable correspondences, which is expensive to collect, and it can overfit to the sensor pair and site used in training. A descriptor learned on one sonar and one camera may not transfer to another pair with different frequency, beam pattern, or housing.
+
+\section{Two-dimensional to three-dimensional alignment}
+\label{sec:2d3d}
+
+Often one modality gives a 2D image and the other gives 3D geometry. A camera image can be registered to a bathymetric mesh or a sonar point cloud by estimating the camera pose that best explains the image. This is the \emph{perspective-n-point} problem when 2D--3D correspondences are known, and a render-and-compare optimisation when they are not. For an inspection ROV, the vehicle navigation provides an initial pose, and the registration refines it using visual features or silhouette alignment. The accuracy depends on the geometric diversity of the points, the calibration, and the accuracy of the 3D map.
+
+The reverse direction, registering a sonar point cloud to a known structural model, is standard in asset inspection. Iterative closest point (ICP) and its variants minimise the distance between corresponding points \citep{besl1992method}, but sonar clouds are sparse, noisy, and unevenly sampled, and repeated geometry can cause ambiguous alignments. The navigation solution usually provides the initial guess; global registration or multi-start search is needed when it does not.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node/.style={draw=navy,fill=mist,rounded corners=2pt,text width=2.45cm,minimum height=0.95cm,align=center,font=\scriptsize\bfseries},
+  arr/.style={-{Latex[length=2mm]},thick,color=teal},
+  note/.style={font=\tiny\itshape,text=muted,align=center,text width=2.8cm}
+]
+\node[node] (cal) {Sensor\\calibration};
+\node[node,right=0.72cm of cal] (sync) {Time sync};
+\node[node,right=0.72cm of sync] (pose) {Pose at exposure};
+\node[node,right=0.72cm of pose] (reg) {Cross-modal registration};
+\node[node,right=0.72cm of reg] (fuse) {Fusion};
+\draw[arr] (cal) -- (sync);
+\draw[arr] (sync) -- (pose);
+\draw[arr] (pose) -- (reg);
+\draw[arr] (reg) -- (fuse);
+\node[note,below=0.3cm of cal] {Intrinsics, extrinsics, refraction, sound speed};
+\node[note,below=0.3cm of sync] {Shared clock, latency, exposure and ping times};
+\node[note,below=0.3cm of pose] {Interpolated navigation, lever arm, attitude};
+\node[note,below=0.3cm of reg] {Common frame,\\ correspondences, residual};
+\node[note,below=0.3cm of fuse] {Only as good as the alignment uncertainty};
+\end{tikzpicture}
+\caption{Alignment as a chain. Each stage adds an uncertainty that propagates into the fused result. Registration cannot repair an unknown clock offset or an uncalibrated lever arm.}
+\label{fig:alignment-chain}
+\end{figure}
+
+\section{Global consistency and drift}
+\label{sec:global-consistency}
+
+Local registration aligns pairs of observations. Inspection needs a consistent map over a whole asset. Small errors in pairwise alignment accumulate into drift: a slight rotation error per frame becomes a large displacement after a hundred frames, and a small range bias in sonar becomes a systematic offset in the mosaic. Loop closure and global optimisation reduce drift by enforcing consistency when the vehicle revisits a place or when two tracks overlap. Pose-graph optimisation distributes the error over the trajectory, and bundle adjustment refines camera poses and 3D points jointly.
+
+Global consistency matters for change detection. If two surveys are each internally consistent but have different global frames, comparing them will show apparent change everywhere. Registering the two surveys to each other, or to a fixed asset model, is a separate step that should be reported: its uncertainty sets the smallest change that can be detected.
+
+\section{Registration uncertainty and validation}
+\label{sec:registration-uncertainty}
+
+A registration result should come with an uncertainty estimate. For 2D--3D camera pose estimation, the reprojection error and the covariance of the pose provide a starting point. For point-cloud registration, the residual distribution and the degeneracy of the geometry matter: a point cloud of a flat wall constrains translation along the wall poorly, and a symmetric object can have multiple plausible alignments. For learned descriptors, the confidence of the matcher is not the same as the geometric uncertainty of the resulting transform.
+
+Validation in the field is essential. A practical protocol uses targets of known geometry placed on the asset or on a calibration frame: checkerboards for cameras, corner reflectors or known-height blocks for sonar, and fiducials visible in both modalities when possible. The system estimates the target positions in each modality and reports the discrepancy in a common frame. This gives a direct estimate of the target registration error under realistic conditions. Repeating the measurement at different ranges and viewing angles shows how the error grows. A single number from a tank test is not enough.
+
+\begin{table}[htbp]
+\centering
+\caption{Registration approaches and their characteristic failure modes in underwater inspection.}
+\label{tab:registration-methods}
+\small
+\begin{tabularx}{\textwidth}{L{2.3cm}L{3.6cm}Y L{2.8cm}}
+\toprule
+\textbf{Approach} & \textbf{Typical use} & \textbf{Main failure mode} & \textbf{Mitigation} \\
+\midrule
+Feature matching & Optical--optical; camera pose & Few stable features; repeated texture; lighting change & Geometric verification; multi-view constraints \\
+Intensity correlation & Same-modality alignment & Radiometric differences; noise & Normalised correlation; robust loss \\
+Mutual information & Coarse optical--acoustic alignment & Non-stationary intensity relation; small overlap & Multi-scale search; initial pose from navigation \\
+Learned descriptors & Cross-modal patch matching & Domain shift; sensor-specific overfitting & Diverse training data; uncertainty estimation \\
+ICP and variants & Point cloud to model or map & Local minima; sparse or planar geometry & Good initial pose; global registration; degeneracy checks \\
+Pose-graph optimisation & Sonar or visual SLAM & Drift, false loop closures & Robust kernels; loop verification; GNSS or USBL aid \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{A practical alignment protocol}
+\label{sec:alignment-protocol}
+
+The following protocol is a minimum for a quantitative multimodal inspection. It is deliberately procedural, because alignment failures are usually procedural failures rather than algorithmic ones.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.25em]
+\item \textbf{Fix the time base.} Use a shared clock or hardware trigger for all sensors. Record the timestamp at the start of exposure or ping, and record the latency of each driver.
+\item \textbf{Calibrate in the intended medium.} Calibrate camera intrinsics and extrinsics with the housing and port in place. Calibrate the sonar range scale with a known target and a measured sound-speed profile.
+\item \textbf{Store the transforms.} Keep the sensor-to-body and sensor-to-sensor transforms, the lever arms, and the mounting orientation with the data. Version them when the rig changes.
+\item \textbf{Estimate pose at measurement time.} Interpolate the navigation solution to each exposure and ping. Include attitude, not only position.
+\item \textbf{Register with a prior and a check.} Use the navigation prior for initial alignment, refine with data, and verify with independent targets. Report residual and uncertainty.
+\item \textbf{Check global consistency.} Run loop closure or survey-to-survey registration and report the alignment error. Do not claim change smaller than that error.
+\item \textbf{Keep an audit trail.} Record every transform, calibration file, and software version used to produce the aligned result.
+\end{enumerate}
+
+\section{Calibration in practice}
+\label{sec:calibration-practice}
+
+Calibration is often described as a solved problem, but the gap between a laboratory calibration and a field calibration is where many systems lose accuracy. A camera calibrated in a tank with a planar checkerboard may have intrinsics that are valid in air behind a flat port, but the refraction at the water--glass--air interfaces changes the effective focal length and introduces distortion that depends on the viewing angle and the distance. A dome port can reduce this effect, but it complicates the calibration because the centre of projection is no longer at a single point. The honest approach is to calibrate in water, or to use a validated refraction model, and to verify the calibration in the field with a target of known geometry.
+
+Sonar calibration is less standardised. The range scale depends on the sound-speed profile, which changes with temperature and salinity. A sonar calibrated in freshwater will have a different range scale in seawater. The beam pattern, the transmit--receive timing, and the mounting orientation all affect the measurement. A practical check is to image a target of known size and range, such as a corner reflector or a plate of known dimensions, and to compare the measured range and apparent size with the known values. The residual is an estimate of the calibration error under real conditions.
+
+\section{Registration of repeated surveys}
+\label{sec:repeated-survey-registration}
+
+Change detection requires that two surveys be registered to each other or to a common reference. This is harder than registering two frames from the same dive, because the surveys may have been collected with different sensors, different vehicles, different navigation systems, and different water conditions. The registration error between surveys sets the smallest change that can be detected with confidence. A difference smaller than the registration error is not evidence of change; it is measurement noise.
+
+The practical approach is to use stable features as anchors: fixed structures, seabed features, or installed targets. The anchor points are matched between surveys and used to estimate a rigid or non-rigid transform. The residual distribution gives the registration uncertainty. If no stable features exist, as on a flat sandy seabed, the registration may rely entirely on navigation, and the uncertainty will be larger. In that case, the change-detection threshold must be set accordingly, or the survey must include artificial targets.
+
+\section{Learned registration and its limits}
+\label{sec:learned-registration}
+
+Learned registration methods train a network to predict a transformation between two images or between an image and a map. They can handle appearance differences that classical methods cannot, and they can be fast at inference time. Their limits are familiar: they need training data with known correspondences, they can overfit to the sensor pair and the site, and their confidence is not the same as geometric uncertainty. A learned matcher that reports a high score on a pair of images may still produce a transform that is wrong by centimetres. The practical approach is to use the learned method for initial alignment and to refine and verify with classical geometry and independent targets.
+
+\section{Multi-sensor rigs and lever arms}
+\label{sec:multi-sensor-rigs}
+
+A rigid rig that holds several sensors is the simplest way to make alignment tractable, because the extrinsic transforms are fixed and can be calibrated once. The difficulty is that the rig must be stiff enough to hold its geometry under load, and the sensors must not obstruct each other. A camera and a sonar on the same rig look at the same scene from slightly different viewpoints, and the baseline between them sets the parallax. A lever arm of twenty centimetres is small in air and significant underwater, where the working range is short. The rig should be designed with the alignment budget in mind: the transforms should be measurable, the sensors should be serviceable without disturbing the calibration, and the rig should carry fiducials for field verification.
+
+\section{Temporal alignment and latency budget}
+\label{sec:temporal-alignment}
+
+A latency budget lists every delay between the moment a measurement is taken and the moment it is used. The camera exposure begins at one time and the frame is delivered later. The sonar ping is transmitted at one time and the range is computed later. The navigation solution is computed at one rate and interpolated to the measurement time. Each delay is small, but they add up, and a moving vehicle turns a time error into a spatial error. A useful practice is to measure each latency rather than assume it, to record the measurement time rather than the delivery time, and to interpolate the navigation to the exposure or ping time rather than to the frame arrival time. The residual time offset can be estimated from data by observing a moving target or a known oscillating pattern, and it should be reported with the alignment uncertainty.
+
+\section{Registration error budgets in practice}
+\label{sec:error-budgets}
+
+An error budget allocates the total acceptable uncertainty across the stages of the pipeline. For a target defect of size $s$, the registration uncertainty should be a small fraction of $s$, perhaps $s/5$ or less, so that the defect can be located and measured with confidence. The remaining budget is shared between acquisition, restoration, and inference. Table~\ref{tab:error-budget} gives a coarse example for a $5$~mm crack. The numbers are illustrative; the principle is that the budget must be written down before the mission, so that each stage can be designed to meet it.
+
+\begin{table}[htbp]
+\centering
+\caption{A coarse error budget for a $5$~mm crack. Values are illustrative.}
+\label{tab:error-budget}
+\small
+\begin{tabularx}{\textwidth}{L{3.4cm}L{2.2cm}Y}
+\toprule
+\textbf{Stage} & \textbf{Budget} & \textbf{Comment} \\
+\midrule
+Optical resolution & $<$1 mm & Finer than the defect \\
+Registration (local) & $<$1 mm & Small fraction of the defect size \\
+Registration (map) & $<$2 cm & For attaching to the sonar map \\
+Restoration artefact & $<$0.5 mm & No hallucinated edges larger than this \\
+Inference & $<$1 mm & Measurement uncertainty of the model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\keypoint{Alignment is not a preprocessing step that can be assumed. It is a measurement with an uncertainty. If that uncertainty is not reported, the reader cannot know whether a fused result is meaningful at the scale of the defect.}

@@ -1,0 +1,138 @@
+\chapter{Evaluation: How Would We Know That It Works?}
+\label{ch:evaluation}
+
+Evaluation is where the seminar's argument becomes uncomfortable. A method can improve every metric in a paper and still be useless in a harbour. A dataset can be large and carefully annotated and still fail to represent the conditions of a real inspection. A visual result can look convincing and be wrong. The question that matters is not ``what score did the model get?'' but ``what claim does the score support, and for which decision?''
+
+This chapter sets out the main difficulties in evaluating underwater multimodal inspection, reviews the datasets that are available, proposes task-specific metrics, and offers a validation protocol. It closes with a reporting checklist that is short enough to use and specific enough to matter.
+
+\section{Why evaluation is hard}
+\label{sec:evaluation-hard}
+
+Four difficulties recur.
+
+\paragraph{There is no clean ground truth.} In a laboratory, the size of a defect can be measured with a ruler. In the field, the reference may be an expert's judgement, a different sensor, or a destructive test that cannot be repeated. Labels are noisy and often biased toward what is visible in the modality used for annotation. If a crack is labelled from an optical image, the label inherits the limitations of that image. If it is labelled from a cleaning and close-up inspection, the label may not be available for the whole dataset.
+
+\paragraph{The data distribution shifts.} Water turbidity, lighting, biofouling, depth, salinity, and vehicle configuration all change between sites and seasons. A random split of a single survey puts frames from the same dive in both training and test sets, so the model can memorise the site. A cross-site split is more honest and usually much harder.
+
+\paragraph{The costs are asymmetric.} A false negative and a false positive rarely have the same consequence. A missed critical defect may lead to failure, while a false alarm may lead to an unnecessary inspection. Averaging them into a single accuracy hides the trade-off that the asset owner cares about.
+
+\paragraph{The system is more than the model.} The end-to-end performance depends on the sensor, the platform, the pilot, the cleaning, the alignment, the network, and the human reviewer. A model evaluated on a curated dataset is a component test, not a system test. Both are useful, but they answer different questions.
+
+\section{Datasets: what exists and what is missing}
+\label{sec:datasets}
+
+The underwater vision community has produced a number of useful datasets, mostly for optical image enhancement and semantic segmentation. Table~\ref{tab:datasets} lists representative examples. They have driven progress on restoration and recognition, and they are not a substitute for an inspection benchmark.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative public underwater datasets. Sizes are approximate and may change as versions are updated. None of these is a large, paired, cross-site optical--acoustic inspection benchmark.}
+\label{tab:datasets}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.05cm}L{1.5cm}Y L{3.0cm}}
+\toprule
+\textbf{Dataset} & \textbf{Modality} & \textbf{Content and task} & \textbf{Main limitation for inspection} \\
+\midrule
+UIEB \citep{li2020uieb} & Optical RGB & About 950 real images, most with reference-enhanced targets; restoration and enhancement & Targets are enhanced images, not physical radiance or defect labels; no acoustic data \\
+EUVP / FUnIE \citep{islam2020fast} & Optical RGB & Paired and unpaired images for learning enhancement; real and synthetic degradation & Enhancement-focused; limited asset and condition diversity \\
+SUIM \citep{islam2021semantic} & Optical RGB & Over 1,500 images with pixel-level labels for eight object categories; semantic segmentation & Broad categories, not defect classes; single-modality; site bias \\
+Sea-thru \citep{akkaynak2019sea} & Optical RGB + 3D & Multi-view scenes with reconstructed geometry for physically based restoration & Small number of scenes; stable-scene assumption; no sonar \\
+TrashCan \citep{hong2020trashcan} & Optical RGB & Over 7,000 images with pixel-level marine debris annotations & Debris-focused; optical only; not structural condition \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The missing dataset is easy to describe and hard to build. It would contain aligned optical and acoustic observations of the same asset, with timestamps, poses, calibration, and water conditions; labels at the defect level; repeated visits under different conditions; and at least some sites held out for testing. It would need negative examples as carefully curated as positive ones, because a detector that fires on every biofouled patch is not useful. Building it requires a vehicle, sensors, a calibration rig, and access to an asset. This is a significant infrastructure project, and it is one of the reasons the field has so many method papers and so few field-validated systems.
+
+\section{Metrics that match the decision}
+\label{sec:metrics}
+
+Metrics should be chosen to reflect the question. A useful structure is to report metrics at four levels: measurement, perception, decision, and system.
+
+\paragraph{Measurement and restoration.} For image restoration, PSNR and SSIM are standard full-reference measures \citep{wang2004image}. UIQM is a no-reference measure inspired by human visual quality \citep{panetta2016human}. These metrics are useful for comparing methods under controlled degradation, but they should be accompanied by defect-preservation tests. If a restoration method improves SSIM by smoothing the image and removing a thin crack, the improvement is not relevant to inspection.
+
+\paragraph{Detection and segmentation.} Precision, recall, and the F1 score are familiar. Average precision over a precision--recall curve is more informative than accuracy when classes are imbalanced \citep{lin2014microsoft,everingham2010pascal}. For segmentation, the intersection over union is
+\begin{equation}
+\mIoU = \frac{1}{K}\sum_{k=1}^{K}\frac{|A_k \cap B_k|}{|A_k \cup B_k|},
+\label{eq:miou}
+\end{equation}
+where $A_k$ is the predicted region and $B_k$ the reference region for class $k$. The generalised intersection over union (GIoU) is useful for bounding boxes \citep{rezatofighi2019generalized}. For small defects, region-level IoU can be misleading because a small shift in the boundary produces a large change in the score. Boundary F1, detection at a fixed false-alarm rate, and size-stratified recall are often more informative.
+
+\paragraph{Geometry and registration.} For 3D reconstruction, report geometric error in metres, completeness, and the distribution of point-to-surface distances. For registration, report target registration error (TRE) or reprojection error, with the evaluation targets and conditions. Chamfer distance is a common summary for point clouds, but it can hide local errors and should be supplemented by percentile errors and visual inspection of slices.
+
+\paragraph{Uncertainty.} A confidence score is only useful if it is calibrated. Expected calibration error (ECE) summarises the gap between predicted confidence and empirical accuracy:
+\begin{equation}
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\,\bigl|\mathrm{acc}_b - \mathrm{conf}_b\bigr|,
+\label{eq:ece}
+\end{equation}
+where $n_b$ is the number of samples in confidence bin $b$, and $N$ is the total number of samples. The Brier score, negative log-likelihood, and reliability diagrams give complementary views. For inspection, risk--coverage curves are particularly useful: they show how accuracy changes as the system is allowed to abstain on the most uncertain cases. A system that can identify when to ask for a closer look is more valuable than one that is slightly more accurate on average but cannot say when it is unsure.
+
+\paragraph{Decision and system.} The ultimate metric is the expected cost of the decision. If $C_{FN}$ is the cost of a missed defect, $C_{FP}$ the cost of a false alarm, and $C_M$ the mission cost, then a simple expected-cost expression is
+\begin{equation}
+\E[\mathrm{cost}] = C_{FN}\,N_{FN} + C_{FP}\,N_{FP} + C_M + C_{\mathrm{review}}\,N_{\mathrm{review}},
+\label{eq:expected-cost}
+\end{equation}
+where $N_{FN}$ and $N_{FP}$ are the expected numbers of false negatives and false positives, and $N_{\mathrm{review}}$ is the number of cases passed to a human. The costs are specific to the asset and the operator. Reporting them, or at least reporting the false-negative rate at a fixed false-positive budget, makes the trade-off explicit.
+
+\section{Inter-annotator agreement and label quality}
+\label{sec:annotation-agreement}
+
+When ground truth is produced by human annotators, the agreement between annotators sets an upper bound on what a model can be expected to achieve. If two experts disagree on the boundary of a corrosion patch by several centimetres, a model that disagrees by the same amount is not necessarily wrong; it may be as good as the labels. Reporting inter-annotator agreement, for example with Cohen's kappa for categories or the Dice coefficient for regions, is essential for interpreting model performance. It also reveals which defect types are genuinely ambiguous, which is useful for setting the abstention threshold and for deciding which cases need a second look.
+
+\section{A cost model example}
+\label{sec:cost-model-example}
+
+The expected-cost expression in Section~\ref{sec:metrics} becomes concrete when the costs are filled in. Suppose an inspection of a jacket leg costs \$5,000 per ROV dive, a missed critical crack may lead to a repair costing \$500,000, and a false alarm costs one extra dive. If the system produces ten false alarms per survey, the false-alarm cost is \$50,000, which is ten times the cost of a single dive. If it misses one critical crack, the cost is \$500,000. The break-even point depends on the base rate of defects and on how much the system reduces the false-negative rate compared with the conventional workflow. The numbers are illustrative, but the structure is general: the value of a multimodal system is not its accuracy but its effect on the expected cost, and that effect depends on the costs and the base rate as much as on the model.
+
+\section{Human-in-the-loop evaluation}
+\label{sec:human-in-loop}
+
+If the system is meant to assist rather than replace the inspector, the relevant comparison is the combined human--system performance against the human alone. The evaluation should measure whether the system changes the decision, reduces the time to decision, or catches defects that the conventional workflow misses. It should also measure the failure modes of the combined system: a system that increases the inspector's confidence without increasing accuracy is worse than no system, because it removes the inspector's natural caution. A human-in-the-loop evaluation is more expensive and more informative than a benchmark score, and it is the only evaluation that measures the system as it will be used.
+
+\section{Cross-site and cross-condition evaluation}
+\label{sec:cross-site}
+
+A random split of a single survey puts frames from the same dive in both training and test sets, so the model can memorise the site. A cross-site split is more honest and usually much harder. The evaluation should report both, and the cross-site result is the one that predicts field performance. Cross-condition evaluation goes further: it tests on water that is more turbid, on lighting that is different, on sensors that are not in the training set, and on defects that are smaller or of a different type. A model that degrades gracefully under these shifts is more useful than one that scores highly on the in-distribution test and collapses outside it.
+
+\section{Reporting standards and reproducibility}
+\label{sec:reporting-standards}
+
+Reproducibility in underwater multimodal research is hampered by the cost of data collection and the confidentiality of industrial datasets. A useful minimum standard is to report the sensor models, calibration, mounting geometry, and time synchronisation; the site, depth, water conditions, and surface preparation; the dataset size, splits, annotation protocol, and inter-annotator agreement; all baselines; the alignment error and its effect; the uncertainty calibration and failure modes; and the compute and runtime. Where data cannot be shared, the report should state why and should provide a clear description of the data and a way to request access. Gebru et al. \cite{gebru2021datasheets} and Mitchell et al. \cite{mitchell2019model} offer useful frameworks for documenting datasets and models, and the field would benefit from applying them consistently.
+
+\section{Metrics for change detection}
+\label{sec:change-metrics}
+
+Change detection is evaluated differently from detection, because the question is whether something has changed, not whether something is present. The relevant metrics include the false-change rate, the missed-change rate, and the minimum detectable change, which is set by the registration uncertainty between the two surveys. A system that reports a change smaller than the registration error is not detecting change; it is reporting noise. The evaluation should also report the sensitivity of the change detection to the registration error, the water conditions, and the time between surveys. A change-detection method that is sensitive to registration error is less useful than one that is robust, because registration error is unavoidable in the field.
+
+\section{Validation protocol}
+\label{sec:validation-protocol}
+
+A credible validation protocol has four levels.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.3em]
+\item \textbf{Component tests under controlled conditions.} Calibration, restoration, detection, registration, and fusion are tested separately on data where the ground truth is reliable. This isolates failure modes and gives a baseline for later stages.
+\item \textbf{In-distribution evaluation with honest splits.} Random frame splits are not enough. Split by dive, by site, or by asset, and report both. Include per-class and per-condition results, not only the average.
+\item \textbf{Stress tests under distribution shift.} Evaluate on turbid water, low light, different sensors, missing modalities, time offsets, calibration perturbations, and unseen sites. A useful practice is to plot performance as a function of a controllable variable, such as turbidity or registration error, rather than reporting a single number.
+\item \textbf{Field trials with a decision-level endpoint.} Run the system on a real inspection, with a human reviewer and a defined decision. Measure whether the system changes the decision, reduces review time, or catches defects that the conventional workflow misses. Field trials are expensive and rare, and they are the only evidence that the system works as an inspection tool.
+\end{enumerate}
+
+The protocol should also include a human baseline. If the system is meant to assist rather than replace the inspector, the relevant comparison is the combined human--system performance against the human alone.
+
+\section{Reporting checklist}
+\label{sec:reporting}
+
+The following items should appear in any paper or report that claims a multimodal inspection result. They are deliberately short.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.18em]
+\item The inspection question, target definition, and decision threshold.
+\item Sensor models, calibration, mounting geometry, and time synchronisation.
+\item Site, depth, water conditions, and surface preparation.
+\item Dataset size, splits, annotation protocol, and inter-annotator agreement where relevant.
+\item All baselines, including single-modality and late-fusion baselines.
+\item Alignment error and its effect on the result.
+\item Uncertainty calibration and failure modes.
+\item Compute, runtime, and deployment constraints.
+\item Ethical, safety, and environmental considerations.
+\item Code, data, or a clear statement of why they cannot be shared.
+\end{itemize}
+
+\keypoint{A benchmark score is evidence about a dataset. Field performance is evidence about an inspection. The two are connected only by a validation protocol that deliberately tests the gap between them.}

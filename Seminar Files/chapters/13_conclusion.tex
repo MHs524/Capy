@@ -1,0 +1,39 @@
+\chapter{Conclusion: Knowing What Has Been Seen}
+\label{ch:conclusion}
+
+This seminar began with a simple scene: an ROV holding station beside a jacket leg, a camera struggling with turbid water, and a sonar showing the shape of the structure through the murk. The scene contains the whole problem in miniature. The camera sees something the sonar cannot. The sonar sees something the camera cannot. Neither sees enough to support a decision on its own, and combining them is not a matter of placing the two pictures side by side.
+
+The argument has been that underwater inspection with multimodal imagery is an exercise in evidence construction. A question about an asset is turned into observations, representations, associations, inferences, and finally a decision. Each link has its own physics and its own failure modes. Optical restoration can recover contrast, but it can also invent texture. Sonar can cover a large area, but its image is a geometry-dependent echo map, not a photograph. Learning-based fusion can model complex interactions, but it can also learn the site, the sensor, or the training set instead of the defect. Registration can align two views, but only within an uncertainty that must be measured and reported. If that uncertainty is larger than the defect, the fusion cannot answer the question.
+
+Three claims stand out. First, complementarity is structured. Optics and acoustics are useful together because they fail for different reasons, not because they are two arbitrary sources of data. The design should exploit that structure: sonar for coverage and geometry, optics for close-up condition, laser or stereo for scale, and a clear account of what each modality contributes. Second, alignment is a first-class problem. The quality of a multimodal result is bounded by the quality of the correspondence between its inputs. Time synchronisation, calibration, pose interpolation, registration, and global consistency deserve the same attention as architecture design. Third, evaluation must be decision-relevant. A benchmark score is evidence about a dataset. A field result is evidence about an asset. The bridge between them is a validation protocol that tests distribution shift, uncertainty calibration, abstention, and field performance.
+
+The six-layer framework turns these claims into a practical discipline. An evidence contract states what decision the inspection must support and how wrong it may be. Acquisition collects the minimum evidence that can meet the contract. Evidence recovery separates raw from processed data and records what was changed. Association establishes that the observations refer to the same place and time, with a measured uncertainty. Inference and fusion produce a prediction, a calibrated confidence, and a statement of which modalities contributed. Verification and decision allow the system to abstain, ask for a closer look, or act. The running example of the jacket leg showed that the most valuable output of the system was not a more impressive fused image. It was the decision to re-inspect a feature near the resolution limit, with a specific request for better evidence.
+
+It is fair to ask what would change the argument. A new sensing modality, a foundation model that learns underwater physics, or cheap field benchmarks would each shift the balance between the links. None would remove the evidence chain. A system that can see more still has to know what it has seen, how well, and what follows.
+
+For a doctoral researcher, the message is both encouraging and demanding. The field does not need another architecture that improves a public benchmark by a fraction of a point. It needs work on correspondence, calibration, uncertainty, benchmarks, and field validation. That work is less glamorous than a new fusion block and more likely to produce a result an asset owner can use.
+
+\section{What the seminar does not claim}
+\label{sec:what-not-claim}
+
+Three limits deserve to be stated. First, the seminar does not claim that multimodal fusion is unnecessary. The opposite is true: in many inspection settings, no single sensor is sufficient, and the combination is essential. The claim is that fusion must be justified by the evidence chain, not assumed. Second, the seminar does not claim that the methods reviewed are the best available or that they will remain current. The field moves quickly, and the methods will be superseded. The claim is that the questions, the failure modes, and the validation needs will remain. Third, the seminar does not provide a ready-made system. It provides a way of thinking that a doctoral researcher or an engineering team can apply to design, evaluate, and explain a system. The transfer from principle to practice is left as work.
+
+\section{Implications for practice}
+\label{sec:implications-practice}
+
+For an inspection team, the practical implications are modest and concrete. Write an evidence contract before choosing sensors. Calibrate in water and verify in the field. Share a clock. Keep the raw data. Report alignment uncertainty. Include a late-fusion baseline. Abstain when the evidence is insufficient. These are not advanced techniques; they are habits. They are also the habits that distinguish a result an asset owner can use from a result that only looks good in a paper.
+
+\section{Implications for research}
+\label{sec:implications-research}
+
+For a researcher, the implications are more demanding. The field needs correspondence methods that work with weak supervision, uncertainty that survives the pipeline, benchmarks that predict field performance, and field validation that measures decision value. These problems are harder than designing a new fusion block, and they are less likely to produce a paper with a high score on a public dataset. They are also more likely to produce a result that matters. The doctoral programme in Chapter~\ref{ch:agenda} is one way to organise that work, but it is not the only one. The important thing is that the work is organised around the evidence chain, not around a method.
+
+\section{A final checklist for the reader}
+\label{sec:final-checklist}
+
+Before accepting a multimodal inspection result, ask five questions. What was the question, and what would change the decision? What did each sensor measure, and at what range and resolution? How were the observations aligned, and what is the alignment uncertainty? What did the fusion method add, and how was it tested? And what is the confidence, how is it calibrated, and when would the system abstain? If any of these questions cannot be answered from the report, the result is not yet evidence. It is a picture.
+
+\section{Final remarks}
+\label{sec:final-remarks}
+
+The sea will remain a difficult medium. It absorbs light, scatters sound, moves vehicles, and hides defects under growth and sediment. Multimodal imagery does not make it transparent. It gives the inspector more than one way to ask a question and more than one kind of evidence to check an answer. Used with discipline, that is enough to see more than either sense can show alone. Used without discipline, it can produce a very confident picture of something that is not there. The difference between the two is not more sensors. It is the rigour of the evidence chain.

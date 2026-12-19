@@ -1,0 +1,133 @@
+\chapter{Open Problems and a Doctoral Research Agenda}
+\label{ch:agenda}
+
+A good review should end with questions that can be researched, not only gaps that can be listed. This chapter identifies six open problems in underwater multimodal inspection and then proposes a doctoral programme that addresses four of them. The programme is not the only possible one, and it is not a promise of results. It is a worked example of how the seminar's argument can be turned into a sequence of studies with clear questions, methods, outputs, and risks.
+
+\section{Six open problems}
+\label{sec:open-problems}
+
+\paragraph{Correspondence without paired data.} Supervised cross-modal methods need pairs of optical and acoustic observations of the same scene with known correspondence. Such pairs are expensive to collect and often weakly aligned. Self-supervised and weakly supervised methods can learn from co-occurrence, but it is not clear how much correspondence is needed for a given inspection task, or how to detect when a learned correspondence is spurious. A useful research question is: what is the minimum supervision, in time, geometry, or labels, that yields a cross-modal representation which transfers to a new site and a new sensor pair?
+
+\paragraph{Uncertainty that survives the pipeline.} Most methods attach uncertainty at the final classifier. The uncertainty introduced by restoration, registration, and feature compression is invisible. A principled alternative is to propagate distributions through the pipeline, but this is difficult when the components are learned and non-linear. A practical intermediate is to audit uncertainty at each layer and to train the final model with calibration and abstention. The open question is how to combine layer-wise uncertainty without making the system unusable, and how to validate the result when the ground truth is noisy.
+
+\paragraph{Benchmarks that predict field performance.} Existing datasets are mostly optical, enhancement-focused, and collected at a few sites. The field needs a benchmark that includes aligned acoustic and optical data, defect-level labels, repeated visits, calibration, and explicit shifts in water condition. Building such a benchmark is a research contribution in itself. It requires agreement on annotation protocols, on how to represent uncertainty, and on which decisions are evaluated. The open question is not only ``what dataset can we build?'' but ``which benchmark design actually predicts performance on a new asset?'' Gebru et al. \cite{gebru2021datasheets} and Mitchell et al. \cite{mitchell2019model} offer useful frameworks for documenting datasets and models, and the field would benefit from applying them consistently.
+
+\paragraph{Real-time, low-power deployment.} Inspection vehicles have limited power, compute, and communication. A large fusion model may run on a surface GPU, but an AUV operating autonomously needs to make decisions on board. Edge deployment introduces trade-offs between accuracy, latency, and robustness. Pruning, distillation, quantisation, and early-exit architectures can help, but the evaluation should measure decision quality under realistic compute budgets, not only frame rate on a desktop. The open question is how to design an adaptive pipeline that spends computation where the evidence is ambiguous, for example by running a cheap sonar detector first and a costly optical fusion only on candidate regions.
+
+\paragraph{Physics-informed foundation models.} Large pretrained models bring broad visual knowledge, but they are not trained on the physics of underwater light or acoustic scattering. A promising direction is to combine self-supervised pretraining with differentiable physical models of image formation and sonar geometry. The model would learn representations that respect attenuation, backscatter, and echo physics, and it might generalise better to new water conditions. The challenge is data and validation: a physics-informed model is only as good as the physical model it assumes, and the assumptions are exactly what breaks in turbid, dynamic, or unfamiliar environments.
+
+\paragraph{Standards, governance, and environmental footprint.} Multimodal inspection systems make claims that affect safety, maintenance, and the environment. There is little standardisation of how to report uncertainty, calibration, or validation for such systems. There is also a growing awareness that field surveys have an environmental cost: vessel time, fuel, disturbance to marine life, and the footprint of the equipment itself. A responsible research programme should consider whether the added sensor and mission cost is justified by the decision benefit, and should document the environmental and ethical constraints of field work. These are not peripheral issues. They shape which systems are deployable and which claims are acceptable.
+
+\section{Cross-modal retrieval and search}
+\label{sec:retrieval}
+
+A practical capability that is rarely discussed is retrieval: given an optical image of a defect, find the corresponding sonar observation, or given a sonar anomaly, find the closest optical image. This requires a shared embedding that is robust to the large appearance gap between the modalities. Retrieval is useful for inspection because it lets an inspector move between modalities without manual alignment, and it supports quality control by revealing when a modality is missing or misaligned. The open question is how to train such an embedding with the weakly paired data that are available, and how to evaluate it on rare defects rather than on common ones.
+
+\section{Long-term monitoring and drift}
+\label{sec:long-term-monitoring}
+
+Inspection is not a single event. An asset is surveyed repeatedly over years, and the goal is often to detect change. The challenges accumulate: sensors are replaced, calibration drifts, water conditions vary, and the asset itself changes. A model trained on the first survey may be obsolete by the third. The open question is how to maintain a consistent evidence base across surveys with changing equipment and conditions, and how to distinguish real change from measurement drift. This is as much a data-management and calibration problem as a learning problem, and it is where the evidence chain's provenance records earn their keep.
+
+\section{Data scarcity and sharing}
+\label{sec:data-scarcity}
+
+Underwater multimodal data are expensive to collect and often confidential. The result is that most research uses small, private datasets, and progress is hard to compare. Open datasets exist for optical enhancement and segmentation, but not for paired optical--acoustic inspection. A research contribution that releases a well-documented, paired dataset with calibration and metadata would be as valuable as a new method. The open question is how to create such datasets within the constraints of cost, confidentiality, and safety, and how to incentivise sharing without compromising commercial interests.
+
+\section{Standardisation and certification}
+\label{sec:standardisation}
+
+There is little standardisation of how to report, calibrate, or validate multimodal inspection systems. An asset owner who wants to compare two systems has no common basis for doing so. The development of reporting standards, calibration procedures, and validation protocols would reduce this gap. The open question is which aspects can be standardised given the variability of sites and assets, and which must remain specific to the case. A useful starting point is the reporting checklist in Chapter~\ref{ch:evaluation} and the checklists in Appendix~\ref{app:checklists}.
+
+\section{A possible doctoral programme}
+\label{sec:doctoral-programme}
+
+The programme proposed here follows the seminar's central thesis: the value of multimodal inspection lies in evidence that can be aligned, qualified, and checked against a decision. Its overall aim is to develop and validate an uncertainty-aware method for optical--acoustic inspection of marine structures, with a calibration and evaluation protocol that supports field deployment. The programme has four research questions:
+
+\begin{description}[leftmargin=1.5em,itemsep=0.25em]
+\item[RQ1] How should optical and acoustic observations be represented and aligned so that cross-modal correspondence is explicit and measurable?
+\item[RQ2] How should acquisition and registration uncertainty be propagated through fusion to a defect-level decision?
+\item[RQ3] Which evaluation protocol predicts cross-site and cross-condition performance under turbidity, sensor degradation, and missing modalities?
+\item[RQ4] What reference architecture and open benchmark enable reproducible comparison of multimodal inspection methods?
+\end{description}
+
+The work is organised into six work packages. Table~\ref{tab:workpackages} maps each package to its research question, method, output, and main risk. Figure~\ref{fig:gantt} shows a 48-month timeline with overlap between packages, because field work and method development inform each other.
+
+\begin{table}[htbp]
+\centering
+\caption{Work packages for the proposed doctoral programme. Months are indicative.}
+\label{tab:workpackages}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{0.68cm}L{3.12cm}L{0.85cm}Y L{2.5cm}}
+\toprule
+\textbf{WP} & \textbf{Title} & \textbf{RQ} & \textbf{Main method and output} & \textbf{Main risk} \\
+\midrule
+1 & Review, requirements, and field study & RQ1--RQ4 & Systematic review; interviews with inspectors; evidence-contract templates & Access to practitioners and sites \\
+2 & Calibration and alignment testbed & RQ1 & Rig calibration, time-sync audit, target registration error experiments; open protocol & Sensor hardware failures; tank access \\
+3 & Uncertainty-aware fusion method & RQ2 & Probabilistic or ensemble fusion with layer-wise uncertainty; abstention mechanism; ablation studies & Calibration data too small; overfitting to one sensor pair \\
+4 & Benchmark and stress-test protocol & RQ3 & Multi-site optical--acoustic dataset with metadata; cross-site splits; degradation tests; public release & Data collection delays; annotation cost; privacy \\
+5 & Field validation and reference architecture & RQ2, RQ4 & ROV trials on an asset; decision-level evaluation; architecture guidelines; evidence log & Weather; asset access; safety constraints \\
+6 & Thesis, dissemination, and open tools & All & Thesis; papers; code and documentation; seminars and workshops & Time management \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=0.26,yscale=0.72]
+  % month grid
+  \foreach \m in {0,6,...,48} {
+    \draw[gray!30] (\m,0.2) -- (\m,6.6);
+    \node[font=\tiny,text=muted] at (\m,6.85) {\m};
+  }
+  \foreach \y in {1,...,6} \draw[gray!20] (0,\y-0.5) -- (48,\y-0.5);
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,6.35) {WP1};
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,5.35) {WP2};
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,4.35) {WP3};
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,3.35) {WP4};
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,2.35) {WP5};
+  \node[font=\tiny,text=muted,anchor=east] at (-0.5,1.35) {WP6};
+  % bars
+  \fill[navy!75,rounded corners=1pt] (1,6.0) rectangle (10,6.7);
+  \fill[teal!75,rounded corners=1pt] (7,5.0) rectangle (20,5.7);
+  \fill[teal!55,rounded corners=1pt] (14,4.0) rectangle (32,4.7);
+  \fill[sand!85!brown,rounded corners=1pt] (22,3.0) rectangle (40,3.7);
+  \fill[navy!55,rounded corners=1pt] (30,2.0) rectangle (44,2.7);
+  \fill[muted!70,rounded corners=1pt] (36,1.0) rectangle (48,1.7);
+  \node[font=\tiny,white] at (5.5,6.35) {review + field study};
+  \node[font=\tiny,white] at (13.5,5.35) {testbed};
+  \node[font=\tiny,white] at (23,4.35) {fusion + uncertainty};
+  \node[font=\tiny,white] at (31,3.35) {benchmark + stress tests};
+  \node[font=\tiny,white] at (37,2.35) {field trials};
+  \node[font=\tiny,white] at (42,1.35) {thesis};
+  \node[font=\tiny,text=muted] at (24,7.3) {Month};
+\end{tikzpicture}
+\caption{Indicative 48-month timeline. The overlap is deliberate: field studies shape the testbed, and early field trials expose problems that feed back into the benchmark and fusion design.}
+\label{fig:gantt}
+\end{figure}
+
+\section{Milestones and deliverables}
+\label{sec:milestones}
+
+A doctoral programme needs concrete milestones to stay on track. A useful set is: a written evidence contract and a review of the literature by month six; a calibrated testbed and a first alignment study by month twelve; a fusion method with an ablation study by month twenty-four; a benchmark and a cross-site evaluation by month thirty-six; and a field trial with a decision-level endpoint by month forty-two. Each milestone should produce a deliverable: a document, a dataset, a method, or a report. The deliverables should be written so that they can be published or shared, even if the final thesis is not yet complete. This keeps the work visible and testable, and it prevents the common failure of a thesis that is only readable at the end.
+
+\section{Open problem: integrating human expertise}
+\label{sec:human-expertise}
+
+The inspector is not a passive consumer of the system's output. An experienced inspector brings knowledge that is not in the training data: the typical failure modes of a particular asset, the effect of a recent repair, the significance of a small change in a familiar location. The open question is how to combine this expertise with the system's evidence without either overriding the other. A system that defers to the inspector on every case learns nothing; a system that overrides the inspector on every case is not trusted. The right balance is likely to be task-specific and to evolve as the system and the inspector gain experience together.
+
+\section{Expected contributions and how they would be tested}
+\label{sec:expected-contributions}
+
+The programme aims at four contributions: a \emph{calibration and alignment protocol} with an open testbed for measuring target registration error; an \emph{uncertainty-aware fusion method} that reports calibrated uncertainty and abstains when the evidence does not meet the contract; a \emph{benchmark and stress-test protocol} with held-out sites and controlled degradation; and a \emph{reference architecture} with evidence contracts, provenance records, and reporting checklists. Each would be tested first on controlled data and then in a field trial. The benchmark would be judged by whether methods that rank highly on it also perform well on a new asset, which is a stronger test than agreement within the benchmark itself.
+
+\section{Risks and contingencies}
+\label{sec:risks}
+
+Field research is unpredictable. The main risks are access to assets and vessels, sensor failures, weather, and the cost of annotation. The programme mitigates them by staging laboratory and public-data work so that it can proceed when field access is delayed, by using a modular sensor rig, and by using tiered annotation with model-assisted pre-labelling and expert verification. A failed field trial is treated as data: the reasons for failure, recorded in the evidence log, are often more informative than a successful demonstration. The second risk is scope. The evidence chain is the defence: every work package must say what evidence it adds, how it is aligned, how certain it is, and what decision it changes.
+
+\section{Publication and dissemination}
+\label{sec:dissemination}
+
+The programme lends itself to a sequence of publications: a review and problem formulation, the calibration and alignment testbed, the fusion method and benchmark, and then field validation and guidelines. The ordering matters. A methods paper published before the alignment protocol is validated will be built on sand, and a benchmark released without field validation may reward the wrong things. Dissemination should include open code, a documented dataset where permits allow, and workshops with inspectors.
+
+\keypoint{The doctoral contribution is not a single network or a single dataset. It is a way of making multimodal inspection evidence testable, from the first question to the final decision.}

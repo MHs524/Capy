@@ -1,0 +1,42 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
+
+An underwater inspection that reports no damage has not necessarily found an
+intact surface. It may simply have seen too little: the water was turbid, the
+range too long, the sonar return too weak, the light too dim. Every existing
+deep detector collapses these two situations into a single negative label, and
+that collapse is the reason automated underwater inspection is trusted for
+screening but not for decisions.
+
+This thesis treats the ambiguity directly. Given synchronised optical and
+acoustic observations of a submerged concrete surface, it develops a perception
+system that reports per region one of three outcomes --- \emph{damage present},
+\emph{no damage}, or \emph{reinspect} --- and that carries a distribution-free
+bound on the rate of missed damage at a user-chosen level. The bound is
+maintained when the acquisition distribution shifts, which it always does,
+because water condition, range, and sensor gain change between surveys.
+
+The thesis makes four contributions. First, it establishes that optical and
+acoustic views can be aligned and fused without densely paired supervision, by
+pretraining a shared representation with masked modality modelling over pairs
+rendered from a physically parameterised water column. Second, it shows that
+the intact-versus-unseen distinction is learnable when the segmentation head is
+evidential rather than discriminative, and that calibrated abstention converts
+that distinction into a decision with an operational cost. Third, it lifts
+per-observation risk into a three-dimensional asset model, so that coverage and
+confidence are inspectable together and the inspection plan can be driven by
+expected risk reduction. Fourth, it provides a benchmark, an annotation
+protocol, and a reporting checklist that make the claims comparable across
+sites, sensors, and water conditions.
+
+The programme is evaluated on public optical and sonar corpora, on a controlled
+tank degradation study, and on field surveys of submerged concrete structures,
+with the field structures held out entirely from model development. The
+question the thesis answers is not whether deep networks can find spalling. It
+is whether an automated inspection can be honest about what it has not seen.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} underwater inspection; multimodal perception;
+imaging sonar; damage detection; uncertainty quantification; conformal risk
+control; abstention; three-dimensional reconstruction.

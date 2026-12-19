@@ -1,0 +1,394 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.1cm,bottom=2.1cm,headheight=24pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.3em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{teal}{HTML}{1F6F78}
+\definecolor{sand}{HTML}{EFE7D8}
+\definecolor{muted}{HTML}{5B6770}
+\definecolor{alarm}{HTML}{9B2226}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{navy}}{\chaptertitlename\ \thechapter}{12pt}{\Large\raggedright}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\normalfont\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{teal}}{\thesubsection}{0.6em}{}
+\setcounter{secnumdepth}{2}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{muted}Doctoral Research Programme}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Doctoral Research Programme: Risk-Controlled Multimodal Perception for Underwater Structural Inspection},pdfauthor={MHS}}
+\usepackage{xspace}
+\newcommand{\keypoint}[1]{\begin{quote}\small\itshape\color{navy}#1\end{quote}}
+\newcommand{\ie}{\textit{i.e.}\xspace}
+\newcommand{\eg}{\textit{e.g.}\xspace}
+\newcommand{\etal}{\textit{et al.}\xspace}
+\newcommand{\term}[1]{\textit{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-2.9cm]current page.north east);
+  \fill[teal] ([yshift=-2.9cm]current page.north west) rectangle ([yshift=-3.04cm]current page.north east);
+  \node[anchor=west,text=white,font=\Large\scshape] at ([xshift=2.4cm,yshift=-1.45cm]current page.north west) {Doctoral Research Programme};
+  \node[anchor=east,text=white,font=\small] at ([xshift=-2.4cm,yshift=-1.45cm]current page.north east) {Revision 1.0};
+\end{tikzpicture}
+\vspace*{3.4cm}
+\begin{flushleft}
+{\color{muted}\large\scshape Detect \textperiodcentered\ Locate \textperiodcentered\ Defer}\\[0.75cm]
+{\color{navy}\Huge\bfseries Risk-Controlled\\[0.2cm] Multimodal Perception for\\[0.2cm] Underwater Structural Inspection}\\[0.9cm]
+{\large\itshape Narrowing the seminar subject into a doctoral programme\\
+with two Q1 papers and a 120-page dissertation}\\[1.4cm]
+{\color{muted}\small A working document: scope decision, competitor audit, titles,\\
+dataset matrix, method stack, chapter plan, and publication gating.}
+\end{flushleft}
+\vfill
+\begin{flushleft}
+{\small Prepared December 2026 \quad\textbar\quad supersedes Chapter~12 of \textit{Underwater Inspection with Multimodal Imagery}}
+\end{flushleft}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\chapter{The decision this document records}
+
+The seminar established that multimodal underwater inspection is a problem of \emph{evidence}, not of sensor count. It then proposed a programme spanning six work packages and four research questions, from rig calibration to reporting standards. That programme is intellectually sound and practically unbounded: a single candidate cannot deliver a calibration testbed, a fusion method, a benchmark, a reference architecture, \emph{and} field validation, and still produce two Q1 papers.
+
+The Novix proposal correctly narrows to one decision task, underwater concrete spall detection, and correctly identifies the interesting structure of that task: a negative finding is ambiguous, because the surface may be intact or the imagery may be insufficient. That is the right instinct, and this document keeps it. It changes three things:
+
+\begin{enumerate}[label=\textbf{\arabic*.},itemsep=0.3em]
+\item \textbf{The unit of novelty moves from evaluation to method.} A field comparison of camera, sonar, and sequential inspection is a service to the community, but as of 2024--2026 it is no longer a Q1 contribution on its own: it has been published, at least twice, on concrete structures. The novelty has to live in a representation-learning contribution and a decision-theoretic contribution.
+\item \textbf{The data strategy inverts.} Novix builds the programme on a field campaign and treats public data as a warm-up. The candidate's constraints (two papers accepted before defence) cannot absorb a field campaign as the critical path. Public data becomes the pretraining substrate and the benchmark; the field campaign becomes the \emph{transfer test} and the closing chapter, with a design that survives a delayed or partial campaign.
+\item \textbf{Abstention becomes the thesis's scientific object.} ``Reinspect'' is not a feature of paper two; it is the organising idea of the whole dissertation. A system that reports \emph{damage}, \emph{no damage}, or \emph{defer} with a controlled missed-defect rate is a defensible thesis claim, and it is measurable, falsifiable, and useful to an asset owner.
+\end{enumerate}
+
+\keypoint{The thesis is no longer ``how well do deep networks detect spalling''. It is ``how do we build an inspection system that knows the difference between an intact surface and an unseen one, and can prove it''.}
+
+\chapter{Applicant's goals against the proposed plan}
+
+\begin{table}[htbp]
+\centering
+\caption{The seven stated goals, the Novix plan's performance against each, and the correction adopted here.}
+\label{tab:goals}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.9cm}Y L{1.35cm} Y}
+\toprule
+\textbf{Goal} & \textbf{What Novix proposes} & \textbf{Verdict} & \textbf{Correction} \\
+\midrule
+Access to many datasets & Two field surveys with independent verification; public data unaddressed & \textcolor{alarm}{\textbf{At risk}} & Public optical, sonar, and paired RGB--sonar corpora carry pretraining and the benchmark; field data tests transfer \\
+Newest DL techniques & ``Deep learning'' base detectors; architecture unspecified & \textcolor{alarm}{\textbf{At risk}} & DINOv3/ViT-SAM2 adapters, visual state-space (Mamba) encoders for sonar strips, masked modality modelling, physics-parameterised 3DGS rendering, evidential heads, conformal risk control, test-time adaptation \\
+Great novelty & Field comparison plus a three-way fusion model & \textcolor{alarm}{\textbf{At risk}} & Novelty relocated to weakly-paired cross-modal pretraining and shift-robust decision guarantees; see the competitor audit in Chapter~\ref{ch:audit} \\
+Two Q1 papers accepted pre-defence & Paper 1 is a field comparison; Paper 2 builds on it & \textcolor{alarm}{\textbf{At risk}} & Both papers made method-first and site-independent, so neither is gated on field access; explicit journal targets and acceptance gates \\
+Python implementations & Not stated & \textcolor{teal}{\textbf{Good}} & Python throughout, PyTorch; acoustic propagation via BELLHOP through its Python binding, so MATLAB is not needed \\
+$\sim$120-page LaTeX thesis & Not stated & \textcolor{teal}{\textbf{Good}} & Page-budgeted chapter plan (Table~\ref{tab:pages}) with a purpose-built class file \\
+Two LaTeX papers & Not stated & \textcolor{teal}{\textbf{Good}} & Both paper skeletons supplied in \texttt{Papers/} with journal-class layouts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Competitor audit: what already exists}\label{ch:audit}
+
+This is the chapter that decides the titles. Anything listed below cannot be claimed as novel, and any proposal that ignores it will be rejected in review with a two-line decision.
+
+\section{Sonar and camera for underwater concrete damage}
+
+\begin{itemize}[itemsep=0.2em]
+\item \textbf{Sun \etal (2025)}, \emph{Two-step rapid inspection of underwater concrete bridge structures combining sonar, camera, and deep learning}, Computer-Aided Civil and Infrastructure Engineering. Sonar screens, camera confirms, deep learning classifies, on bridge piers. This is Novix's Paper~1 workflow, published.
+\item \textbf{(2024)}, \emph{Deep learning-assisted high-resolution sonar detection of local damage in underwater structures}, Automation in Construction. Sonar-based local damage detection on structures.
+\item \textbf{(2026)}, \emph{Surface spalling segmentation algorithm of underwater concrete structures based on sonar images: auxiliary loss and dynamic training}, Ocean Engineering. Sonar-only spall segmentation with a training recipe.
+\item \textbf{(2022)}, \emph{Underwater inspection of bridge substructures using sonar and deep convolutional network}, Advanced Engineering Informatics. The origin of this literature.
+\item \textbf{(2025)}, underwater surface defect recognition on bridges fusing semantic segmentation with 3D point clouds, ASCE Journal of Bridge Engineering.
+\end{itemize}
+
+\textbf{Consequence.} ``Camera versus sonar versus sequential workflow, with detection probabilities by spall size'' is a \emph{useful} study, but it now reads as confirmation of known results. If Paper~1 stays in that form it belongs in a good Q1-adjacent applied journal, not a leading one. It survives as a Q1 paper only if it carries a method that did not exist before, and reports transfer to a structure the method never saw.
+
+\section{Paired optical--acoustic data}
+
+\begin{itemize}[itemsep=0.2em]
+\item \textbf{RGBS2K} (Scientific Data, 2026): 1{,}971 synchronised RGB--sonar pairs, ten semantic classes, open. Scene-level, not defect-level.
+\item \textbf{RGBS50} (2024): 50 time-aligned RGB--sonar sequences, 87{,}000+ boxes, with SCANet and \emph{SRST}, a method that converts RGB into sonar-like saliency images to manufacture pseudo-pairs.
+\item \textbf{Pengcheng Laboratory sonar corpus}: thousands of sonar images with segmentation masks; \textbf{NKSID} (2{,}617 images, 8 classes, long-tailed); \textbf{Marine\_PULSE} (627 side-scan images of pipelines, cables, seabed mounds, platforms).
+\item Aggregate indexes: \texttt{Awesome-Sonar-Image-Resources} tracks releases weekly.
+\end{itemize}
+
+\textbf{Consequence.} Paired optical--acoustic \emph{scene} data exists and is growing; paired optical--acoustic \emph{defect} data does not. That asymmetry is the opening: a benchmark that adds defect-level labels, range, and visibility metadata to paired data is a genuine contribution, and SRST's colour-to-saliency trick sets the bar that a physics-grounded synthesis must beat.
+
+\section{Physics-grounded rendering}
+
+UW-GS (WACV 2025), UW-3DGS (2025), RUSplatting (BMVC 2025), AquaGS (2025), and the SeaThru-NeRF line all parameterise the water column and render plausible degraded imagery. SeaThru-NeRF ships four real scenes (Cura\c{c}ao, IUI3, Japanese Gardens, Panama); UWBundle supplies geometry.
+
+\textbf{Consequence.} The rendering machinery for sim-to-real is available off the shelf. This is a \emph{lever}, not a differentiator: the differentiator is using it to generate \emph{acoustic--optical} supervision for a defect task and proving label-efficiency on real data.
+
+\section{Decision-level guarantees}
+
+Conformal segmentation for industrial surface defects (2025), selective conformal risk control (2025), and fault-aware selective prediction for bridge monitoring (2026) exist. What does not exist is a three-way action (detect / clear / defer) with a controlled \emph{missed-defect rate} under a \emph{shifting acquisition distribution}, validated across water conditions.
+
+\keypoint{The two gaps that remain open are exactly the two the thesis should own: cross-modal supervision with weak pairing, and decision guarantees that survive a change in water.}
+
+\chapter{The narrowed subject}
+
+\section{Scope statement}
+
+\begin{quote}
+\itshape
+This thesis develops and validates a risk-controlled multimodal perception system for the inspection of submerged concrete structures. Given synchronised optical and acoustic observations of a surface, the system reports, per region, one of three outcomes --- \emph{damage present}, \emph{no damage}, or \emph{reinspect} --- with a calibrated, distribution-free bound on the rate of missed damage, and lifts those per-region outcomes into a three-dimensional asset model in which coverage and confidence are jointly inspectable. The scope is surface-breaking damage (spalling, cracking, exposed reinforcement) on concrete elements reachable by a small ROV or a diver-held rig, in visibility conditions from 0.5\,m to 8\,m.
+\end{quote}
+
+\section{What is deliberately excluded}
+
+Fatigue and structural capacity (outside the sensing problem), cathodic protection and corrosion electrochemistry, deep-water assets beyond 100\,m, autonomous manipulation and repair, and vessel-level mission planning. Each is named in the thesis introduction to demonstrate scope control, not omission.
+
+\section{Thesis statement in one sentence}
+
+A detector that reports only presence or absence of damage is unusable on an asset, because its failures are silent; a detector that reports \emph{presence}, \emph{absence}, or \emph{defer} with a guaranteed bound on missed damage is usable, and such a detector is achievable by learning what optical and acoustic views share about a surface rather than what each shows on its own.
+
+\chapter{Titles}
+
+\section{PhD thesis}
+
+\begin{quote}
+{\large\bfseries\color{navy} Detect, Locate, or Defer: Risk-Controlled Multimodal Perception for Underwater Structural Inspection}
+\end{quote}
+
+Two fallbacks, in case the committee prefers a descriptive register or the risk-control thread narrows:
+\begin{itemize}
+\item \emph{Knowing What Has Been Seen: Optical--Acoustic Perception with Calibrated Abstention for Submerged Concrete Inspection}
+\item \emph{Evidence with a Guarantee: Cross-Modal Learning and Risk-Controlled Decisions for Underwater Damage Detection}
+\end{itemize}
+
+\section{Paper 1 --- representation}
+
+\begin{quote}
+{\large\bfseries\color{navy} Physics-Grounded Cross-Modal Pretraining for Underwater Damage Segmentation: Learning from Weakly Paired Optical and Sonar Surveys}
+\end{quote}
+
+\noindent\emph{Register variants:} ``What Light and Sound Share: \dots'' (more literary, use only if the venue tolerates it); ``Sonar-Guided Restoration and Cross-Modal Pretraining for Defect Segmentation in Submerged Concrete'' (most conservative, best fit for a civil-engineering venue).
+
+\textbf{Target venues, in submission order.}
+\begin{enumerate}[label=\arabic*.,itemsep=0.15em]
+\item \textbf{Automation in Construction} (Q1, IF $\approx$ 9--10). Exact fit: it published the 2024 sonar damage paper and hosts this community. Decision 3--5 months.
+\item \textbf{Advanced Engineering Informatics} (Q1, IF $\approx$ 8). Fit for the benchmark and transfer protocol; published the 2022 origin paper.
+\item \textbf{ISPRS Journal of Photogrammetry and Remote Sensing} (Q1, IF $\approx$ 12). Use only if the physics-grounded rendering becomes the centre of gravity; reviewers there will demand rigorous radiometric justification.
+\end{enumerate}
+
+\section{Paper 2 --- decision}
+
+\begin{quote}
+{\large\bfseries\color{navy} When to Say Reinspect: Conformal Risk Control for Optical--Sonar Damage Detection under Water-Condition Shift}
+\end{quote}
+
+\noindent\emph{Register variants:} ``Risk-Controlled Selective Multimodal Inspection of Submerged Concrete'' (if the venue dislikes a question-form title).
+
+\textbf{Target venues, in submission order.}
+\begin{enumerate}[label=\arabic*.,itemsep=0.15em]
+\item \textbf{Reliability Engineering \& System Safety} (Q1, IF $\approx$ 9). The natural home for a decision with an explicit risk bound and an operational cost of abstention.
+\item \textbf{Information Fusion} (Q1, IF $\approx$ 14). Use if the cross-modal fusion becomes the emphasis and the guarantee is framed as fusion-level calibration. Highest prestige, slowest and most demanding.
+\item \textbf{IEEE Transactions on Instrumentation and Measurement} (Q1, IF $\approx$ 5.6). Reliable fallback with a 3--4 month cycle.
+\end{enumerate}
+
+\section{Optional third paper (thesis chapter, not committed)}
+
+If time allows after Paper~2 is accepted: \emph{Risk-Annotated Asset Models: Lifting Per-Observation Uncertainty into 3D Gaussian Representations for Underwater Inspection Planning}, targeting Ocean Engineering or Automation in Construction. This is written as a thesis chapter first, and promoted to a paper only if the defence schedule permits.
+
+\chapter{The four research questions}
+
+\begin{description}[leftmargin=1.6em,itemsep=0.35em]
+\item[RQ1 (representation).] How can optical and acoustic evidence be represented so that cross-modal correspondence is learnable from \emph{weakly} paired, defect-sparse data, and how much paired supervision is minimally sufficient for transfer to a new site and a new sensor pair?
+\item[RQ2 (decision).] How can a multimodal detector produce three-way decisions whose missed-damage rate is bounded at a user-chosen level when the acquisition distribution --- turbidity, range, illumination, sensor gain --- shifts away from calibration?
+\item[RQ3 (geometry).] How should per-observation risk be lifted into a three-dimensional asset model so that coverage and confidence are jointly inspectable, and does that change where an inspector looks next?
+\item[RQ4 (validation).] Which benchmark design --- site-held-out splits, controlled degradation, or simulated acquisition --- actually predicts performance on an unseen structure?
+\end{description}
+
+RQ1 and RQ2 carry the two papers. RQ3 and RQ4 are the thesis-level integration that prevents the dissertation from being ``two papers stapled together'', which is the most common failure of a paper-based thesis.
+
+\chapter{Datasets: what is available and what must be collected}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset strategy. Status: \textbf{V} = verified in this review; \textbf{A} = audit licence and exact counts in month 1 before use.}
+\label{tab:data}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.55cm}C{0.5cm}Y Y}
+\toprule
+\textbf{Corpus} & \textbf{St.} & \textbf{Content and role} & \textbf{Used for} \\
+\midrule
+RGBS2K (2026) & V & 1{,}971 synchronised RGB--sonar pairs, 10 semantic classes & cross-modal pretraining corpus; scene-level benchmark \\
+RGBS50 + SCANet (2024) & V & 50 time-aligned RGB--sonar sequences, 87k+ boxes; SRST simulation baseline & temporal consistency; the baseline to beat \\
+Pengcheng sonar corpus & A & thousands of sonar images with segmentation masks & sonar-branch pretraining \\
+NKSID & V & 2{,}617 forward-looking sonar images, 8 classes, long-tailed & sonar representation robustness \\
+Marine\_PULSE & V & 627 side-scan images: pipelines, cables, mounds, platforms & structure-like geometry; domain-shift test \\
+FLS marine-debris (ARIS) & V & turntable and in-water forward-looking sonar, full-yaw object captures & validating the acoustic renderer \\
+SeaThru-NeRF (4 scenes) & V & physically parameterised real water scenes & rendering the water column \\
+UWBundle & V & underwater geometry and pose bundle & 3D reconstruction baseline for RQ3 \\
+LSUI & A & $\sim$4.3k real underwater images, instance masks & optical-branch pretraining \\
+UIEB / UFO-120 / EUVP & V & paired and synthetic optical restoration sets & restoration warm start, ablations \\
+SQUID / FLSea & V & stereo and depth-annotated real sea imagery & range-aware reasoning, depth priors \\
+SUIM / USIS10K & V & semantic and salient-instance underwater segmentation & auxiliary dense tasks \\
+TrashCan / J-EDI & V & deep-sea debris imagery, very different domain & hardest generalisation test \\
+\textbf{Own campaign} & --- & 3 structures $\times$ $\ge$2 visits $\times$ 2 visibility regimes, calibrated, defect-verified & transfer test, Paper~2 field arm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The own campaign is designed to be \emph{failure-tolerant}. Minimum viable version: one structure, two visits, one reference panel, an underwater colour chart, a scale bar, and a surveyed defect list from a certified inspector. If vessel access collapses, the transfer claim is carried by Marine\_PULSE and by a controlled tank degradation study, and the thesis says so explicitly. That is a defensible position; a thesis that needs the campaign is not.
+
+\chapter{Method stack: the newest techniques, and where each earns its place}
+
+Novelty in 2026 is not ``we used a transformer''. Each item below is tied to the question it answers, so that a reviewer cannot ask ``why is this here''.
+
+\begin{table}[htbp]
+\centering
+\caption{Architecture and method choices mapped to research questions and to the journal each supports.}
+\label{tab:stack}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.6cm}L{1.1cm}Y}
+\toprule
+\textbf{Technique} & \textbf{RQ} & \textbf{Why it is the right tool here} \\
+\midrule
+DINOv3 / ViT features with LoRA and adapter tuning & RQ1 & Defect data is tiny; frozen foundation features plus low-rank adaptation give strong segmentation with hundreds, not tens of thousands, of masks \\
+SAM~2 promptable segmentation & RQ1, RQ3 & Turns a sparse inspector click into a clean instance mask, enabling tiered annotation and human-in-the-loop correction \\
+Masked modality modelling (MMM) & RQ1 & The core trick: mask one modality, reconstruct its tokens from the other. Learns correspondence without paired labels \\
+Visual state-space encoder (Mamba) & RQ1 & Sonar returns are long, narrow, texture-poor strips; selective scan handles that aspect ratio and sequence length better than a quadratic attention map \\
+Physics-parameterised 3DGS / SeaThru rendering & RQ1, RQ3 & Generates optical--acoustic training pairs with known geometry and known water parameters; supplies the supervision that real pairs cannot \\
+Acoustic rendering (BELLHOP via Python) & RQ1 & Beam-traced echo simulation for the sonar branch; keeps the pipeline MATLAB-free \\
+Evidential (Dirichlet) segmentation head & RQ2 & Separates \emph{lack of evidence} from \emph{conflicting evidence}, which is exactly the intact-versus-unseen confusion \\
+Conformal risk control with a three-way action set & RQ2 & Distribution-free bound on missed damage at a chosen level; the defer action gets an operational cost \\
+Weighted / adaptive conformal under covariate shift & RQ2 & Visibility shifts break exchangeability; weighting by physical covariates (turbidity proxy, range, SNR) restores validity \\
+Test-time adaptation & RQ2 & Sensor swapped mid-programme; entropy- and augmentation-based adaptation without labels \\
+Per-primitive risk in a 3DGS/TSDF asset model & RQ3 & Lifts 2D risk to the asset, so the inspector sees a confidence map over the structure, not a folder of images \\
+Next-best-view by expected risk reduction & RQ3 & Closes the loop: the system asks for the observation that most reduces uncertainty \\
+Quantisation, distillation, early exit on Jetson Orin & RQ4 & The autonomy claim needs a measured latency budget, not a desktop frame rate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Software (Python, no MATLAB required)}
+
+\texttt{torch} 2.x with \texttt{torch.compile}; \texttt{timm} and \texttt{transformers} for DINOv3-family backbones; \texttt{sam2} for promptable masks; \texttt{mamba-ssm} for the state-space encoders; \texttt{gsplat} plus a SeaThru-parameterised fork for rendering; \texttt{arlpy} for BELLHOP acoustic propagation; \texttt{crepes} and \texttt{puncc} as conformal baselines before writing a purpose-built risk-control layer; \texttt{lightning} for orchestration; \texttt{hydra} for configs; \texttt{wandb} for tracking; \texttt{open3d} for geometry; \texttt{onnxruntime} and \texttt{tensorrt} for edge; \texttt{pytest} with a small golden-image regression suite. Reproducibility: pinned environments (\texttt{uv} or \texttt{conda-lock}), dataset hashes, and a \texttt{make reproduce} target per table in the papers.
+
+\section{Compute}
+
+One workstation with a 24--48\,GB GPU is sufficient for development and for every experiment in Paper~1 if the rendering pipeline is batched sensibly. Budget cloud bursts (A100/H100 by the hour) for the pretraining sweeps and for the final cross-site matrix. Edge target: Jetson Orin NX 16\,GB. Storage: about 4\,TB, mostly rendered pairs and 3DGS checkpoints, which are cheap to regenerate and should not be versioned.
+
+\chapter{The dissertation: 120 pages, chapter by chapter}
+
+The page budget is the plan. It forces every chapter to justify its length, and it tells the candidate in month 20 whether the thesis is on track.
+
+\begin{table}[htbp]
+\centering
+\caption{Chapter plan with page budget. Body totals $\approx$ 129 pages at 11\,pt, A4, 1.5 spacing, excluding front matter and appendices.}
+\label{tab:pages}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{0.7cm}Y L{2.5cm}C{1.4cm}}
+\toprule
+\textbf{Ch.} & \textbf{Title} & \textbf{Role} & \textbf{Pages} \\
+\midrule
+1 & Introduction: the ambiguity of a negative finding & motivation, thesis statement, contributions, publications & 9 \\
+2 & Underwater image formation and acoustic sensing & image-formation model, SeaThru parameterisation, sonar geometry, defect phenomenology & 13 \\
+3 & Related work & cross-modal learning, restoration, foundation models, uncertainty, benchmarks; the gap table & 15 \\
+4 & Data, benchmark, and annotation protocol & corpus audit, defect-level labels, site-held-out splits, degradation protocol, datasheet & 14 \\
+5 & Method I: physics-grounded cross-modal pretraining & masked modality modelling, rendered pairs, adapter tuning, label-efficiency study & 18 \\
+6 & Method II: risk-controlled selective detection & evidential head, risk control with three-way actions, shift-robust weighting & 16 \\
+7 & Method III: risk-annotated asset models & per-primitive risk in 3DGS, coverage maps, next-best-view & 12 \\
+8 & Experiments & cross-site, cross-visibility, ablations, edge deployment, inspector study & 18 \\
+9 & Discussion: what the guarantees do and do not cover & limitations, deployment guidance, ethics, environmental footprint & 8 \\
+10 & Conclusion and future work & synthesis and open questions & 6 \\
+\midrule
+& \textbf{Body total} & & \textbf{129} \\
+\midrule
+A & Reporting checklist and evidence contract & & 5 \\
+B & Dataset datasheet and annotation manual & & 6 \\
+C & Reproduction guide, code map, hyperparameters & & 5 \\
+D & Additional results and failure gallery & & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Body lands at 129 pages against a 120-page target, which is the correct direction: trimming is easier than inventing, and examiners rarely object to 8\% over. Chapter 8 is the one that absorbs schedule slippage, since it can grow as results arrive.
+
+\section{LaTeX delivery}
+
+Supplied alongside this document:
+\begin{itemize}[itemsep=0.15em]
+\item \texttt{Thesis Skeleton/mhsphd.cls} --- the style file, decided here. \texttt{report} base, 11\,pt, A4, two-sided for binding with 3.0/2.2\,cm margins, Latin Modern, navy/teal accents carried over from the seminar so the two documents look like one body of work, \texttt{natbib}+plainnat, theorem and definition environments, code listings tuned for Python, and chapter openers with a rule. Toggles: \texttt{twoside/oneside}, \texttt{draft} (watermark, no figures), \texttt{linenumbers}.
+\item \texttt{Thesis Skeleton/main.tex} --- front matter, all ten chapters stubbed with their section structure, appendices wired.
+\item \texttt{Papers/paper1\_crossmodal} and \texttt{Papers/paper2\_riskcontrol} --- Elsevier journal-class skeletons with title, abstract, highlights, section structure, the tables each paper must fill, and a starter bibliography containing the competitor set from Chapter~\ref{ch:audit}.
+\end{itemize}
+
+Build with \texttt{latexmk -pdf main.tex} in each folder. All three compile today; they are skeletons, not drafts.
+
+\chapter{Schedule, gates, and the acceptance requirement}
+
+The binding constraint is not the thesis; it is that \emph{two} Q1 papers must be \emph{accepted} before defence. Acceptance, not submission, so the plan works backwards from journal cycle times of 4--7 months including one revision round.
+
+\begin{table}[htbp]
+\centering
+\caption{36-month plan with publication gates.}
+\label{tab:schedule}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{1.75cm}Y L{3.3cm}}
+\toprule
+\textbf{Months} & \textbf{Work} & \textbf{Gate} \\
+\midrule
+1--3 & Corpus audit and licences; repository and environments; reproduce SCANet and the sonar spall baseline; annotation protocol v1; seminar Chapter~12 replaced by this programme & Baselines reproduced within 5\% of published numbers \\
+4--6 & Rendering pipeline (SeaThru-parameterised 3DGS plus BELLHOP); first rendered pairs; masked modality pretraining on RGBS2K and the Pengcheng corpus; tank degradation rig & Rendered pairs pass a physical-plausibility check by an independent reviewer \\
+7--9 & Paper~1 experiments: label-efficiency curves, cross-site transfer, ablations; draft written & \textbf{Paper 1 submitted by month 12} (hard gate) \\
+10--12 & Finish Paper~1; field campaign visit 1; start the evidential head & \\
+13--15 & Risk-control layer, shift-robust weighting, coverage--risk--availability front; Paper~2 experiments & Paper~1 first decision received; revise \\
+16--18 & Paper~2 draft; field campaign visit 2 & \textbf{Paper 1 accepted by month 20} \\
+19--22 & Paper~2 submitted; Chapter~7 asset model and next-best-view & \textbf{Paper 2 submitted by month 22} \\
+23--27 & Inspector study; edge deployment; Paper~1 camera-ready and proofs & \textbf{Paper 2 accepted by month 28} \\
+28--31 & Thesis integration; Chapters 1--3 and 9--10 drafted & Paper~2 camera-ready \\
+32--34 & Full draft to supervisor; internal review; trim to 120 pages & Complete draft by month 34 \\
+35--36 & Submission, examination, defence & Two accepted Q1 papers in hand \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contingencies}
+
+\begin{itemize}[itemsep=0.25em]
+\item \textbf{Paper 1 rejected twice.} Escalate down the venue ladder immediately (Automation in Construction $\rightarrow$ Advanced Engineering Informatics $\rightarrow$ Measurement or Ocean Engineering). Do not hold a paper for a prestigious venue while the defence clock runs.
+\item \textbf{Field access lost.} The transfer claim falls back to Marine\_PULSE plus the tank study; Paper~1 becomes a simulation-to-real paper and stays publishable. Paper~2 loses the field arm and reports on held-out sites only.
+\item \textbf{Guarantees fail under shift.} This is the most interesting outcome, not a failure. Report the breakdown conditions and the covariate that predicts it; that is a publishable negative result in itself and strengthens Chapter~9.
+\item \textbf{A competitor publishes the same idea.} Highest risk on Paper~2, which is a fast-moving area. Mitigation: pre-print on arXiv as soon as the first full result set exists, and keep the field validation as the moat, because method papers in this area rarely have real structure data.
+\end{itemize}
+
+\chapter{The first thirty days}
+
+\begin{enumerate}[label=\textbf{D\arabic*.},itemsep=0.2em]
+\item Download RGBS2K, RGBS50, NKSID, Marine\_PULSE, SeaThru-NeRF, UWBundle. Record licence, exact counts, and restricted uses in the datasheet appendix. Kills any later surprise about what may be published.
+\item Stand up the repository: \texttt{data/}, \texttt{models/}, \texttt{render/}, \texttt{decisions/}, \texttt{experiments/}, with \texttt{uv}-pinned environments and a CI job that runs the golden-image test.
+\item Reproduce two baselines on public data: SCANet's cross-attention tracker, and one published sonar spall segmenter. If either cannot be reproduced, the comparison in Paper~1 changes and the plan must know now.
+\item Write the annotation protocol and the evidence contract (what counts as a defect, at what confidence, with what metadata). Get one practising inspector to critique it. This document becomes Appendices~A and~B, written in month~1.
+\item Draft the Paper~1 introduction and the gap table from Chapter~\ref{ch:audit}, which is already written here.
+\item Send a pre-submission enquiry to the Automation in Construction editor with a one-page scope summary; the reply tells you whether the framing lands before you spend a year on it.
+\end{enumerate}
+
+\keypoint{The claim to defend is narrow, testable, and useful: an underwater inspection system that reports \emph{damage}, \emph{no damage}, or \emph{defer}, with a guaranteed bound on what it misses, at a coverage an asset owner will pay for. Everything in this programme serves that sentence.}
+
+\end{document}

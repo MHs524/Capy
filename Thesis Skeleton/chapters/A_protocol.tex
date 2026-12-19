@@ -1,0 +1,29 @@
+\chapter{Reporting Checklist and Evidence Contract}
+\label{app:protocol}
+
+The evidence contract states, before any survey begins, what claim the survey is
+intended to support and what would count as evidence for and against it. The
+checklist below is the version used in this thesis and is intended to be reusable.
+
+\begin{enumerate}[label=\textbf{C\arabic*.},itemsep=0.35em]
+\item \textbf{Claim.} One sentence, with the asset, the defect class, and the
+population over which the claim is made.
+\item \textbf{Decision.} The action set and the cost of each action, including
+the cost of a reinspection.
+\item \textbf{Tolerated risk.} The missed-defect rate the asset owner accepts,
+stated numerically, with the basis for that number.
+\item \textbf{Acquisition.} Sensor models, mounting, calibration artefacts, range
+regime, and the water conditions under which the claim holds.
+\item \textbf{Labels.} Who annotated, at what tier of verification, with what
+inter-annotator agreement.
+\item \textbf{Splits.} Which sites, sensors, and visibility regimes were held out
+and which were used for development.
+\item \textbf{Metric.} The primary metric, the operating point, and the
+uncertainty interval over it.
+\item \textbf{Guarantee.} For any risk-controlled claim, the bound, its
+assumptions, and its empirical check.
+\item \textbf{Failure disclosure.} The conditions in which the claim does not
+hold, reported even when they are embarrassing.
+\item \textbf{Provenance.} Dataset and model versions, code commit, and the
+command that reproduces each table.
+\end{enumerate}

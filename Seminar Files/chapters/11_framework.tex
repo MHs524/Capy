@@ -1,0 +1,167 @@
+\chapter{A Reference Architecture for Evidence-Based Inspection}
+\label{ch:framework}
+
+The previous chapters reviewed physics, sensors, fusion logic, restoration, sonar, alignment, learning, applications, and evaluation. It is time to put the pieces together. The framework in this chapter is not a software architecture and not a single algorithm. It is a design aid: a set of layers, questions, and artefacts that help a team connect an inspection decision to the evidence that supports it. The layers expand the evidence chain from Chapter~\ref{ch:introduction} and make each link concrete enough to test.
+
+Two principles run through the framework. The first is \emph{question-first design}: write down the decision and the acceptable error before choosing sensors or models. The second is \emph{provenance-preserving fusion}: every output should be traceable to the observations, transformations, and assumptions that produced it. The two principles are simple and frequently ignored. A team that starts with a sensor and looks for a use will build a system that is impressive in a demonstration and hard to trust in an inspection. A team that starts with a question can say why each sensor is present and what would be lost if it were removed.
+
+\section{The evidence contract}
+\label{sec:evidence-contract}
+
+The first layer produces an \emph{evidence contract}. This is a short document, or a structured record, with six fields:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.22em]
+\item \textbf{Asset and region:} what is being inspected, where, and with what access constraints.
+\item \textbf{Decision:} the action that the evidence must support, such as repair, monitor, re-inspect, or accept.
+\item \textbf{Target and threshold:} the defect, feature, or condition, and the size or probability that changes the decision.
+\item \textbf{Required resolution and coverage:} the smallest feature that must be detected and the area that must be covered.
+\item \textbf{Conditions and failure modes:} expected turbidity, lighting, currents, biofouling, and sensor failures.
+\item \textbf{Acceptable error and cost:} the tolerated false-negative and false-positive rates, or the cost of each, and the uncertainty that would trigger a closer look.
+\end{enumerate}
+
+The contract is a boundary object between engineers, pilots, inspectors, and asset owners. It turns a vague request (``inspect the leg'') into a testable specification (``determine whether coating loss at weld W7 exceeds $50$~cm$^2$, and whether any crack longer than $5$~mm is present; a false negative is unacceptable; if optical quality is insufficient, re-inspect with surface cleaning''). It also prevents silent scope creep. If the data cannot support the contract, the honest output is not a confident label. It is a statement that the evidence is insufficient, plus a plan to collect better evidence.
+
+\section{The six layers}
+\label{sec:six-layers}
+
+Figure~\ref{fig:architecture} shows the six layers. The order is logical rather than strictly temporal: calibration is planned at Layer~1, data are collected at Layer~2, and feedback from Layer~6 can send the mission back to collect data again. Each layer has a guiding question and a required artefact, and the sections below explain both.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw=navy!85,rounded corners=2.5pt,minimum width=12.7cm,minimum height=0.88cm,align=left,font=\scriptsize,inner xsep=7pt},
+  arr/.style={-{Latex[length=2mm]},thick,color=navy},
+  fb/.style={-{Latex[length=2mm]},thick,color=teal,dashed}
+]
+\node[layer,fill=mist] (l1) at (0,0) {\textbf{L1 \ Question and evidence contract} \quad decision, target, threshold, conditions, error budget};
+\node[layer,fill=teal!8] (l2) at (0,-1.0) {\textbf{L2 \ Acquisition} \quad sensors, platforms, lighting, timing, calibration, navigation};
+\node[layer,fill=sand!55] (l3) at (0,-2.0) {\textbf{L3 \ Evidence recovery} \quad optical restoration, acoustic conditioning, geometry, quality flags};
+\node[layer,fill=navy!8] (l4) at (0,-3.0) {\textbf{L4 \ Association} \quad registration, map, time, provenance, alignment uncertainty};
+\node[layer,fill=teal!8] (l5) at (0,-4.0) {\textbf{L5 \ Inference and fusion} \quad task model, cross-modal reasoning, calibrated uncertainty};
+\node[layer,fill=mist] (l6) at (0,-5.0) {\textbf{L6 \ Verification and decision} \quad human review, abstention, action, evidence log};
+\foreach \a/\b in {l1/l2,l2/l3,l3/l4,l4/l5,l5/l6} \draw[arr] (\a.south) -- (\b.north);
+\draw[fb] (l6.east) -- ++(0.55,0) |- node[pos=0.25,right,font=\tiny,align=left,text=teal] {re-inspect\\or clean} (l2.east);
+\end{tikzpicture}
+\caption{The six-layer reference architecture. Layers 1--4 construct evidence; Layers 5--6 use it. The dashed feedback path is not an exception: it is how an inspectable system handles insufficient evidence.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Layer 1: Question and evidence contract}
+\label{sec:layer1}
+
+Layer~1 is the most valuable and the least technical. It translates the asset owner's concern into a measurable question and an error budget. The error budget is not a single number. It is a rough allocation of acceptable uncertainty across acquisition, alignment, and inference. If the target is a $5$~mm crack, the registration error should ideally be a small fraction of that, perhaps $1$--$2$~mm, and the optical resolution should be finer still. If the target is a $0.5$~m scour hole, a registration error of a few centimetres is acceptable, and the acoustic survey can be planned accordingly.
+
+The contract should also state what would make the evidence insufficient: no sharp optical frame over the target, a registration residual above budget, a sonar candidate with no optical coverage, or water conditions outside the validated range. These triggers send the mission back to Layer~2 and prevent the temptation to rationalise poor data after the fact.
+
+\section{Layer 2: Acquisition}
+\label{sec:layer2}
+
+Layer~2 turns the contract into a mission. It chooses the sensor set, the platform, the lighting, the standoff, the track pattern, and the timing. It also plans the calibration and the metadata that must be recorded. The principle is \emph{minimum sufficient evidence}: collect what the contract needs, and no more than the mission can reliably support. Extra sensors add calibration and synchronisation burden. Extra coverage adds review time. A tight mission that returns well-calibrated, well-aligned evidence is usually better than a sprawling mission that returns everything and aligns nothing.
+
+Acquisition planning should include a fallback: a closer standoff if turbidity is higher than expected, a sonar pass if the camera fails, or a different platform if the current prevents a stable hover. A fallback is not a failure of confidence; it recognises that the sea is variable.
+
+\section{Layer 3: Evidence recovery}
+\label{sec:layer3}
+
+Layer~3 transforms raw measurements into representations that can be associated and interpreted. It includes optical restoration, acoustic conditioning, geometric reconstruction, and quality assessment. The key discipline is to keep the raw data and the processed data separate, and to record what the processing did. A restored image should not overwrite the raw image in the evidence log. A sonar mosaic should retain the individual pings or at least the ability to trace a feature back to them. A reconstructed surface should record which observations support each point.
+
+Quality assessment belongs here: sharpness maps, backscatter-to-signal estimates, sonar signal-to-noise estimates, coverage masks, and lists of missing or corrupted frames tell Layer~5 which inputs are trustworthy and give Layer~6 a reason to re-inspect. A single ``quality score'' compresses too much; the raw diagnostics preserve what a decision needs.
+
+\section{Layer 4: Association}
+\label{sec:layer4}
+
+Layer~4 establishes the correspondence between observations. It includes time alignment, pose interpolation, extrinsic calibration, registration, and map construction. Its output is not only a set of aligned images but an \emph{alignment uncertainty} and a provenance record. The uncertainty may be a covariance for a camera pose, a distribution of registration residuals, or a bound on the target registration error. The provenance record says which observations contributed to which fused measurement, through which transformations.
+
+The provenance graph is the technical counterpart of the evidence chain. Each output node points to the inputs and the transformation that produced it. If an inspector asks why a particular patch is marked as a crack, the graph can show the optical frames, the restoration method, the registration transform, the sonar context, and the model version that contributed. This is useful for debugging, for audit, and for learning from failures. It also makes the system harder to fool: a claim that cannot be traced to an observation is visible as such.
+
+\section{Layer 5: Inference and fusion}
+\label{sec:layer5}
+
+Layer~5 is where the task model, the fusion method, and the uncertainty estimation live. The framework does not prescribe a particular architecture. It asks for three outputs: a prediction or measurement, a calibrated uncertainty, and a statement of which modalities contributed. The last item is important for inspection. If a defect is flagged only by the optical branch, the inspector should know that the sonar evidence was absent or uninformative rather than contradictory. If the branches disagree, the system should report the disagreement instead of smoothing it away.
+
+Fusion at this layer can be early, feature-level, decision-level, or mission-level, following Chapter~\ref{ch:fusion-logic}. The choice should be justified by the association quality. When the modalities are precisely aligned and sample compatible quantities, stronger fusion is defensible. When the association is weak, late fusion or human review is more honest. Uncertainty estimation should be calibrated on held-out sites and conditions, not only on the training distribution. Methods such as temperature scaling, deep ensembles, or Bayesian approximations can help, but the main requirement is empirical: the confidence should mean what it says \citep{guo2017calibration,lakshminarayanan2017simple}.
+
+\section{Layer 6: Verification and decision}
+\label{sec:layer6}
+
+Layer~6 turns the evidence into an action. It includes human review, abstention, and the final decision. A well-designed system can say ``insufficient evidence'' and route the case to a closer inspection. This is not a weakness. In inspection, an honest abstention is often more valuable than a forced prediction, because it directs scarce attention to the cases that need it.
+
+Verification can be human, automatic, or both. A human reviewer checks flagged regions against the raw and restored images, the sonar context, and the alignment record. An automatic check verifies coverage, sharpness, alignment residual, and calibration validity. If the check fails, the system returns to Layer~2 with a specific request: re-inspect, clean, reduce the standoff, or repeat the sonar pass. The evidence log records the decision, the reviewer, the uncertainty, and the reason, and over time it becomes the most valuable dataset the organisation owns.
+
+\section{Running example: a jacket leg at forty-five metres}
+\label{sec:running-example}
+
+Consider an offshore jacket leg, designated N4, at a water depth of $45$~m. A previous survey flagged a coating anomaly near a weld $1.2$~m above the seabed. The asset owner asks whether the weld has a crack and whether the corrosion is severe enough to require repair. The inspection team writes an evidence contract: detect any crack longer than $5$~mm at the weld toe; estimate the extent of coating loss and corrosion; if optical evidence is insufficient, recommend a follow-up; a missed critical crack is unacceptable, while a false alarm costs one additional ROV dive.
+
+\textbf{Layer 1.} The target is the weld toe and the surrounding $0.5$~m$^2$. The required optical resolution is $1$~mm or better at a standoff of about $1.5$~m. The registration budget for attaching optical measurements to the sonar map is $2$~cm at the map level, and $2$~mm for local fusion of optical and laser measurements. The contract specifies that the optical evidence must be sharp and well lit, and that any ambiguity between a crack and a scratch triggers a second pass.
+
+\textbf{Layer 2.} The ROV carries a high-resolution camera with a twin strobe, a laser line scanner for geometry, a forward-looking sonar for approach, and a side-scan sonar for the wider survey. A USBL system provides acoustic positioning, and an inertial navigation system provides attitude. The camera, laser, and sonar share a hardware trigger and a common clock. A calibration dive verifies the camera intrinsics and the camera--laser transform against a target of known geometry. The pilot plans a slow approach with the camera axis roughly normal to the weld and the lamps at $\pm 30^\circ$ to reduce backscatter.
+
+\textbf{Layer 3.} The sonar survey produces a map of the leg and the surrounding seabed, including a scour depression on the north side. The optical frames are processed with a physics-based restoration method for visual review, but the raw frames are retained. A quality map flags two frames with motion blur and one region where the lamp backscatter is too strong. The laser scanner produces a dense profile of the weld cap and the adjacent plate.
+
+\textbf{Layer 4.} The vehicle pose is interpolated to each exposure, and the optical frames are registered to the sonar map using the navigation prior and a local refinement against the leg's cylindrical surface. The map-level alignment residual is about $1.5$~cm, within the budget. The laser profile is registered to the camera frame with a target registration error of about $1$~mm. The provenance graph links each optical frame to its pose, calibration, and restoration parameters.
+
+\textbf{Layer 5.} A segmentation model marks a thin, dark linear feature at the weld toe. The feature is $7$~mm long and about $0.6$~mm wide. The optical branch gives a high probability of a crack-like feature; the laser profile shows a shallow groove at the same location; the sonar image does not resolve the feature, as expected at this frequency and range, but confirms that there is no large loss of section. The fused output is a local measurement with an uncertainty of about $1$~mm in length and a confidence that is moderate because the feature is close to the resolution limit. The model also reports that the sonar branch contributes context but not direct evidence about the crack.
+
+\textbf{Layer 6.} The contract says that a feature near the resolution limit triggers a closer look. The system does not force a final crack diagnosis. It recommends a second pass at a $0.8$~m standoff after light cleaning of the weld toe. The second pass resolves the feature as a surface-breaking crack of about $8$~mm. The decision is to repair. The evidence log records the first and second passes, the alignment residuals, the model versions, and the reviewer's reasoning.
+
+The example illustrates the central argument. Fusion did not magically reveal the crack. The optical and laser evidence resolved it, the sonar provided spatial context and coverage, and the framework's abstention rule sent the vehicle back for better evidence. The value of the multimodal system was not a more impressive feature map. It was a more reliable path from a question to a defensible action.
+
+\section{Anti-patterns and remedies}
+\label{sec:anti-patterns}
+
+Table~\ref{tab:anti-patterns} lists six anti-patterns that appear in research prototypes and field trials. They are worth memorising because each one can waste months.
+
+\begin{table}[htbp]
+\centering
+\caption{Common anti-patterns in multimodal inspection and practical remedies.}
+\label{tab:anti-patterns}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.45cm}L{5.1cm}Y}
+\toprule
+\textbf{Anti-pattern} & \textbf{What it looks like} & \textbf{Remedy} \\
+\midrule
+Sensor salad & Many sensors on a rig, no clear question, no shared clock & Start from the evidence contract; remove sensors that do not change a decision; fix time sync first \\
+Restoration as truth & Restored images replace raw data and become the only input to fusion & Keep raw and restored paths; test fusion with both; report restoration method and confidence \\
+Black-box confidence & A softmax score presented as inspection confidence & Calibrate on held-out sites; report reliability; test out-of-distribution inputs \\
+Single-number alignment & ``The images were registered'' with no residual or uncertainty & Report target registration error and its method; compare with defect scale \\
+Benchmark-first & Architecture chosen for a public dataset; field conditions ignored & Report cross-site and stress-test results; include a late-fusion baseline and a field trial \\
+Forced answer & System always outputs a defect label, even when evidence is poor & Add an abstention class and a re-inspection path; record the reason for abstention \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data management and evidence logs}
+\label{sec:data-management}
+
+A multimodal inspection produces more than images. It produces calibration files, navigation logs, sensor settings, processing parameters, registration transforms, model versions, quality flags, and decisions. If these are scattered across drives and laptops, the evidence chain cannot be reconstructed and the result cannot be audited. A simple but effective practice is to store each survey as a package: the raw data, the metadata, the processing log, the aligned products, the model outputs, and the decision record, with a manifest that lists every file and its version. The package should be immutable once created, and any reprocessing should produce a new package rather than overwrite the old one. Over time, the packages become the organisation's most valuable dataset, because they contain the correspondence between sensor data and decisions that no public dataset provides.
+
+\section{Safety, ethics, and environmental considerations}
+\label{sec:safety-ethics}
+
+Field inspection has safety and environmental consequences that a method paper can easily overlook. An ROV or AUV survey disturbs the seabed, generates noise, and consumes fuel. A diver inspection carries personal risk. A survey of a cultural-heritage site may be restricted or prohibited. Data collected at an industrial site may be confidential. A responsible research programme documents these constraints and designs the mission to minimise them: the smallest sensor set that meets the contract, the shortest mission that collects the needed evidence, and a clear plan for data handling and access. The evidence contract should include a section on safety, environmental, and ethical constraints, and the report should state how they were addressed.
+
+\section{Human factors and inspection workflow}
+\label{sec:human-factors}
+
+A system that is technically sound can still fail in practice if it does not fit the inspection workflow. The pilot, the inspector, and the asset owner have different needs and different time pressures. A result that arrives after the decision is made is useless, and a result that requires expert interpretation to be understood is a burden. The framework should be designed with the workflow in mind: the output should be understandable without a machine-learning background, the abstention cases should be routed to the right person, and the evidence log should be usable in a report or a regulatory submission. A field trial that measures only technical accuracy misses these factors.
+
+\section{Cost-benefit analysis}
+\label{sec:cost-benefit}
+
+The six-layer framework can be used to estimate the cost and benefit of a multimodal system. The costs include the sensors, the platform, the calibration, the mission time, the data storage, the review time, and the maintenance. The benefits include the reduction in missed defects, the reduction in unnecessary interventions, the improvement in the evidence base for regulatory compliance, and the ability to monitor change over time. The analysis is specific to the asset and the operator, and it should be revisited as the technology and the costs change. A system that is not justified on a cost-benefit basis may still be worth building as a research prototype, but it should not be presented as a deployable solution.
+
+\section{Verification and abstention in practice}
+\label{sec:verification-practice}
+
+Abstention is easy to describe and hard to implement. The system must define what ``insufficient evidence'' means, how it is detected, and what happens next. A simple approach is to set a confidence threshold below which the system abstains, but a threshold on an uncalibrated score is not meaningful. A better approach is to define the conditions that make evidence insufficient, such as a sharpness below a threshold, a registration residual above budget, a missing modality, or a prediction that disagrees between branches, and to abstain when any of them holds. The abstention should come with a reason and a recommendation, such as ``re-inspect at closer range'' or ``clean the surface,'' so that the next step is clear.
+
+\section{Lifecycle and maintenance of an inspection system}
+\label{sec:lifecycle}
+
+An inspection system is not a one-off deliverable. It has a lifecycle: it is built, calibrated, deployed, maintained, and eventually replaced. The calibration drifts, the sensors age, the software is updated, and the asset changes. A system that is not maintained will silently degrade, and the degradation may not be visible in the outputs until a failure occurs. The lifecycle should be planned from the start: a calibration schedule, a maintenance log, a version control policy for software and models, and a retirement plan. The evidence log is the record that makes the lifecycle auditable. Without it, the system's history is lost, and the results cannot be trusted years later.
+
+\section{Summary}
+\label{sec:framework-summary}
+
+The six-layer framework makes the evidence chain operational. It is deliberately neutral about methods: it favours systems that can explain their evidence and recognise their limits, not a particular network or sensor. The next chapter turns these principles into a research agenda.

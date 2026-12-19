@@ -1,0 +1,79 @@
+\chapter{Practical Checklists}
+\label{app:checklists}
+
+These checklists are condensed versions of the framework in Chapter~\ref{ch:framework}. They are written to be used at a planning meeting or beside a vehicle console, not to be read as a second review.
+
+\section{Evidence contract}
+\label{app:check-contract}
+
+\begin{itemize}[label=$\square$,leftmargin=1.7em,itemsep=0.18em]
+\item The asset, component, and region of interest are identified on a drawing or map.
+\item The decision to be supported is stated in one sentence (repair, monitor, re-inspect, accept).
+\item The target defect or condition is defined with a size, class, or threshold.
+\item The required resolution, coverage, and viewing geometry are stated.
+\item The expected water, lighting, current, and biofouling conditions are recorded.
+\item The tolerable false-negative and false-positive rates, or their costs, are agreed.
+\item An error budget for acquisition, alignment, and inference is written down.
+\item The conditions that trigger abstention or a second pass are defined.
+\item The owner, reviewer, and deadline for the decision are named.
+\end{itemize}
+
+\section{Acquisition and calibration}
+\label{app:check-acquisition}
+
+\begin{itemize}[label=$\square$,leftmargin=1.7em,itemsep=0.18em]
+\item The sensor set is the minimum needed to meet the contract.
+\item Camera intrinsics, housing, port, and refraction are calibrated in water or with a validated model.
+\item Extrinsics and lever arms are measured and stored with a version identifier.
+\item Sonar range scale and sound speed are checked against a known target or profile.
+\item All sensors share a clock or hardware trigger; exposure and ping times are recorded.
+\item Navigation is logged with attitude and interpolated to each measurement time.
+\item Lighting geometry and standoff are recorded and held as constant as the mission allows.
+\item Calibration targets or fiducials are imaged in the field for a registration check.
+\item Sensor faults, missing frames, and quality warnings are logged, not discarded.
+\end{itemize}
+
+\section{Data and annotation}
+\label{app:check-data}
+
+\begin{itemize}[label=$\square$,leftmargin=1.7em,itemsep=0.18em]
+\item Raw and processed data are stored separately, with a processing log.
+\item The dataset has a datasheet: purpose, collection conditions, sensors, calibration, and known limitations.
+\item Splits are by dive, site, or asset, not by random frame, when generalisation is being tested.
+\item Annotation guidelines define each class, the minimum defect size, and how to handle ambiguity.
+\item A sample of annotations is double-checked and the agreement is reported.
+\item Negative examples and hard negatives are curated.
+\item Missing, corrupted, and low-quality samples are kept in a separate evaluation set.
+\item Licences, permits, and privacy or cultural-heritage constraints are documented.
+\end{itemize}
+
+\section{Method comparison}
+\label{app:check-methods}
+
+\begin{itemize}[label=$\square$,leftmargin=1.7em,itemsep=0.18em]
+\item Single-modality optical and acoustic baselines are reported.
+\item A late-fusion baseline and a simple early-fusion baseline are reported.
+\item Gains are compared after controlling for backbone, parameter count, and training budget.
+\item Performance is broken down by class, defect size, site, and water condition.
+\item Missing-modality and degraded-modality tests are reported.
+\item Registration error is measured, and its effect on the result is tested.
+\item Confidence calibration and abstention behaviour are evaluated.
+\item Failure cases are shown, not only the best results.
+\end{itemize}
+
+\section{Field trial and reporting}
+\label{app:check-field}
+
+\begin{itemize}[label=$\square$,leftmargin=1.7em,itemsep=0.18em]
+\item The trial has a written protocol, a safety plan, and a defined endpoint.
+\item A human baseline or conventional workflow is recorded for comparison.
+\item The decision, the time to decision, and the reviewer's confidence are logged.
+\item Disagreements between the system and the human reviewer are analysed.
+\item The trial conditions are recorded: site, depth, visibility, current, and asset state.
+\item Environmental and disturbance effects of the survey are considered.
+\item The report includes negative results, limitations, and reasons for abstention.
+\item Code, data, or a justified statement of unavailability are included.
+\end{itemize}
+
+\vspace{0.3cm}
+\noindent A useful discipline is to assign each checklist item to a person and an artefact before the mission. An item without an owner is a hope, not a plan.

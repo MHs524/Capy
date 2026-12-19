@@ -1,0 +1,125 @@
+\chapter{The Inspection Problem: From Images to Evidence}
+\label{ch:introduction}
+
+A pipeline inspection begins long before a camera enters the water. On an offshore platform, an engineer looks at a report and asks a deceptively simple question: is the corrosion on leg~B4 shallow pitting or a crack that threatens the joint? An ROV pilot flies a route along the leg, holds station in a current, and records video with a lamp that turns the water into a wall of pale noise. A sonar head sweeps the same leg from farther back and returns a dark, grainy silhouette with a sharp shadow where the steel should be. The video shows colour and texture but little context. The sonar shows context but almost no surface detail. The inspector now has two records of the same asset and a harder problem than before: deciding what the two records, taken at different moments and from different positions, jointly allow one to conclude.
+
+That gap between recording and concluding is the subject of this seminar. Underwater inspection is often presented as a sensing problem. Put a better camera on a vehicle, add a sonar, train a larger network, and the asset will become visible. The framing is attractive because it is concrete. It is also incomplete. An inspection is a chain of inferences, and each link can fail without announcing itself. A poorly synchronised clock can put the same stationary crack in two different places. A camera calibrated in air can give a plausible but wrong scale. A restoration model can make an image look crisp while inventing texture that was never measured. A fusion network trained on paired optical and sonar images from clear water can learn the pairing shortcut rather than the meaning of a shadow. Adding a sensor does not remove these risks. It multiplies the number of links that must hold.
+
+This seminar develops one argument: multimodal inspection is justified only when the added modality contributes evidence that can be aligned, qualified, and checked against a decision. The argument is deliberately conservative about methods and demanding about evidence. It does not claim that fusion is unnecessary; the opposite is true. It claims that fusion must earn its place. The aim is a way of thinking about underwater inspection that a doctoral researcher can use to design experiments, read the literature critically, and explain to an asset owner why a result should be trusted.
+
+\section{What an inspection actually asks}
+\label{sec:what-inspection-asks}
+
+An inspection is not a photo shoot. It is a decision process with a cost attached to every possible answer. The asset owner may need to know whether a defect exists, what kind of defect it is, how large it is, where it is, how fast it is growing, and whether it justifies repair, monitoring, or no action. These are different questions, and they do not require the same evidence. A crack of two millimetres in a weld is a different target from a missing anode the size of a football, even though both are ``defects'' in a report.
+
+It helps to separate four question types. The first is \emph{presence}: is the expected object there, and is anything there that should not be? This covers object detection, marine growth, debris, and lost equipment. The second is \emph{condition}: what is the state of the surface or structure? Corrosion, pitting, coating breakdown, cracks, biofouling, and deformation belong here. The third is \emph{geometry}: what is the shape, size, and position of the object or defect in a common coordinate frame? This is where photogrammetry, laser scanning, multibeam bathymetry, and acoustic cameras matter. The fourth is \emph{change}: what is different from an earlier survey, and is the difference real? Change detection is the hardest of the four because it combines all the uncertainties of the first three with the uncertainty of comparing observations made under different conditions.
+
+\begin{table}[htbp]
+\centering
+\caption{Four inspection questions and the evidence they demand. The last column shows why a false answer is costly.}
+\label{tab:inspection-questions}
+\small
+\begin{tabularx}{\textwidth}{L{1.7cm}L{4.25cm}Y L{3.5cm}}
+\toprule
+\textbf{Question} & \textbf{Typical target} & \textbf{Evidence that answers it} & \textbf{Cost of a wrong answer} \\
+\midrule
+Presence & Debris, objects, marine growth, missing components & Wide coverage plus local appearance; location in a map & Missed object enters a turbine; false alarm delays a campaign \\
+Condition & Corrosion, cracks, coating loss, biofouling & High-resolution surface appearance, often close range and oblique light & Unnecessary repair or a missed structural defect \\
+Geometry & Dimensions, deformation, scour, free span & Calibrated 3D points, scale, and a consistent reference frame & Wrong engineering assessment, wrong repair design \\
+Change & Growth, movement, new damage, recovery & Repeated measurement with known uncertainty and comparable conditions & False trend, wasted intervention, or lost confidence in monitoring \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Why one modality disappoints}
+\label{sec:why-one-modality}
+
+Optical underwater cameras are remarkable instruments in the right conditions. Within a few metres of the target, with good light and modest turbidity, they resolve texture, colour, and surface detail that no acoustic sensor can approach. They are also easy to interpret because human vision has evolved for reflected light. Their weakness is equally clear. Water absorbs light strongly and scatters it in all directions. Red light is attenuated first, so a red survey buoy at ten metres looks grey-blue. Suspended particles scatter the lamp back into the lens, producing a bright veil that reduces contrast. The useful range of a camera in turbid coastal water may be only one or two metres. In clear ocean water it can reach tens of metres, but the same camera that works in the Mediterranean may fail in an estuary.
+
+Sonar solves the range problem by using sound, which travels about four and a half times faster in water than in air and suffers much less absorption at useful frequencies. Side-scan sonar can cover a corridor of seafloor hundreds of metres wide; multibeam echosounders map bathymetry over broad swaths; synthetic aperture sonar can produce centimetre-scale imagery at ranges of tens of metres. But acoustic images are not photographs. They show how strongly a surface returned the pulse, which depends on geometry, material, and incidence angle as much as on the object itself. A smooth steel plate at a grazing angle can return almost nothing, while a small bubble or a biogenic crust can shine brightly. Speckle gives the image a granular texture, and every raised object casts a shadow whose shape changes with viewing geometry. Sonar sees the scene, but it sees it in a language that must be learned.
+
+Laser, spectral, and polarisation sensors occupy narrower niches, and each is a partial view. The interesting question is not which one is best, but which combination answers a specific question with an acceptable level of risk.
+
+\section{Inspection as an evidence chain}
+\label{sec:evidence-chain}
+
+The central organising idea of this seminar is the \emph{inspection evidence chain}. It has six links: a question about the asset, an observation made by a sensor, a representation produced by processing, an association between observations, an inference about the asset, and a decision or action. Figure~\ref{fig:evidence-chain} shows the chain. The arrows run in one direction, but the dependencies run in both: a decision is only as strong as the weakest upstream link, and a later link cannot create information that an earlier link has thrown away.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.42cm and 0.42cm,
+  box/.style={draw=navy,fill=mist,rounded corners=2pt,minimum width=2.05cm,minimum height=1.2cm,align=center,font=\small\bfseries,draw opacity=0.85},
+  arr/.style={-{Latex[length=2.2mm]},thick,color=navy},
+  note/.style={font=\scriptsize\itshape,align=center,text width=2.25cm,text=muted}
+]
+\node[box] (q) {Question};
+\node[box,right=of q] (o) {Observation};
+\node[box,right=of o] (r) {Representation};
+\node[box,right=of r] (a) {Association};
+\node[box,right=of a] (i) {Inference};
+\node[box,right=of i] (d) {Decision};
+\draw[arr] (q) -- (o);
+\draw[arr] (o) -- (r);
+\draw[arr] (r) -- (a);
+\draw[arr] (a) -- (i);
+\draw[arr] (i) -- (d);
+\node[note,below=0.28cm of q] {What must be known?};
+\node[note,below=0.28cm of o] {What was measured, when, and where?};
+\node[note,below=0.28cm of r] {Restoration, detection, geometry};
+\node[note,below=0.28cm of a] {Same object, place, and time?};
+\node[note,below=0.28cm of i] {What follows, and how sure?};
+\node[note,below=0.28cm of d] {Repair, monitor, or accept?};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},thick,color=teal] ([yshift=-1.55cm]q.south west) -- ([yshift=-1.55cm]a.south east) node[midway,below=5pt,font=\scriptsize\color{teal}] {evidence construction};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},thick,color=teal] ([yshift=-1.55cm]i.south west) -- ([yshift=-1.55cm]d.south east) node[midway,below=5pt,font=\scriptsize\color{teal}] {evidence use};
+\end{tikzpicture}
+\caption{The inspection evidence chain. Every later link depends on the quality and meaning of the earlier ones. Fusion can strengthen a link, but it cannot repair a missing measurement or an unknown transformation.}
+\label{fig:evidence-chain}
+\end{figure}
+
+The first link seems trivial and is often skipped. A question such as ``is the asset safe?'' cannot be answered by an image. It must be decomposed into measurable sub-questions: is there a crack longer than a threshold, is the wall thickness below a limit, has the anode wasted beyond a fraction of its original mass? If the question is vague, no amount of imagery will produce a defensible answer.
+
+The observation link concerns what the sensor actually measures. An optical camera measures radiance over a spectral band, integrated over an exposure and a pixel footprint. A sonar measures the amplitude and phase of returning acoustic energy as a function of travel time and beam direction. These are different physical quantities. Calling both of them ``an image'' is a useful convenience and a dangerous habit. It encourages methods that treat sonar pixels as if they were colours, and it hides the fact that the two sensors have different noise models, different geometry, and different failure modes.
+
+The representation link turns measurements into something usable: a restored optical image, a sonar mosaic, a point cloud, a segmentation map, a set of detections, or an embedding. Every representation makes choices. A restoration model may remove a colour cast and, in the process, remove a genuine rust stain. A sonar mosaic may average out a small defect that appeared in a single ping. A point cloud may be dense where the sensor was close and sparse where it was far away. Good representation preserves the information needed for the question and records enough provenance to know what was changed.
+
+The association link is where most multimodal systems quietly break. Before two observations can be fused, the system must establish that they refer to the same object, at the same place, and ideally at the same time. In benign conditions this is a registration problem. In the field it is a cluster of problems: time offsets between sensors, lever arms between their housings, sound-velocity errors, refraction, vehicle motion, clock drift, and objects that move. A sonar image and a camera frame displayed side by side in a report may look aligned, but a common map and a common clock are what make the alignment real.
+
+The inference link converts evidence into a claim about the asset. It may be a classifier, a segmentation model, a physical model, an engineer's judgement, or a combination. The claim should carry a measure of uncertainty and a statement of scope. ``There is a crack'' is less useful than ``there is a 1.8--2.4~mm wide feature with the appearance of a crack on the weld toe, with moderate confidence; sonar found a corresponding reflector but did not resolve the width.'' The second statement tells the asset owner what can and cannot be concluded.
+
+The decision link is where the value of inspection is realised. A decision may be to repair, to monitor, to survey again with a closer platform, or to accept the asset as it is. The decision has a cost structure: a false negative may cause an environmental release, while a false positive may cause an unnecessary shutdown. These costs are not symmetric, and they should shape the evaluation long before a network is trained.
+
+\keypoint{The evidence chain is not a pipeline diagram to be decorated. It is a diagnostic tool. When a multimodal system fails, ask which link failed first. In many published systems, the answer is not the fusion model. It is association, calibration, or a benchmark that never tested the failure mode that matters.}
+
+\section{The argument and contribution of the seminar}
+\label{sec:argument}
+
+The seminar makes four claims, each developed in later chapters.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.25em]
+\item \textbf{Complementarity is structured, not generic.} Optical and acoustic sensors fail for different physical reasons, so their combination can be powerful. But the complementarity is specific to the water, the target, the geometry, and the question. It cannot be assumed from the mere presence of two modalities.
+\item \textbf{Alignment is a first-class research problem.} Cross-modal registration and spatio-temporal calibration determine what fusion can mean. A system that fuses unaligned data is not fusing evidence; it is combining artefacts.
+\item \textbf{Uncertainty must survive the pipeline.} A confidence score attached to the final output is not enough if the acquisition, restoration, registration, and fusion stages have each discarded the information needed to compute it. Uncertainty should be propagated, or at least audited, at every link.
+\item \textbf{Evaluation must be decision-relevant.} Image-quality metrics and benchmark accuracies are useful, but they do not tell an asset owner whether a system will reduce risk in a specific environment. Field validation, failure analysis, and cost-sensitive metrics are part of the method, not an optional extra.
+\end{enumerate}
+
+The contribution of the seminar is a critical synthesis and a design framework. The synthesis connects literature that is often kept apart: underwater optics and image restoration, sonar imaging and mapping, robotic perception, multimodal learning, and inspection engineering. The framework in Chapter~\ref{ch:framework} turns the evidence chain into six layers with concrete questions, artefacts, and failure checks.
+
+\section{Scope and assumptions}
+\label{sec:scope}
+
+The seminar does not cover non-imaging methods such as cathodic protection surveys, ultrasonic thickness gauging, or magnetic flux leakage, except where they appear as complementary evidence. It assumes a vehicle-based inspection, whether by ROV, AUV, crawler, or diver, and it assumes that the data are reviewed by a human inspector or a decision system. It does not assume a particular sensor brand, vehicle type, or software stack.
+
+Three assumptions should be stated. First, the water conditions are variable and often worse than the design case. Second, the asset is not always clean, and surface preparation may be needed before optical inspection. Third, the inspection question is usually more specific than ``is the asset safe?'' and the evidence must be matched to that specificity. Where these assumptions do not hold, the framework still applies, but the sensor choices and the evaluation criteria will differ.
+
+\section{A note on evidence and confidence}
+\label{sec:evidence-confidence}
+
+The seminar uses the word ``evidence'' in a specific sense: a measurement or observation that supports or undermines a claim about an asset, together with a statement of how reliable it is. Confidence without evidence is assertion. Evidence without a statement of reliability is a number without a meaning. The seminar insists on both. A detection with a confidence score but no calibration, no alignment uncertainty, and no account of the water conditions is not evidence; it is a guess with a number attached. The habit of asking ``what would make this wrong?'' is more valuable than any single method.
+
+\section{Roadmap}
+\label{sec:roadmap}
+
+The seminar focuses on optical and acoustic inspection of marine engineered assets, with extensions to underwater heritage and benthic habitats. The review is critical and narrative rather than systematic: it selects representative work, states its assumptions, and compares contributions through the evidence chain. The aim is not a catalogue of architectures but a way to connect a sensor choice to an inspection decision.
+
+Chapters~\ref{ch:channel}--\ref{ch:fusion-logic} cover the underwater channel, sensors, and the logic of fusion. Chapters~\ref{ch:optical}--\ref{ch:alignment} examine restoration, sonar, and cross-modal alignment. Chapters~\ref{ch:learning}--\ref{ch:conclusion} cover learning-based fusion, applications, evaluation, a six-layer reference architecture, open problems, and conclusions. A reader in a hurry can read Chapters~\ref{ch:introduction}, \ref{ch:fusion-logic}, \ref{ch:framework}, and \ref{ch:agenda} as a short version.

@@ -1,0 +1,111 @@
+\chapter{Applications: What Changes When the Asset Changes}
+\label{ch:applications}
+
+The arguments developed so far are general, but inspections are specific. A pipeline, a ship hull, a coral reef, and a bronze cannon do not present the same evidence problem. They differ in scale, surface preparation, access, consequences of error, and what counts as a defect. This chapter applies the evidence chain to five settings. The aim is not to survey every inspection domain but to show how the same principles lead to different sensor choices, different alignment requirements, and different evaluation criteria.
+
+\section{A task map across domains}
+\label{sec:task-map}
+
+Table~\ref{tab:applications} summarises the domains. Three patterns stand out. First, the inspection question usually determines the primary modality more than the asset type does. A question about seabed scour is primarily geometric and acoustic; a question about coating condition is primarily optical. Second, many domains need both a wide-area survey and a close-up characterisation. This is the natural division of labour between sonar and optics. Third, the difficult part is often preparation: cleaning a surface, holding a standoff, waiting for calm water, or revisiting a site under comparable conditions. A multimodal method that ignores these practical constraints will look better in a paper than in a harbour.
+
+\begin{table}[htbp]
+\centering
+\caption{Domains, typical inspection questions, and the role of each modality. The entries are general patterns, not prescriptions for every case.}
+\label{tab:applications}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{1.8cm}L{2.55cm}L{2.9cm}L{3.0cm}Y}
+\toprule
+\textbf{Domain} & \textbf{Typical question} & \textbf{Optical role} & \textbf{Acoustic role} & \textbf{Critical difficulty} \\
+\midrule
+Offshore structures & Corrosion, cracks, anodes, marine growth, scour & Close-up condition, colour, texture & Structural context, bathymetry, wide-area anomaly detection & Access, currents, surface preparation, safety-critical thresholds \\
+Pipelines and cables & Exposure, free span, burial, damage, route & Close-up damage and coating & Route survey, bathymetry, exposed sections, object detection & Long linear assets; change detection over time \\
+Ship hulls and ports & Coating, fouling, dents, cracks, thickness & High-resolution surface condition & Positioning, surrounding geometry, diver/crawler guidance & Low visibility; large curved surfaces; cleaning before inspection \\
+Underwater heritage & Site documentation, condition, monitoring & Texture, colour, photogrammetric detail & Site extent, buried features, bathymetry & No intrusive cleaning; fragile surfaces; ethics and permits \\
+Marine habitats & Benthic cover, species, debris, change & Species and substrate detail; ground truth & Broad-scale habitat and substrate mapping & Scale mismatch; living targets; seasonal variation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Offshore structures and pipelines}
+\label{sec:offshore}
+
+An offshore jacket leg at forty metres is a vertical steel cylinder with welds, anodes, attachments, and a history. The questions an asset owner asks are concrete: is the coating intact, is there corrosion or cracking at a weld, has an anode wasted, is marine growth heavy enough to hide a defect, and has the seabed around the leg eroded? No single view answers all of them. A multibeam survey can show the seabed and any scour. A side-scan or synthetic aperture sonar can show whether the leg is clear of debris and whether nearby objects have moved. An optical camera on an ROV can show the surface, but only if the water is clear enough, the light is right, and the vehicle can hold a stable standoff.
+
+The industry response is a staged inspection. A wide-area survey first establishes context and identifies candidate locations. A close-up visual or laser inspection then characterises those locations. In many cases the surface must be cleaned before the close-up, because marine growth and biofilm hide the very features the inspection is meant to find. This is an important and often neglected point: the quality of optical evidence can depend on an intervention. A cleaning tool or a jet removes the ambiguity, but it also alters the asset and must be documented. A multimodal system that treats the optical image as a passive observation misses the role of surface preparation in the evidence chain.
+
+Multimodal fusion in this setting has a natural division of labour. Sonar and bathymetry provide the map and the candidates. Optics provide the condition. Registration is needed to attach the close-up to the right location on the map, and the time gap between the survey and the close-up can be hours or days. If the asset is fixed and the water is stable, a rigid transform may be enough. If the vehicle's navigation drifts or the structure moves, a map-based localisation step is needed before fusion.
+
+\section{Ship hulls and port infrastructure}
+\label{sec:hulls}
+
+A ship hull is a large, curved, painted surface in water that is often turbid because of harbour traffic, propeller wash, and sediment. The inspection questions include coating breakdown, biofouling, dents, cracks, corrosion, and the condition of anodes, sea chests, and welds. The consequence of a missed defect can be costly: a delay for repair, a charter loss, or a safety incident. The consequence of a false alarm can also be costly, because a hull may be taken out of service unnecessarily.
+
+Hull inspection is attractive for crawlers and remotely operated tools that can hold a constant standoff, light the surface uniformly, and collect overlapping images for photogrammetry or close-range 3D reconstruction. The acoustic side is less about imaging the hull surface and more about positioning, navigation, and situational awareness. A sonar can help a vehicle find the hull in poor visibility, keep a safe standoff, and map the surrounding seabed. In some cases, an acoustic camera can show the hull's silhouette when the optical camera sees only particles. The fusion problem is therefore asymmetric: acoustics provides geometry and navigation, optics provides the condition evidence. That is still a multimodal problem, but it is not the same as fusing two surface images.
+
+Port infrastructure adds another layer: piles, quay walls, fenders, mooring systems, and scour. The asset is partly buried, partly submerged, and surrounded by sediment and debris. Multibeam and side-scan sonar are useful for scour and buried objects, while optical or laser inspection is useful for the exposed surface. Tidal currents, changing water level, and boat traffic constrain when data can be collected. Repeat surveys must account for the tide and for the different viewing geometry, or apparent change will reflect the conditions rather than changes in the asset.
+
+\section{Subsea cables and linear assets}
+\label{sec:cables}
+
+Subsea power and communication cables are long, often buried, and expensive to repair. The inspection questions are whether the cable is where the chart says it is, whether it is buried or exposed, whether it has a free span, whether it has been damaged by an anchor or fishing gear, and whether the surrounding seabed has changed. This is a natural domain for acoustic survey: multibeam echosounders for bathymetry, side-scan sonar for the seabed and exposed cable, and synthetic aperture sonar for higher-resolution detail. Optical imagery is used for close-up inspection of exposed sections, joints, and any suspicious feature.
+
+The main multimodal challenge is scale. The survey covers kilometres, while the defect of interest may be centimetres. A single fusion architecture that operates at one resolution cannot serve both. The practical solution is hierarchical: acoustic survey at the kilometre scale, targeted acoustic re-survey at the metre scale, and optical or laser inspection at the centimetre scale. Each level narrows the search space for the next. Alignment across levels is the critical step; a candidate anomaly identified in a side-scan mosaic must be relocated precisely enough for a vehicle to find it with a camera.
+
+Change detection is central because cables are monitored over years. The seabed is dynamic, and a buried cable may become exposed after a storm. Comparing surveys requires accounting for different tides, sound-speed profiles, and navigation accuracy. A difference that is smaller than the survey's registration uncertainty is not evidence of change. This is a clear case where the evidence chain's association link determines what the monitoring programme can claim.
+
+\section{Underwater cultural heritage}
+\label{sec:heritage}
+
+Underwater cultural heritage sites, such as shipwrecks and submerged settlements, pose a different problem. The goal is not to certify a structure for service but to document, understand, and preserve it. The asset is fragile, the surface is often covered with marine growth, and intrusive cleaning may be prohibited. The inspection question may be about the extent of the site, the condition of a timber or metal hull, the stability of the surrounding seabed, or the presence of looting or damage.
+
+Photogrammetry is a well-established tool in this domain. A diver or ROV collects overlapping images, and structure-from-motion produces a textured 3D model. Multibeam bathymetry provides the wider site context, and side-scan sonar can reveal buried or scattered material. Bingham et al. \cite{bingham2010robotic} describe robotic survey of a deep shipwreck with an AUV, showing how acoustic and optical data can be combined for archaeological documentation. The challenge is that the optical record is often incomplete: a wreck may be too large, too deep, or too turbid for a complete photogrammetric survey, and the parts that are visible may be covered by growth.
+
+\section{Marine habitats and environmental monitoring}
+\label{sec:habitats}
+
+Benthic habitat mapping asks a different kind of question: what is living or lying on the seabed, how much of it is there, and how is it changing? Coral reefs, seagrass meadows, kelp forests, sponge grounds, and soft-sediment communities each have their own visual and acoustic signatures. Optical imagery is the most direct way to identify species and substrate, but it covers a small area. Acoustic backscatter and bathymetry can map broad zones, but the relationship between acoustic facies and habitat is indirect and region-specific.
+
+The typical multimodal design combines broad acoustic mapping with optical ground truth. An AUV or towed camera collects optical transects, and a multibeam or side-scan survey covers the surrounding area. A classifier learns to predict habitat classes from acoustic features, calibrated by the optical samples. The fusion is not frame-by-frame; it is a statistical integration of sparse detailed observations with dense coarse observations. This is an important variant of multimodal fusion that is often missing from computer-vision papers, which tend to assume paired images of the same field of view.
+
+\section{Offshore wind and marine renewables}
+\label{sec:renewables}
+
+Offshore wind farms add a new class of underwater asset: monopiles, jackets, transition pieces, inter-array cables, and export cables, often in shallow, turbid, and high-current water. The inspection questions include scour around the foundation, coating condition on the monopile, cracks at welds and transitions, cable exposure and damage, and the condition of cathodic protection. The consequences of a missed defect can be severe, because a foundation failure affects a high-value asset and potentially safety.
+
+The water conditions are often worse than at deeper offshore sites. Tidal currents, suspended sediment, and biofouling are strong. Optical inspection is frequently limited to short windows of slack water, and the surface must often be cleaned before a close-up. Acoustic survey is the backbone of the inspection: multibeam for scour and bathymetry, side-scan or synthetic aperture sonar for cables and debris, and forward-looking sonar for navigation and approach. Optical and laser inspection provides the condition evidence. The multimodal challenge is the same as for other structures, but the time pressure and the conditions make the evidence contract and the abstention rule especially important. A system that forces a diagnosis in poor conditions will produce confident but unreliable results.
+
+\section{Aquaculture and fisheries infrastructure}
+\label{sec:aquaculture}
+
+Fish farms, shellfish longlines, and associated moorings are large, distributed, and partly submerged assets in coastal water that is often turbid and high in organic content. The inspection questions include the condition of nets and cages, the position and tension of moorings, the accumulation of biofouling and debris, and the integrity of feeding and monitoring systems. The consequences of failure include fish loss, environmental release, and regulatory action.
+
+The assets are lighter and more flexible than offshore structures, and they move with currents and waves. Optical inspection is the primary tool for nets and cages, often from a handheld or small ROV camera. Acoustic sensing is used for positioning, for mapping the mooring field, and for detecting large anomalies such as a collapsed cage or a lost anchor. The multimodal challenge here is less about fusing two images of the same surface and more about combining sparse, mobile, and heterogeneous observations into a coherent condition picture. The evidence chain's association link is again the critical one: a net defect reported from one camera frame must be located precisely enough for a diver or a repair team to find it.
+
+\section{Ports, harbours, and shallow water}
+\label{sec:ports}
+
+Ports and harbours are among the most common inspection sites and among the hardest. The water is turbid, the traffic is constant, and the assets are partly submerged, partly buried, and surrounded by debris. The inspection questions include the condition of quay walls, piles, fenders, moorings, and scour, and the detection of lost objects or damage from vessel contact. The consequences of a missed defect can be a safety incident or a port closure.
+
+The inspection is often done by divers, crawlers, or small ROVs in very shallow water, with limited visibility and strong currents. Optical inspection is the primary tool for the exposed surfaces, but it is frequently limited to a few metres of range. Acoustic sensing is used for scour, for mapping the surrounding seabed, and for situational awareness. Repeat surveys must account for the tide, the current, and the changing vessel traffic, or apparent change will reflect the conditions rather than the asset.
+
+\section{Deep-sea and extreme environments}
+\label{sec:deep-sea}
+
+Deep-sea inspection pushes every part of the evidence chain to its limit. The water is dark, the pressure is high, the vehicles are expensive, and the communication bandwidth is tiny. Optical inspection is possible only with artificial light, and the backscatter from suspended particles can be severe. Acoustic sensing is the primary tool for coverage and geometry, but the sound-speed profile varies with depth and must be measured. The inspection questions are often about large structures, such as pipelines, manifolds, and wellheads, where a small defect can have a large consequence.
+
+The multimodal design in this setting is usually asymmetric and hierarchical. A wide-area acoustic survey establishes the layout and identifies candidate features. A closer acoustic pass refines the location. An optical or laser pass characterises the candidate at close range. The time and cost of each pass are high, so the evidence contract must be precise about what is needed and what would trigger a closer look. The abstention rule is especially valuable here, because a forced diagnosis at depth may require an expensive and risky re-survey.
+
+\section{Lessons across cases}
+\label{sec:cross-case-lessons}
+
+Five lessons recur across the domains.
+
+\emph{The question sets the sensor hierarchy.} In structures and cables, acoustic survey often comes first and optical inspection second. In hulls and heritage, optical close-up is often the primary evidence and acoustics supports positioning or context. In habitat mapping, optical samples calibrate acoustic maps. There is no universal order.
+
+\emph{Surface preparation is part of the method.} Cleaning, lighting, and standoff control change the evidence. A method that assumes a clean surface in all conditions will be evaluated on a different problem from the one the inspector faces.
+
+\emph{Scale separation is the norm.} Survey, candidate selection, and close-up characterisation happen at different resolutions and often with different platforms. Hierarchical fusion is more realistic than a single network that processes everything at once.
+
+\emph{Time is an asset and a nuisance.} Repeated surveys create the possibility of change detection, but they also introduce differences in water, navigation, and illumination that can masquerade as change.
+
+\emph{The consequence of error shapes evaluation.} A missed crack on a jacket leg and a misclassified patch of algae on a reef have different costs. The evaluation should reflect the decision, not only the average accuracy.

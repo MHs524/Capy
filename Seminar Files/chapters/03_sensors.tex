@@ -1,0 +1,122 @@
+\chapter{Sensors, Platforms, and the Cost of Looking}
+\label{ch:sensors}
+
+A sensor is a bargain with the environment. It gives something useful in exchange for a constraint on where it can operate, what it can see, and how much of the scene it must leave out. An optical camera offers colour and texture but demands light and proximity. A side-scan sonar offers wide coverage but delivers a geometry-dependent echo. A laser scanner offers accurate range but only in a narrow fan and only in water clear enough to let the beam return. Choosing a sensor is therefore not a matter of ranking instruments. It is a matter of matching a set of constraints to an inspection question.
+
+This chapter surveys the main sensor families and the platforms that carry them. It closes with an argument that receives too little attention in method papers: calibration and metadata are part of the sensor. A camera without a clock, a sonar without a sound-speed profile, and a point cloud without a pose are not the same evidence as the calibrated versions, even if the raw data look identical.
+
+\section{Passive optical cameras}
+\label{sec:passive-optical}
+
+The workhorse of underwater inspection is the colour camera in a pressure housing, usually paired with one or more lamps. Modern machine-vision cameras offer high resolution, high frame rates, and good low-light performance. Global-shutter sensors reduce motion artefacts on moving vehicles, while rolling-shutter sensors can skew a vertical weld during a turn. Stereo pairs add depth from triangulation, but underwater stereo depends on accurate calibration through the housing port and on the assumption that the water is a single medium with one refractive index. A flat port introduces refraction that changes with viewing angle and distance; a dome port can reduce this effect but complicates calibration. In practice, many systems are calibrated in a tank and then used in the sea with an unmeasured water-to-glass-to-air interface, which is one reason stereo accuracy in the field is often worse than the laboratory specification suggests.
+
+Lighting is part of the optical system. A single lamp on the camera axis produces flat, shadowless images and strong backscatter. Two lamps separated from the camera axis create shadows that reveal relief but also create dark regions and uneven colour. Strobe lighting can freeze motion but may not keep up with video. Whatever the choice, the illumination geometry should be recorded, because it changes both the image and the interpretation. A dark patch may be a hole, a shadow cast by a lamp, or a patch of light-absorbing biofilm. Without knowing where the light came from, the inspector cannot tell.
+
+\section{Active optical sensing}
+\label{sec:active-optical}
+
+Active optical systems replace flood illumination with structured light. A laser line scanner projects a line or a fan of light onto the target and uses triangulation to compute a 3D profile. Because the laser line is intense and narrow, the system can operate at ranges where a floodlit camera is overwhelmed by backscatter, and it can produce accurate geometry at close range. The price is coverage: a line scanner must sweep across the target, and the vehicle must move slowly enough for the scan to be dense. Laser scanning is widely used for pipeline spans, riser geometry, and hull deformation, but it is less useful for a quick presence survey over a large area.
+
+\section{Spectral, polarisation, and other optical cues}
+\label{sec:spectral-polarisation}
+
+Multispectral and hyperspectral cameras measure radiance in many narrow bands. The motivation is material discrimination: different pigments, coatings, algae, and corrosion products have different spectral signatures. In air, this can be powerful. Underwater, the water column attenuates each band differently, artificial lamps have their own spectra, and the distance to the target is often unknown. A hyperspectral cube of a surface at three metres in clear water may carry useful information; the same cube at eight metres in turbid water may be dominated by backscatter and attenuation. Spectral imaging is therefore most promising when paired with controlled illumination, known distance, and a physical model that accounts for the water column, or when used as a close-range add-on to a platform that can hold station.
+
+\section{Acoustic imaging sensors}
+\label{sec:acoustic-sensors}
+
+\begin{table}[H]
+\centering
+\caption{A comparison of sensor families used in underwater inspection. Ranges and resolutions are indicative and depend strongly on frequency, water conditions, and target geometry.}
+\label{tab:sensor-families}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.15cm}L{2.2cm}L{2.2cm}Y L{2.35cm}}
+\toprule
+\textbf{Sensor} & \textbf{Measures} & \textbf{Typical strength} & \textbf{Main limitation} & \textbf{Typical inspection use} \\
+\midrule
+RGB camera & Radiance in colour bands & Detail, colour, texture & Short range; backscatter; lighting & Close-up condition, appearance \\
+Stereo camera & Radiance plus triangulated depth & Dense local 3D & Calibration through housing; short baseline & Local geometry, defect sizing \\
+Laser line scanner & Range from triangulation & Accurate 3D profile & Narrow coverage; turbidity; slow scan & Deformation, spans, profile \\
+Structured light & Range from projected pattern & Dense close-range 3D & Ambient light; turbidity; standoff & Crawler-based close inspection \\
+Polarisation camera & Polarised radiance & Some rejection of veiling light & Sensitive to illumination geometry & Low-visibility close-up \\
+Multispectral / hyperspectral & Radiance in many bands & Material discrimination & Water-column and lighting effects & Coating, biofouling, corrosion products \\
+Side-scan sonar & Backscatter along two swaths & Wide coverage; strong shadows & No depth; range-dependent resolution & Seabed objects, debris, cables \\
+Synthetic aperture sonar & Coherent backscatter & High resolution at range & Cost; motion compensation & Detailed seabed survey \\
+Multibeam echosounder & Depth and backscatter & Bathymetry over a swath & Resolution coarser than close optical & Scour, spans, deformation \\
+Acoustic camera & Range-resolved echo image & Real-time situational awareness & Low resolution; specular artefacts & Navigation, target approach \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Acoustic sensors differ in what they measure and how they form an image. Side-scan sonar (SSS) mounts two transducers on a towfish or vehicle and emits fan-shaped pulses to port and starboard. The returning amplitude is recorded as a function of time, producing a strip image of the seabed. SSS is excellent for finding objects, debris, cables, and seabed anomalies over large areas, and it is relatively cheap and robust \citep{blondel2010handbook}. It gives no direct depth, and its across-track resolution degrades with range. Synthetic aperture sonar (SAS) records the phase of the echo across many pings and combines them to form a long synthetic array. This gives along-track resolution that is largely independent of range and can yield centimetre-scale images of the seabed \citep{hayes2009synthetic}. SAS is more complex and more expensive, and it needs accurate navigation and motion compensation, but it is a strong choice for detailed seabed surveys and for detecting small proud objects.
+
+Multibeam echosounders (MBES) form a fan of beams across the track and measure depth from the echoes. The output is a bathymetric point cloud, often with backscatter intensity as an additional layer. MBES is the standard tool for seafloor mapping and for measuring scour, spans, and structural deformation at the seabed. Forward-looking sonar and acoustic cameras form images of the volume ahead of the vehicle. A high-frequency forward-looking sonar can show a structure in real time, which is valuable for navigation and for guiding a close optical inspection. Acoustic cameras use a two-dimensional array and can produce range-resolved images at video rate over short ranges, though with lower resolution than a good camera \citep{lurton2010introduction}.
+
+
+\section{Platforms shape the evidence}
+\label{sec:platforms}
+
+The same sensor can produce very different data depending on what carries it. A remotely operated vehicle (ROV) is tethered to a surface vessel, which provides power and real-time video to a pilot. ROVs can hover precisely, carry heavy tooling and multiple sensors, and work for long periods. They are also expensive, weather-dependent, and limited by the tether and the vessel's position. An autonomous underwater vehicle (AUV) is untethered and follows a pre-programmed or adaptive mission. AUVs are efficient for large-area surveys and can carry high-quality sonar and cameras, but communication is limited, recovery is a logistics problem, and the vehicle has to make decisions without a pilot \citep{paull2014survey,wynn2014autonomous}. Crawlers and climbing vehicles attach to a structure or crawl along a hull or pipeline. They provide a stable standoff and controlled lighting, which is excellent for close-up condition assessment, but they are slow and cover a small area. Unmanned surface vehicles (USVs) are useful for shallow-water surveys and for deploying sensors, but they cannot see deep structures. Divers remain flexible for shallow inspection and emergency work, but safety and depth limits constrain their use.
+
+Platform choice determines the geometry of the data. A hovering ROV can collect overlapping images around a defect, which is ideal for photogrammetry and for multi-view fusion. An AUV flying a straight track collects long strips with narrow overlap, which is ideal for sonar mosaics but poor for close-range stereo. A crawler gives a constant standoff and stable lighting, which simplifies restoration and scale estimation but limits the viewing angle. A diver can react to what is seen and choose the next view, which is valuable for discovery but hard to reproduce. Multimodal fusion methods often assume a convenient geometry that the platform cannot provide. A method that needs synchronised, co-located, overlapping views of the same patch may be reasonable on an ROV with a rigid sensor rig and unreasonable on an AUV whose cameras and sonar look at different parts of the scene.
+
+\section{Calibration and metadata as part of the sensor}
+\label{sec:calibration-metadata}
+
+A raw image is rarely sufficient evidence. To compare an optical image with a sonar image, one needs to know where each sensor was, where it was pointing, and when the measurement was taken. To measure a defect, one needs the camera intrinsics, the refraction model of the port, and a scale reference. To interpret a sonar image, one needs the altitude, the range, the sound-speed profile, and the vehicle attitude. To repeat a survey, one needs the water conditions, the lighting configuration, and the processing history. These are not clerical details. They are the difference between a measurement and a picture.
+
+Time synchronisation deserves special emphasis. A vehicle moving at one metre per second covers a metre in a second. Two sensors whose clocks differ by half a second are looking at points half a metre apart. If the vehicle is turning or pitching, the discrepancy can be larger. In a multimodal pipeline, a small time offset becomes a spatial misalignment that no registration algorithm can fully undo, because the scene itself may have changed or because the two views cover different regions. Hardware triggering, a shared time base, and recorded exposure timestamps are basic requirements for quantitative fusion. The same applies to positional latency: the navigation solution must be interpolated to the exposure time, not just stamped with the time at which it was received.
+
+Extrinsic calibration is equally important. The transformation between a camera and a sonar is a rigid body transform plus, in the case of a sonar, a sound-speed-dependent range scale. A lever arm of twenty centimetres matters at close range. A heading offset of one degree produces a seventeen-centimetre error at ten metres. These numbers are small enough to be ignored in a demonstration and large enough to invalidate a defect measurement. Good practice is to calibrate in a controlled environment, verify in the field with a target of known geometry, and store the calibration with the data. The calibration file, the navigation log, the sensor settings, and the processing version should travel with the dataset.
+
+\keypoint{The most important sensor on an inspection vehicle may be the clock. A system with excellent cameras, a high-resolution sonar, and poor time synchronisation is not a multimodal system. It is a collection of single-sensor records that happen to share a hard drive.}
+
+\section{Choosing a sensor set}
+\label{sec:sensor-choice}
+
+The discussion so far suggests a practical rule: choose the smallest sensor set that can answer the inspection question with acceptable uncertainty under the expected conditions. Adding a sensor costs payload, power, calibration effort, bandwidth, and analysis time. It also adds a failure mode. A second camera may improve coverage, but if it cannot be synchronised with the first, it may add more confusion than information. A sonar may be essential for finding a target in turbid water, and irrelevant if the target is a two-millimetre crack that only a close optical view can resolve.
+
+\section{Sensor choice by inspection question}
+\label{sec:sensor-by-question}
+
+The sensor set should follow the question, not the other way around. Table~\ref{tab:sensor-by-question} gives a coarse mapping between the four inspection questions from Chapter~\ref{ch:introduction} and the sensor families that usually answer them. It is a starting point, not a prescription; the water, the asset, and the platform will change the choice.
+
+\begin{table}[htbp]
+\centering
+\caption{A coarse mapping between inspection questions and sensor families. Ranges and resolutions are indicative.}
+\label{tab:sensor-by-question}
+\small
+\begin{tabularx}{\textwidth}{L{2.0cm}L{4.2cm}Y}
+\toprule
+\textbf{Question} & \textbf{Primary sensors} & \textbf{Notes} \\
+\midrule
+Presence & Side-scan or synthetic aperture sonar, wide-angle optical camera & Sonar for coverage and shadows; optics for appearance at close range \\
+Condition & High-resolution optical camera, laser line scanner, stereo camera & Optics for surface detail; laser for geometry and profile; lighting critical \\
+Geometry & Multibeam echosounder, laser scanner, stereo camera, photogrammetry & Acoustic for broad bathymetry; optical or laser for fine local geometry \\
+Change & Repeated surveys with any of the above, plus fixed targets or anchors & Registration uncertainty sets the smallest detectable change \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The table also shows why a single sensor is rarely enough for a full inspection. Presence and geometry are often acoustic tasks, while condition is almost always optical. A system that carries only one type of sensor can answer only part of the question, and the part it cannot answer may be the part that matters most.
+
+\section{Data rates, storage, and bandwidth}
+\label{sec:data-rates}
+
+A sensor choice is also a data-management choice. A single high-resolution camera at thirty frames per second can produce several gigabytes of raw video per hour. A multibeam echosounder can produce hundreds of megabytes per hour of bathymetry and backscatter. A synthetic aperture sonar can produce gigabytes per pass. These numbers matter because the vehicle may not be able to transmit them in real time. An ROV tether can carry high-bandwidth video, but a small AUV must store data on board and recover it after the mission. If the data cannot be reviewed during the dive, a fault in a sensor or a missed target may not be noticed until it is too late to re-survey.
+
+The practical implications are three. First, record at the resolution the contract needs, not the maximum the sensor offers, unless storage is cheap and the extra resolution supports a later question. Second, log quality indicators in real time, such as frame rate, dropped frames, exposure clipping, and sonar ping rate, so that a problem is visible during the mission. Third, plan for the review time: a survey that produces ten hours of video needs a review budget, and a review that is rushed will miss the defects the survey was meant to find.
+
+\section{Failure modes and reliability}
+\label{sec:sensor-failures}
+
+Sensors fail in ways that are not always visible in the data. A camera housing can leak slowly, fogging the port before any water is seen. A lamp can lose output as it ages, dimming the images without changing the file. A sonar transducer can degrade, reducing range without changing the ping rate. A navigation sensor can drift, so that the position is wrong while the data look normal. These failures are insidious because the system continues to produce data that look plausible.
+
+The defence is redundancy in measurement, not necessarily in hardware. Cross-checks between modalities can reveal a failure: if the optical image shows a clean surface where the sonar shows a large anomaly, one of them is wrong, and the discrepancy is worth investigating. Quality flags, such as sharpness maps, signal-to-noise estimates, and coverage masks, can reveal degradation that the raw data hide. A well-designed system logs these indicators and surfaces them in the review interface, so that a failing sensor is noticed before the data are used for a decision.
+
+\section{A worked example of sensor selection}
+\label{sec:sensor-worked-example}
+
+Consider the jacket leg from Chapter~\ref{ch:framework}, at forty-five metres, with a suspected crack at a weld. The contract requires detection of a crack longer than $5$~mm and an estimate of coating loss. The water is coastal and moderately turbid, with a visibility of about three metres. A single optical camera at a one-metre standoff gives a resolution well below one millimetre, which is sufficient for the crack, but only if the vehicle can hold the standoff in the current. A side-scan sonar cannot resolve the crack, but it can confirm the position of the leg and any debris nearby. A laser line scanner can measure the weld profile and any groove, but it needs a slow, stable pass. A stereo camera adds depth but needs careful calibration through the housing port.
+
+The chosen set is the camera, the laser scanner, and the side-scan sonar, sharing a clock and a navigation solution. The stereo pair is dropped because the laser scanner already provides geometry and the stereo calibration would add risk without adding decision value. The selection follows the three conditions from Chapter~\ref{ch:fusion-logic}: each sensor is observable for its part of the question, the association is feasible with a shared clock, and each sensor changes a decision that the others cannot make alone.

@@ -1,0 +1,111 @@
+\chapter{Templates for Field Work}
+\label{app:templates}
+
+These templates are condensed working documents. They are meant to be copied, filled in, and stored with the survey package. They are not a substitute for a project-specific procedure, but they capture the minimum information that the evidence chain needs.
+
+\section{Field data sheet}
+\label{app:data-sheet}
+
+\begin{longtable}{L{3.6cm}L{11.0cm}}
+\toprule
+\textbf{Field} & \textbf{Entry} \\
+\midrule
+\endhead
+Survey identifier & \\
+Date and time (UTC) & \\
+Site and asset & \\
+Region of interest & \\
+Water depth & \\
+Visibility / turbidity & \\
+Current and sea state & \\
+Lighting conditions & \\
+Surface preparation & \\
+Sensor set and models & \\
+Camera intrinsics version & \\
+Extrinsics version & \\
+Sonar frequency and range scale & \\
+Sound-speed profile & \\
+Navigation system and accuracy & \\
+Shared clock reference & \\
+Calibration targets imaged & \\
+Quality flags raised & \\
+Missing or corrupted frames & \\
+Notes & \\
+\bottomrule
+\end{longtable}
+
+\section{Calibration record}
+\label{app:calibration-record}
+
+\begin{longtable}{L{3.6cm}L{11.0cm}}
+\toprule
+\textbf{Field} & \textbf{Entry} \\
+\midrule
+\endhead
+Calibration date & \\
+Calibration environment & \\
+Sensor or rig & \\
+Intrinsics (camera) & \\
+Extrinsics (sensor to body) & \\
+Lever arm and orientation & \\
+Sonar range scale & \\
+Sound speed used & \\
+Refraction model & \\
+Target used for verification & \\
+Measured residual & \\
+Software version & \\
+Operator & \\
+Notes & \\
+\bottomrule
+\end{longtable}
+
+\section{Inspection report template}
+\label{app:report-template}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.25em]
+\item 	extbf{Asset and region.} Identify the asset, component, and region of interest on a drawing or map.
+\item 	extbf{Inspection question.} State the decision the inspection must support and the target defect or condition with its threshold.
+\item 	extbf{Method.} Describe the sensor set, platform, lighting, standoff, and track pattern, and why they were chosen.
+\item 	extbf{Calibration and alignment.} Summarise the calibration, the shared time base, and the alignment uncertainty.
+\item 	extbf{Data collected.} State the coverage, the number of frames or pings, and any gaps or quality issues.
+\item 	extbf{Processing.} Describe the restoration, conditioning, and registration methods, with versions and parameters.
+\item 	extbf{Findings.} List the defects or conditions found, with location, size, confidence, and supporting evidence from each modality.
+\item 	extbf{Uncertainty and abstentions.} State the uncertainty of each finding and any cases where the evidence was insufficient.
+\item 	extbf{Decision.} State the recommended action, the reviewer, and the date.
+\item 	extbf{Limitations.} State the conditions that limited the inspection and what would improve it.
+\end{enumerate}
+
+\section{Evidence log entry}
+\label{app:evidence-log}
+
+An evidence log entry records one finding and the evidence behind it. A minimal entry contains the following fields.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.18em]
+\item Finding identifier and date.
+\item Asset, component, and location in a common coordinate frame.
+\item Defect or condition class and size estimate.
+\item Optical evidence: frames, restoration method, and quality.
+\item Acoustic evidence: pings or mosaic region, and what it shows.
+\item Geometry evidence: point cloud or profile, and the measurement.
+\item Alignment uncertainty and registration method.
+\item Model version and confidence, if a learned model was used.
+\item Reviewer and decision.
+\item Reason for abstention, if any.
+\end{itemize}
+
+\section{Mission debrief questions}
+\label{app:debrief}
+
+A short debrief after each mission captures lessons that are easily lost. The following questions are a useful minimum.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.18em]
+\item Did the mission meet the evidence contract?
+\item Were there sensor faults, missing data, or quality issues?
+\item Was the calibration and alignment adequate for the target scale?
+\item Did the water or lighting conditions differ from the plan?
+\item Were there abstentions, and were they handled correctly?
+\item What would change in the next mission?
+\end{itemize}
+
+\vspace{0.3cm}
+\noindent The templates are deliberately short. A longer form that nobody fills in is worse than a short one that is used.

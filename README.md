@@ -1,0 +1,71 @@
+# Doctoral programme files
+
+Read `Research Plan/plan.pdf` first. It records the scope decision, the
+competitor audit, the titles, the dataset matrix, the chapter budget and the
+publication gates. Everything else here implements it.
+
+```
+Research Plan/          plan.tex -> plan.pdf   (17 pp, the plan of record)
+Thesis Skeleton/        mhsphd.cls             (the style file, decided)
+                        main.tex -> main.pdf   (29 pp of structure, 10 chapters + 3 appendices)
+Papers/paper1_crossmodal/    main.tex          (Elsevier 5p, two-column, Paper 1 skeleton)
+Papers/paper2_riskcontrol/   main.tex          (Elsevier 5p, two-column, Paper 2 skeleton)
+```
+
+## Build
+
+Each folder builds on its own; MiKTeX is already installed on this machine.
+
+```sh
+cd "Research Plan"      && latexmk -pdf plan.tex
+cd "../Thesis Skeleton" && latexmk -pdf main.tex
+cd "../Papers/paper1_crossmodal"   && latexmk -pdf main.tex
+cd "../Papers/paper2_riskcontrol"  && latexmk -pdf main.tex
+```
+
+Both paper folders need two or three `pdflatex` passes plus `bibtex` before
+citations resolve:
+
+```sh
+pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+## Thesis class options
+
+```latex
+\documentclass{mhsphd}                     % two-sided, for binding
+\documentclass[oneside]{mhsphd}            % review copies
+\documentclass[draft]{mhsphd}              % DRAFT watermark, figures skipped
+\documentclass[linenumbers]{mhsphd}        % needs \usepackage{lineno} installed
+```
+
+Replace the `\ldots` placeholders in `Thesis Skeleton/main.tex`
+(author, department, university, supervisor) before the first build you show
+anyone.
+
+## Filling order, by which the thesis becomes writable
+
+1. `chapters/04_data.tex` — the corpus audit and annotation protocol. Everything
+   downstream depends on it, and it can be written in month one.
+2. `chapters/03_related.tex` — the gap table already exists in the plan
+   (Chapter 3); port it and cite it properly.
+3. `chapters/05_method_representation.tex` — Paper 1 material.
+4. `chapters/06_method_decision.tex` — Paper 2 material.
+5. `chapters/08_experiments.tex` — grows as results arrive; written last.
+
+## What is not here yet
+
+No experiments, no results, no figures, no field data. `\todo{...}` marks every
+place that needs a number or a decision. The skeletons are scaffolding, not
+drafts, and the plan says so explicitly.
+
+## Related material in this folder
+
+- `Seminar Files/` — the doctoral seminar, 13 chapters. Its Chapter 12 is the
+  broad six-work-package agenda that `Research Plan/plan.pdf` supersedes.
+  To splice the narrowed programme in, replace
+  `\input{chapters/12_agenda}` in `Seminar Files/main.tex` with an `\input` of a
+  new chapter file, or leave the seminar as the review of record and cite the
+  plan as a separate document.
+- `Novitex Suggestions/NovixSuggestion.docx` — the proposal reviewed in
+  Chapter 1–2 of the plan.

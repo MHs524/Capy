@@ -1,0 +1,34 @@
+\chapter{Dataset Datasheet and Annotation Manual}
+\label{app:datasheet}
+
+Following the datasheet convention for documented datasets, every corpus used in
+this thesis is recorded with the fields below. The table is completed during the
+month-one audit and kept current.
+
+\begin{longtable}{L{4.2cm}L{11.4cm}}
+\toprule
+\textbf{Field} & \textbf{Entry} \\
+\midrule
+\endhead
+Name and version & \\
+Motivation & \\
+Composition (counts, classes, sensors) & \\
+Collection process and geography & \\
+Calibration and metadata carried & \\
+Labelling procedure and tiers & \\
+Known biases and gaps & \\
+Recommended splits & \\
+Licence and permitted uses & \\
+Maintenance and contact & \\
+\bottomrule
+\end{longtable}
+
+\section{Annotation manual, condensed}
+
+A patch is labelled \emph{damage} when a surface-breaking defect is visible with
+the specified minimum extent at the specified range; \emph{no damage} when the
+patch is imaged well enough that such a defect would have been visible and none
+is present; and \emph{uninformative} when the patch fails the visibility
+criterion. The third label is not a rejection: it is the ground truth for the
+\defer{} action, and the protocol for assigning it is what makes the abstention
+results meaningful.
