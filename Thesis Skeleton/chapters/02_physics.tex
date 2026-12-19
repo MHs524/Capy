@@ -51,6 +51,41 @@ spectral balance as range grows. This is why an optical defect signature compute
 RGB is range-dependent even for a defect that does not change, and why the range
 record of Chapter~\ref{ch:data} is a covariate rather than a convenience.
 
+
+A worked example fixes the magnitudes. Take $J/B_{\infty}=5$ with
+$c=(0.40,\,0.25,\,0.15)\,\mathrm{m}^{-1}$ for the red, green and blue channels, which
+is representative of coastal water in moderate conditions. Equation~\eqref{eq:sbr}
+then gives:
+
+\begin{table}[htbp]
+\centering
+\caption{Signal-to-background ratio by channel and range for
+$J/B_{\infty}=5$ and $c=(0.40,0.25,0.15)\,\mathrm{m}^{-1}$. The rightmost columns show
+why an RGB defect signature is range-dependent: at four metres the red channel has lost
+four fifths of the contrast the blue channel retains.}
+\label{tab:sbr}
+\small
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Range (m)} & 0.5 & 1 & 2 & 3 & 4 & 6 \\
+\midrule
+Red & 22.6 & 10.2 & 4.08 & 2.16 & 1.26 & 0.50 \\
+Green & 37.6 & 17.6 & 7.71 & 4.48 & 2.91 & 1.44 \\
+Blue & 64.2 & 30.9 & 14.3 & 8.80 & 6.08 & 3.43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two consequences follow, and both are used later. For a detector whose contrast
+threshold sits at a signal-to-background ratio of $0.1$, the visibility limit is
+$9.8\,\mathrm{m}$ in red and $26\,\mathrm{m}$ in blue: a factor of almost three between
+channels of the same sensor at the same moment. And even inside the working range, the
+ratio between the red and blue signal-to-background ratios grows with distance, from
+$2.8$ at half a metre to $4.8$ at four metres. A representation that treats the three
+channels as exchangeable is therefore learning a range-dependent colour statistic
+whether it intends to or not, which is the concrete reason the range record of
+Chapter~\ref{ch:data} is a required covariate rather than a helpful extra.
+
 \section{The parameter vector a renderer must expose}
 \label{sec:render-params}
 
@@ -115,6 +150,34 @@ acoustic shadow, and the shadow is often more diagnostic than the return. This m
 sonar uncommonly good at the thing optics is worst at --- establishing that a
 surface has a three-dimensional defect at range --- and uncommonly bad at the thing
 optics does effortlessly, which is telling two materials apart.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\coordinate (O) at (0,0);
+\fill[navy] (O) circle (2.6pt);
+\node[navy,below left=1pt of O] {transducer};
+\draw[navy,thick] (O) -- (22:4.8);
+\draw[navy,thick] (O) -- (58:4.8);
+\draw[navy,dashed] (1.0,0) arc (15:65:1.0);
+\node at (38:1.35) {$\Delta\theta$};
+\draw[teal,very thick] (22:1.7) arc (22:58:1.7);
+\draw[teal,very thick] (22:4.0) arc (22:58:4.0);
+\node[teal,anchor=west] at (58:1.7) {$\delta(r_1)$};
+\node[teal,anchor=west] at (58:4.0) {$\delta(r_2)$};
+\draw[muted,-{Latex[length=1.6mm]}] (O) -- (40:1.7) node[midway,sloped,above] {$r_1$};
+\draw[muted,-{Latex[length=1.6mm]}] (40:1.7) -- (40:4.0) node[midway,sloped,above] {$r_2$};
+\end{tikzpicture}
+\caption{The resolution cell of an imaging sonar. The angular beam width
+$\Delta\theta$ is fixed by the aperture, so the cross-range extent of a cell grows
+linearly with range, $\delta(r)=r\Delta\theta$, while range resolution
+$\Delta r=c\tau_{\mathrm{pulse}}/2$ does not change at all. The same defect observed at
+$r_2$ therefore occupies a quarter of the cells it occupies at $r_1$ in the cross-range
+direction alone, which is why an acoustic feature learned at one range is not the same
+feature at another.}
+\label{fig:resolution}
+\end{figure}
 
 \section{Defect phenomenology across modalities}
 \label{sec:phenomenology}

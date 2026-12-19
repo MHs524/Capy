@@ -248,6 +248,105 @@ the new regime when one becomes available. Adaptation narrows the gap. It does n
 restore the certificate, and the detector of \S\ref{sec:shift-detector} continues
 to gate the output, which is the difference between adapting and pretending.
 
+
+\section{A formal statement}
+\label{sec:formal}
+
+The procedure of \S\ref{sec:certify} is stated informally so that it can be
+implemented; this section states it precisely enough to be checked. Nothing here is
+novel mathematics --- the bound is Clopper--Pearson and the multiplicity control is a
+union bound --- and that is the point: a thesis whose central claim is a guarantee
+should build that guarantee from parts a reader can verify rather than from an
+argument of its own invention.
+
+\begin{definition}[Clear risk]
+\label{def:clear-risk}
+For a score $s$, a label $y\in\{0,1\}$ with joint distribution $P$, and a threshold
+$\lambda$ with $P(s<\lambda)>0$, the clear risk is
+\begin{equation}
+R_P(\lambda) \;=\; P\bigl(y=1 \mid s<\lambda\bigr).
+\end{equation}
+When $P(s<\lambda)=0$ the threshold clears nothing and the risk is undefined; the
+procedure returns such a threshold only in its non-certified branch.
+\end{definition}
+
+\begin{definition}[Clopper--Pearson bound]
+For $k$ positives among $n$ cleared calibration regions, the upper confidence bound at
+level $1-\delta'$ is the $1-\delta'$ quantile of the beta distribution,
+\begin{equation}
+U(k,n,\delta') \;=\; \mathrm{Beta}^{-1}\!\left(1-\delta';\; k+1,\; n-k\right),
+\end{equation}
+with $U=1$ when $k=n$ or $n=0$. It satisfies
+$\Pr\bigl(R_P(\lambda) \le U(k,n,\delta')\bigr) \ge 1-\delta'$ for every $\lambda$
+under sampling from $P$ \citep[Ch.~7]{vovk2005}.
+\end{definition}
+
+The candidate thresholds are quantiles of the calibration scores. That is what permits
+the union bound, and it is worth stating as an assumption rather than leaving it
+implicit, because a grid chosen using the labels would invalidate the argument.
+
+\begin{assumption}[Label-free grid]
+\label{ass:grid}
+The candidate set $\Lambda=\{\lambda_1<\dots<\lambda_m\}$ is a function of the
+calibration scores $\{s_i\}$ alone, and does not depend on the labels $\{y_i\}$.
+\end{assumption}
+
+\begin{lemma}[Simultaneous validity]
+\label{lem:union}
+Under Assumption~\ref{ass:grid} and Definition~\ref{def:clear-risk}, if each candidate
+is tested at level $\delta'=\delta/m$ then
+\begin{equation}
+\Pr\bigl(\exists\, \lambda\in\Lambda:\; R_P(\lambda) > U(k(\lambda),n(\lambda),\delta')\bigr)
+\;\le\; \delta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on the scores, so that $\Lambda$, $n(\lambda)$ and $k(\lambda)$ are fixed
+and Assumption~\ref{ass:grid} holds trivially. For each $\lambda$ the event
+$R_P(\lambda) > U$ has probability at most $\delta/m$ by
+Definition~\ref{def:clear-risk} and the beta bound. A union bound over the $m$
+candidates gives the claim, and the conditional statement integrates to the
+unconditional one.
+\end{proof}
+
+\begin{theorem}[Certificate for the selected threshold]
+\label{thm:certificate}
+Let the calibration and deployment samples be exchangeable, let
+Assumption~\ref{ass:grid} hold, and let $\lambda_{\mathrm{c}}$ be chosen by steps
+S\ref{sec:certify}--1 to 3 at some $\alpha\in(0,1)$. Then
+\begin{equation}
+\Pr\bigl(R_P(\lambda_{\mathrm{c}}) \le \alpha\bigr) \;\ge\; 1-\delta .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+On the event of Lemma~\ref{lem:union}, every candidate satisfies
+$R_P(\lambda)\le U(k(\lambda),n(\lambda),\delta')$. The selection rule returns only a
+candidate with $U\le\alpha$, so on that event $R_P(\lambda_{\mathrm{c}})\le\alpha$.
+The event has probability at least $1-\delta$.
+\end{proof}
+
+Two remarks keep the theorem from being read as stronger than it is.
+
+\begin{remark}[Exchangeability is doing the work]
+Theorem~\ref{thm:certificate} is a statement about sampling from one distribution $P$.
+The field condition of \S\ref{sec:boundary-ch} violates its hypothesis rather than its
+conclusion: turbidity that changes $p(s\mid y)$ changes $P$ itself, so no quantity
+computed from calibration data estimates the deployment risk. This is why the negative
+result of Table~\ref{tab:boundary} is not a defect in the implementation.
+\end{remark}
+
+\begin{remark}[Why not a fixed-sequence test]
+A fixed-sequence procedure over increasing thresholds controls the error rate without
+a union bound and is less conservative when the risk curve is monotone in $\lambda$.
+It is not used here because the missed-damage rate is not reliably monotone in finite
+samples near the transition, and a procedure that depends on monotonicity would fail
+silently on exactly the noisy calibration sets this thesis expects. The union bound is
+paid for in coverage and repaid in not having to assume the shape of a curve nobody has
+measured.
+\end{remark}
+
 \section{What this chapter does not solve}
 \label{sec:dec-limits}
 

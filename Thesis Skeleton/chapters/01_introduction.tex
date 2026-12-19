@@ -62,6 +62,35 @@ can be manufactured from physics rather than collected in pairs. Chapters
 Chapter~\ref{ch:experiments} tests whether either survives contact with a structure
 the system has never seen.
 
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm,
+  box/.style={draw=navy,thick,rounded corners=2pt,fill=mist,align=center,
+              minimum height=1.5cm,text width=2.45cm,font=\footnotesize},
+  lab/.style={font=\scriptsize\itshape,text=muted},
+  arr/.style={-{Latex[length=2mm]},thick,navy}]
+\node[box] (q) {question about\\ the asset};
+\node[box,right=of q] (o) {observation\\optical $+$ acoustic};
+\node[box,right=of o] (r) {representation\\shared embedding};
+\node[box,right=of r] (a) {association\\across sensors, visits};
+\node[box,right=of a] (d) {decision\\clear, flag, defer};
+\foreach \x/\y in {q/o,o/r,r/a,a/d} \draw[arr] (\x) -- (\y);
+\node[lab,below=1mm of q] {Ch.~\ref{ch:intro}};
+\node[lab,below=1mm of o] {Ch.~\ref{ch:physics}};
+\node[lab,below=1mm of r] {Ch.~\ref{ch:representation}};
+\node[lab,below=1mm of a] {Ch.~\ref{ch:data}};
+\node[lab,below=1mm of d] {Ch.~\ref{ch:decision}};
+\node[lab,above=1mm of d,text width=2.6cm,align=center] {verified against\a certified bound};
+\end{tikzpicture}
+\caption{The evidence chain the thesis is organised around. Each link can fail
+independently, and no amount of capability at one link repairs a broken link
+before it: a bound at the decision stage is worthless if the association stage
+paired the wrong surfaces.}
+\label{fig:chain}
+\end{figure}
+
 \section{Research questions}
 \label{sec:rqs}
 
