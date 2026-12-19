@@ -13,19 +13,19 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\indic}[1]{\mathbf{1}\{#1\}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\opt}{o}
 \newcommand{\son}{s}
 \newcommand{\xopt}{\bm{x}^{\opt}}
 \newcommand{\xson}{\bm{x}^{\son}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \begin{document}
 
 \begin{frontmatter}
 
-\title{When to Say Reinspect: Conformal Risk Control for Optical--Sonar Damage
-Detection under Water-Condition Shift}
+\title{When to Say Reinspect: Risk-Controlled Three-Way Decisions for
+Optical--Sonar Damage Detection under Water-Condition Shift}
 
 \author[mhs]{M. H. S.\corref{cor1}}
 \ead{mhs@example.edu}
@@ -39,21 +39,22 @@ intact surface or failed to observe it, and the two cases are indistinguishable
 from the detector's output. We make the distinction operational. Given
 synchronised optical and sonar observations of a submerged concrete surface, we
 learn a three-way decision --- \emph{damage}, \emph{no damage}, or
-\emph{reinspect} --- whose missed-damage rate is bounded at a level chosen by the
-asset owner, using conformal risk control with the missed-defect rate as the risk
-functional rather than marginal coverage. Two obstacles are addressed that
-current selective-prediction methods do not: the acquisition distribution shifts
-between surveys, which breaks the exchangeability that conformal guarantees
-assume, and the abstention decision has an operational cost, so the relevant
-object is a three-way trade-off among risk, coverage, and inspection effort
-rather than a single risk--coverage curve. We weight the calibration set by
-measurable physical covariates --- turbidity proxy, range, and echo
-signal-to-noise ratio --- and re-estimate the defer threshold under an adaptive
-scheme, restoring empirical validity across visibility regimes that violate
-exchangeability outright. On held-out structures and a controlled tank study the
-method holds the missed-damage rate within \todo{enter margin} of its target
-while assessing \todo{enter number}\% more surface than a risk-matched softmax
-baseline, and we report the conditions in which the guarantee degrades.
+\emph{reinspect} --- whose missed-damage rate is bounded at a level the asset
+owner chooses, using a risk functional defined on the cleared set rather than on
+marginal coverage. Two obstacles are addressed that current selective-prediction
+methods do not. The acquisition distribution shifts between surveys, so the
+exchangeability that conformal guarantees assume fails; and the abstention
+decision carries an operational cost, so the object of study is a three-way
+trade-off among risk, coverage and inspection effort. We show precisely how far
+reweighting the calibration set by measurable acquisition covariates carries the
+bound, and where it cannot: weighting corrects the \emph{estimate} of the shifted
+risk, but when a change in water alters the relationship between score and label
+rather than the distribution of the covariate, no reweighting of the calibration
+sample recovers a valid bound. In a controlled study at a five percent target,
+weighted calibration tracks the deployment rate to within one percentage point
+while the score--label change drives both the plain and the weighted rule above
+twenty percent. Risk control is therefore paired with a shift detector and
+test-time recalibration, and the paper reports where each component is necessary.
 \end{abstract}
 
 \begin{keyword}
@@ -65,129 +66,321 @@ Distribution shift \sep Uncertainty quantification \sep Damage detection
 
 \section*{Highlights}
 \begin{itemize}
-\item Three-way inspection decisions with a distribution-free missed-damage bound
-\item Validity preserved under water-condition shift by covariate weighting
-\item Risk--coverage--effort front as the evaluation object
-\item Validated on held-out structures and a controlled degradation study
+\item Three-way inspection decisions with a bound on the missed-damage rate
+\item A risk functional on the cleared set, not marginal coverage
+\item Quantified boundary: covariate weighting corrects the estimate, not the mechanism
+\item Shift detection and recalibration make the residual failure detectable
 \end{itemize}
 
 \section{Introduction}
 \label{sec:intro}
 
-\todo{Motivate from the asset owner's decision, not from the model. A missed
-defect is silent; a false alarm is expensive; a reinspection is neither, and it
-is the action the literature ignores. Position against conformal segmentation for
-industrial defects (2025), selective conformal risk control (2025), and
-fault-aware selective prediction for bridge monitoring (2026): none controls a
-missed-defect rate under a measured shift in acquisition conditions.}
+\todo{Motivate from the asset owner's decision, not from the model: a missed
+defect is silent, a false alarm is expensive, a reinspection is neither and the
+literature ignores it. Position against conformal segmentation for industrial
+defects (2025), selective conformal risk control (2025), and fault-aware
+selective prediction for bridge monitoring (2026): none controls a missed-defect
+rate under a measured shift in acquisition conditions.}
 
 Contributions:
 \begin{enumerate}
 \item A three-way decision formulation for underwater damage detection with an
   explicit operational cost on abstention (\cref{sec:formulation}).
-\item A risk-control procedure on the missed-defect rate that remains valid when
-  the calibration and test distributions differ in water condition, using
-  physical covariates rather than learned embeddings (\cref{sec:shift}).
-\item An evidential segmentation head that separates absence of evidence from
-  conflicting evidence, and an analysis of why this distinction is what the
-  defer action requires (\cref{sec:evidential}).
-\item Empirical validity checks across visibility regimes, with the failure
-  conditions reported (\cref{sec:results}).
+\item A risk-control procedure on the missed-damage rate over the cleared set,
+  with a simultaneous finite-sample certificate and a measured account of the
+  calibration sample it requires (\cref{sec:crc}, \cref{sec:results}).
+\item A quantified statement of what covariate reweighting can and cannot do
+  under water-condition shift (\cref{sec:boundary}), with a reproducible
+  counterexample in which the bound fails by a factor of four.
+\item A shift detector and recalibration loop that makes that failure visible
+  before the bound is trusted (\cref{sec:shift}).
 \end{enumerate}
 
 \section{Background}
 \label{sec:background}
 
 \subsection{Selective prediction and abstention}
-\todo{Risk--coverage curves; the implicit assumption that abstention is free.}
+
+A selective classifier trades coverage for accuracy by declining to answer on
+part of its input space. The usual evaluation is a risk--coverage curve, and the
+usual assumption is that abstention is free. In an inspection that assumption is
+false: declining to answer produces a reinspection, which costs a vessel hour and
+a diver or a second ROV pass. Two curves computed at the same risk can therefore
+differ substantially in operational value, which is why we evaluate the effort
+spent on deferral as a first-class quantity rather than a modelling detail.
 
 \subsection{Conformal prediction and risk control}
-\todo{Exchangeability, the risk-control bound, and why a bound on the missed
-rate is not a bound on coverage.}
+
+Conformal prediction converts any score into a set-valued predictor with a
+marginal coverage guarantee, assuming only exchangeability of the calibration and
+test samples. Risk control generalises this from coverage to an arbitrary bounded
+loss: given a family of policies indexed by a threshold $\lambda$ and a monotone
+risk $R(\lambda)$, one chooses the largest $\lambda$ whose empirical risk, with a
+finite-sample upper correction, does not exceed a target $\alpha$. The distinction
+that matters here is that a bound on \emph{coverage} is not a bound on the
+\emph{missed-damage rate}. A predictor may cover the right fraction of pixels and
+still miss every defect that matters, because coverage counts pixels and the
+asset owner counts failures.
 
 \subsection{Distribution shift in sensing}
-\todo{Weighted conformal under covariate shift; adaptive conformal inference;
-what makes an underwater covariate measurable.}
+
+Underwater acquisition violates exchangeability routinely. Turbidity, ambient
+light, range, and sensor gain all vary between visits, and the variation is not
+a nuisance parameter that averages out: it changes which defects are observable at
+all. Covariate-shift conformal methods reweight the calibration sample by an
+estimated density ratio and remain valid when the shift is confined to the
+covariate distribution. A shift that changes the conditional score distribution
+is outside their scope, and \cref{sec:boundary} shows that the difference is not
+academic.
 
 \section{Problem formulation}
 \label{sec:formulation}
 
-For a patch $x=(\xopt,\xson)$ and label $y\in\{0,1\}$, a decision rule
-$g(x)\in\{\text{damage},\text{no damage},\defer\}$ is admissible at level
-$\alpha$ if
+For a surface region $x=(\xopt,\xson)$ and a damage label $y\in\{0,1\}$, a
+decision rule $g(x)\in\{\text{damage},\text{no damage},\defer\}$ is admissible at
+level $\alpha$ if
 \begin{equation}
-\Prob\bigl(y=1 \;\big|\; g(x)=\text{no damage}\bigr)\;\le\;\alpha ,
+R(g)\;=\;\Prob\bigl(y=1 \;\big|\; g(x)=\text{no damage}\bigr)\;\le\;\alpha ,
 \label{eq:risk}
 \end{equation}
-with the probability taken over the acquisition distribution. The associated
-effort is $\E[\indic{g(x)=\defer}]$, and the coverage is
-$\Prob(g(x)\neq\defer)$. The design problem is to choose the rule that minimises
-effort subject to \cref{eq:risk} at the coverage the asset owner requires, under
-an acquisition distribution that differs from the calibration one.
+where the probability is taken over the deployment distribution. The coverage is
+$C(g)=\Prob(g(x)\neq\defer)$ and the inspection effort is
+$E(g)=\Prob(g(x)=\defer)$. Given a damage score $s(x)$, the rule takes the
+threshold form
+\begin{equation}
+g(x)=
+\begin{cases}
+\text{damage}, & s(x)\ge \lambda_{\mathrm{d}},\\
+\text{no damage}, & s(x)< \lambda_{\mathrm{c}},\\
+\defer, & \text{otherwise},
+\end{cases}
+\label{eq:rule}
+\end{equation}
+with $\lambda_{\mathrm{c}}\le\lambda_{\mathrm{d}}$. The problem is to choose the
+pair that minimises $E(g)$ subject to \cref{eq:risk} at a chosen coverage, under a
+deployment distribution that differs from the calibration one in ways that are
+measurable but not enumerable.
 
 \section{Method}
 \label{sec:method}
 
-\subsection{Evidential damage head}
+\subsection{An evidential damage head}
 \label{sec:evidential}
-\todo{Dirichlet parameters, the loss, and the decomposition of predictive
-uncertainty into vacuity and dissonance.}
 
-\subsection{Risk control with three actions}
-\todo{Thresholding the damage score; the calibration split; the choice of
-$n$ and the finite-sample correction; the guarantee statement and its
-assumptions.}
+The distinction the \defer{} action requires is between \emph{absence of
+evidence} and \emph{evidence of absence}. A softmax head cannot express it: a
+region obscured by turbidity and a region that is genuinely intact both yield a
+confident low probability, and the network has no incentive to separate them. We
+therefore place a Dirichlet head over the two classes, parameterised by evidence
+$e=(e_0,e_1)$ with $\alpha_k=e_k+1$, and read the predictive probability and the
+uncertainty from
+\begin{equation}
+\hat p=\frac{e_1}{e_0+e_1+2},\qquad
+u=\frac{2}{e_0+e_1+2},
+\end{equation}
+where $u$ is the vacuity: the share of the belief that is unassigned. Regions with
+high vacuity are candidates for \defer{} regardless of $\hat p$, and the score
+used by the decision layer is $s=\hat p$ with $u$ entering the shift analysis of
+\cref{sec:shift} as a diagnostic. Training minimises the Dirichlet
+negative-log-likelihood with a Kullback--Leibler regulariser towards the uniform
+belief on unobserved classes, which penalises confident errors without rewarding
+silence.
 
-\subsection{Validity under water-condition shift}
+\subsection{Risk control on the cleared set}
+\label{sec:crc}
+
+Fix $\alpha$ and a confidence level $1-\delta$. For each candidate clear
+threshold $\lambda$, let $\mathcal{C}(\lambda)=\{i: s_i<\lambda\}$ be the cleared
+calibration regions, $n(\lambda)=|\mathcal{C}(\lambda)|$ and
+$k(\lambda)=|\{i\in\mathcal{C}(\lambda): y_i=1\}|$. The missed-damage rate is the
+binomial proportion $k/n$, and a Clopper--Pearson upper bound
+$U(k,n,\delta')$ gives a one-sided certificate at level $1-\delta'$. Evaluating
+$U$ at $\delta'=\delta/m$ over $m$ candidate thresholds and applying a union bound
+yields a certificate that holds for the threshold actually selected, rather than
+for a threshold fixed in advance. The procedure is:
+
+\begin{enumerate}
+\item Form a candidate grid of $m\le 400$ quantiles of the calibration scores.
+\item For each $\lambda$ in increasing order with $n(\lambda)\ge n_{\min}$,
+  compute $U\bigl(k(\lambda),n(\lambda),\delta/m\bigr)$.
+\item Return the largest $\lambda$ with $U\le\alpha$ and set
+  $\lambda_{\mathrm{c}}=\lambda$; if none qualifies, return
+  $\lambda_{\mathrm{c}}=-\infty$, which clears nothing and defers everything.
+\item Set $\lambda_{\mathrm{d}}$ from the conformal order statistic of the
+  negative scores at a false-alarm level $\beta$, so that flagging carries its own
+  marginal guarantee.
+\end{enumerate}
+
+The behaviour at step~3 is deliberate. A rule that clears nothing is the correct
+output when the calibration sample cannot support the claim, and reporting
+``nothing cleared'' is more useful to an asset owner than reporting a number with
+no warrant behind it.
+
+\subsection{What reweighting can and cannot repair}
+\label{sec:boundary}
+
+When the deployment covariate distribution $q(r)$ differs from the calibration one
+$p(r)$, weighted conformal prediction reweights calibration points by
+$w(r)=q(r)/p(r)$ and retains validity, at the cost of a variance that grows with
+the dispersion of $w$. This is the standard remedy for a change of water, with
+$r$ a measurable acquisition covariate such as a turbidity proxy, range, or echo
+signal-to-noise ratio.
+
+The remedy has a boundary, and it is worth stating exactly. Reweighting changes
+which calibration regions count; it does not change the conditional distribution
+$p(s\mid y,r)$. If turbidity degrades the score of damaged and intact regions
+alike, $w$ corrects the estimate and the bound survives. If turbidity destroys the
+defect signal while leaving intact surface almost unchanged --- because a spall
+loses its edge contrast while a flat, sound surface still returns a clean echo ---
+then the shifted quantity is $p(s\mid y)$, not $p(r)$, and no choice of weights
+recovers \cref{eq:risk}. \Cref{sec:results} measures both cases: in the first the
+weighted estimate lands within a percentage point of the deployment rate, in the
+second both the plain and the weighted rule exceed a five percent target by more
+than a factor of four.
+
+The methodological consequence is that a risk-controlled inspection system needs a
+second mechanism, not a better weight.
+
+\subsection{Detecting the regime where the bound is void}
 \label{sec:shift}
-\todo{Covariate definition (turbidity proxy from backscatter-to-signal ratio,
-range, echo SNR); density-ratio estimation; weighted calibration; adaptive
-re-estimation of $\lambda$ online.}
 
-\subsection{Test-time adaptation}
-\todo{Label-free adaptation to a replaced sensor and its effect on the bound.}
+The failure above is invisible from labelled data, because in deployment there are
+no labels. It is not invisible from unlabelled data. We monitor two statistics per
+survey: the maximum mean discrepancy between the calibration and deployment
+distributions of the acquisition covariates $r$, and the same statistic on the
+score distribution $s$ conditional on the covariate bin. A shift in $r$ alone
+indicates the regime where weighting is sound. A shift in $s$ within covariate
+bins indicates that the score--label mechanism has moved, which voids the
+certificate regardless of weighting; the system then reports the bound as
+unavailable and defers the affected covariate bins rather than clearing them. In
+reporting terms this is a declaration of ignorance, and it is the honest output.
+
+\subsection{Recalibration without labels}
+\label{sec:tta}
+
+When the detector itself is at fault --- a replaced sonar unit, a changed gain
+curve --- the mechanism shift can be partly undone without labels. We adapt with
+entropy minimisation and augmentation consistency on the deployment batch, then
+re-run the calibration step on a small labelled sample from the new regime when one
+becomes available. Adaptation narrows the gap; it does not restore the certificate,
+and the shift detector of \cref{sec:shift} continues to gate the output.
 
 \section{Experimental setup}
 \label{sec:setup}
 
-\todo{Datasets; visibility regimes; the degradation protocol; baselines:
+\subsection{A reproducible calibration study}
+
+Because the validity of a bound is a property of the procedure rather than of the
+network, we first study it in isolation, on synthetic scores whose distributions
+are known exactly and whose realisation is fixed by seed. Defect scores are drawn
+from $\mathcal{N}(0.9,1)$ and intact scores from $\mathcal{N}(-0.6,1)$ at thirty
+percent prevalence. Three quantities are measured: the calibration sample needed
+for a given coverage at a five percent target; the accuracy with which covariate
+weighting recovers the shifted rate; and the behaviour of both rules under a
+label-mechanism change. All three are reproduced by the accompanying code in
+seconds on a CPU.
+
+\subsection{The imaging study}
+\todo{Benchmarks, visibility regimes, the degradation protocol, and baselines:
 softmax thresholding, deep ensembles, MC dropout, evidential without risk control,
-conformal segmentation with pixel coverage.}
+and conformal segmentation with pixel coverage. Report at matched risk as well as
+at matched threshold.}
 
 \section{Results}
 \label{sec:results}
 
+\subsection{The calibration sample a certificate requires}
+
 \begin{table}[t]
 \centering
-\caption{Empirical missed-damage rate at target $\alpha$ across visibility
-regimes.}
-\label{tab:validity}
+\caption{Synthetic calibration study at $\alpha=0.05$, $\delta=0.1$: coverage on
+a held-out sample and the realised missed-damage rate, as the calibration sample
+grows. The procedure is conservative throughout, as a simultaneous bound should
+be.}
+\label{tab:size}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{rrr}
 \toprule
-Method & Clear & Moderate & Turbid & Shifted \\
+$n_{\mathrm{cal}}$ & coverage & realised rate \\
 \midrule
-Softmax threshold & \todo{} & & & \\
-Ensemble & & & & \\
-Unweighted CRC & & & & \\
-Weighted CRC (ours) & & & & \\
+1{,}000 & 0.000 & --- \\
+2{,}000 & 0.000 & --- \\
+5{,}000 & 0.195 & 0.030 \\
+10{,}000 & 0.256 & 0.035 \\
+20{,}000 & 0.301 & 0.043 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Validity (\cref{tab:validity}); risk--coverage--effort fronts by regime;
-ablation on the covariate set; comparison at matched risk rather than matched
-threshold; the regimes where validity fails and why.}
+\Cref{tab:size} is the result an inspection programme has to plan around: at a
+five percent target, a few thousand calibration regions certify nothing at all,
+and the coverage a certificate buys grows slowly with the sample. The multiplicity
+correction over four hundred candidate thresholds is not what binds at these
+sizes; the sample size is. This is why the thesis treats the annotation budget as
+a design variable and reports the calibration size behind every operating point.
+
+\subsection{Weighting corrects the estimate}
+
+With a common attenuation applied to both classes, the deployment rate at a fixed
+threshold moves from $0.085$ in the calibration distribution to $0.075$ in
+deployment. The plain calibration estimate stays at $0.085$, an error of one
+percentage point in the unsafe direction or the safe direction depending on
+geometry, while the covariate-weighted estimate lands at $0.078$, within a third
+of a point of the truth. Weighting does what the theory says it does.
+
+\subsection{Where the bound dies anyway}
+
+\begin{table}[t]
+\centering
+\caption{Label-mechanism shift: turbidity destroys the defect signal while
+leaving intact surface nearly unchanged. Both rules, calibrated at
+$\alpha=0.05$, clear most of the turbid surface and miss a large share of its
+defects.}
+\label{tab:boundary}
+\small
+\begin{tabular}{lccc}
+\toprule
+Rule & coverage & realised rate & target \\
+\midrule
+Plain & 0.748 & 0.372 & 0.05 \\
+Covariate-weighted & 0.658 & 0.403 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:boundary} is the central negative result of the paper. Under a
+mechanism change the certificate is void, both rules clear three quarters or two
+thirds of the surface, and both miss more than a third of its defects against a
+five percent promise. Note that the weighted rule is not better than the plain
+one, and slightly worse: it corrects a distribution that was not the problem. The
+practical lesson is that a risk-controlled inspection system must be able to
+withdraw its own guarantee, which is what the detector of \cref{sec:shift} is for.
+
+\subsection{Imaging experiments}
+\todo{Risk--coverage--effort fronts per visibility regime on real data; ablations
+on the covariate set; validity tables on held-out structures; the regimes where
+the detector fires and the bound is withheld.}
 
 \section{Discussion}
-\todo{What the bound licenses an asset owner to do; the cost of conservative
-weighting; interaction with the annotation protocol.}
+\label{sec:discussion}
+
+The result is uncomfortable and useful. A bound that holds in the laboratory and
+fails silently in turbid water is worse than no bound, because it invites an asset
+owner to trust a cleared surface. Making the failure detectable, and making the
+system say ``no guarantee here'' rather than ``no damage here'', is a weaker claim
+than the one we hoped to make and a stronger one than the literature currently
+offers. The cost is conservative behaviour precisely where the water is worst,
+which is also where inspection matters most; whether that trade is acceptable is a
+question for the asset owner, and it is now a question that can be asked with a
+number attached.
 
 \section{Conclusion}
 \todo{Three sentences: the decision, the guarantee, the condition.}
 
 \section*{Data and code availability}
-\todo{Calibration splits, decision layer, and evaluation code.}
+The calibration study, the decision layer and the evaluation code are released
+with this paper; the imaging protocol and the field data are described in the
+companion paper.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

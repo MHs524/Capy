@@ -81,10 +81,21 @@ python -m pytest                  # from code/
 python code/scripts/audit_datasets.py
 ```
 
-Two results in there matter more than the code. The certificate over 400
-candidate thresholds costs about half the achievable coverage, so calibration-set
-size is a reported quantity rather than an assumption. And reweighting by an
-acquisition covariate does not rescue the bound when turbidity changes the
-score-label relationship -- a test holds that failure at a 5 percent target
-against an observed rate above 20 percent, which is why the plan pairs risk
-control with shift detection and test-time recalibration.
+Three results in there matter more than the code, and one of them corrects an
+earlier version of this note.
+
+The binding cost of a certificate is calibration sample size, not the multiplicity
+correction: at a 5 percent target nothing certifies with 1,000 or 2,000 labelled
+regions, 5,000 buys 19.5 percent coverage at a realised rate of 3.0 percent, and
+20,000 buys 30.1 percent at 4.3 percent. Calibration size is therefore a reported
+quantity behind every operating point.
+
+Covariate reweighting does what the theory says: at a fixed threshold the plain
+estimate sits at 0.085 while the deployment truth is 0.075, and the weighted
+estimate lands at 0.078.
+
+And reweighting does not rescue the bound when turbidity changes the
+score-label relationship rather than the covariate distribution: at a 5 percent
+target both rules clear most of the surface and miss over a third of its defects,
+the weighted one slightly worse. A test holds that failure in place, which is why
+the plan pairs risk control with shift detection and test-time recalibration.
