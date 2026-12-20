@@ -10,6 +10,8 @@ Thesis Skeleton/        mhsphd.cls             (the style file, decided)
                         main.tex -> main.pdf   (29 pp of structure, 10 chapters + 3 appendices)
 Papers/paper1_crossmodal/    main.tex          (Elsevier 5p, two-column, Paper 1 skeleton)
 Papers/paper2_riskcontrol/   main.tex          (Elsevier 5p, two-column, Paper 2 skeleton)
+Field Pack/             field_pack.tex -> .pdf   (3 pp to carry to a site)
+                        captures_template.csv, defects_template.csv
 ```
 
 ## Build

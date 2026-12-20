@@ -16,6 +16,7 @@ target_thesis="Thesis Skeleton/main.tex"
 target_paper1="Papers/paper1_crossmodal/main.tex"
 target_paper2="Papers/paper2_riskcontrol/main.tex"
 target_seminar="Seminar Files/main.tex"
+target_field="Field Pack/field_pack.tex"
 
 case "${1:-all}" in
   plan)    docs=("$target_plan") ;;
@@ -23,8 +24,10 @@ case "${1:-all}" in
   paper1)  docs=("$target_paper1") ;;
   paper2)  docs=("$target_paper2") ;;
   seminar) docs=("$target_seminar") ;;
-  all)     docs=("$target_plan" "$target_thesis" "$target_paper1" "$target_paper2" "$target_seminar") ;;
-  *) echo "usage: bash build.sh [all|plan|thesis|paper1|paper2|seminar]" >&2; exit 2 ;;
+  field)   docs=("$target_field") ;;
+  all)     docs=("$target_plan" "$target_thesis" "$target_paper1" "$target_paper2"
+                  "$target_seminar" "$target_field") ;;
+  *) echo "usage: bash build.sh [all|plan|thesis|paper1|paper2|seminar|field]" >&2; exit 2 ;;
 esac
 
 have_latexmk=0

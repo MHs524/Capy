@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.0cm,right=2.0cm,top=2.2cm,bottom=2.2cm,headheight=24pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\setlist[itemize]{nosep,leftmargin=1.3em}
+\setlist[enumerate]{nosep,leftmargin=1.6em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{teal}{HTML}{1F6F78}
+\definecolor{muted}{HTML}{5B6770}
+\definecolor{alarm}{HTML}{9B2226}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{teal}}{\thesubsection}{0.6em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{muted}Field Capture Pack}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\must}[1]{\textcolor{alarm}{\textbf{#1}}}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{document}
+
+\begin{center}
+{\color{muted}\small\scshape Doctoral programme \textperiodcentered\ field operations}\\[0.5cm]
+{\color{navy}\LARGE\bfseries Field Capture Pack}\\[0.3cm]
+{\itshape Optical--acoustic surveys of submerged concrete for the detect / locate / defer programme}\\[0.2cm]
+{\small Version 1.0, December 2026}
+\end{center}
+
+\vspace{0.3cm}
+
+\section{What this pack is for, and the one rule}
+
+The programme needs surveys whose conditions are \emph{measured} rather than remembered.
+A visit that produces beautiful footage and no record of turbidity, range, or sensor gain
+cannot test a claim about visibility, and a visit without a colour chart cannot support
+the optical covariate at all.
+
+There is one rule, and everything here serves it:
+
+\begin{quote}\itshape
+If a quantity in the capture sheet cannot be filled in at the moment of capture, it
+cannot be recovered afterwards. Fill it in the water, or the visit is a rehearsal.
+\end{quote}
+
+The pack is used by two people: whoever operates the camera and sonar, and the inspector
+who surveys the defects. They need not be the same person, but both must hand their
+sheets over before leaving site.
+
+\section{Before the vehicle enters the water}
+
+\begin{enumerate}[label=$\square$\ ,leftmargin=1.6em]
+\item Colour reference chart on the rig, in frame in at least one pass per structure,
+  with its identification number recorded in the sheet.
+\item Scale bar of known length mounted beside the chart, and photographed straight on
+  at a known range.
+\item Sonar gain, range setting, and frequency recorded for every capture; the gain
+  must not change inside a pass.
+\item Clock synchronised across camera, sonar, and the log, to the second. Note the
+  offset in the sheet even when it is zero.
+\item Structure identifier agreed and written on the first frame of every pass, on a
+  slate or by voice on the audio track.
+\item Battery, storage, and a spare card accounted for; a pass that stops midway is a
+  lost pass, not a partial one.
+\item Depth and tide state noted, because both change the ambient light.
+\end{enumerate}
+
+\section{The six passes per structure}
+
+Per structure and per visit, in this order. The order matters: the wide pass locates,
+the close passes measure, and the calibration pass must come before the light changes.
+
+\begin{table}[htbp]
+\centering
+\caption{Pass schedule. One structure, one visit. Repeat the whole schedule on the
+second visit at a different time of day, so the two visits differ in illumination.}
+\label{tab:passes}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{0.6cm}L{3.1cm}L{2.0cm}Y}
+\toprule
+\textbf{\#} & \textbf{Pass} & \textbf{Range} & \textbf{Purpose and what it must contain} \\
+\midrule
+1 & Chart calibration & 0.5--1.0\,m & Chart and scale bar square on, at a measured range, at the working gain. Without this pass no optical covariate is usable. \\
+2 & Wide sonar sweep & 2--8\,m & Coverage of the whole element in overlapping swaths. Records geometry and finds candidate regions. \\
+3 & Optical survey of candidates & 0.5--3\,m & Slow pass over every candidate, holding station long enough for a sharp frame at each. \\
+4 & Paired close inspection & 0.5--2\,m & Optical and sonar of the \emph{same} region, from the same station, so a cross-modal pair exists with known correspondence. \\
+5 & Defect detail & 0.3--1.0\,m & Straight-on, with the scale bar visible, for every defect the inspector will survey. Extent must be measurable from the frame. \\
+6 & Condition record & --- & Turbidity proxy reading, ambient light, surface state (clean, fouled, silted), and anything that changes how the next visit will compare. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Calibration, in the order it must happen}
+
+\paragraph{Optical.} Photograph the chart square on, filling at least a quarter of the
+frame, at a measured range, before and after the survey passes. Two photographs taken an
+hour apart catch a change of ambient light that a single one hides. Record the chart
+identifier, the range, and the exposure.
+
+\paragraph{Acoustic.} Record gain, range setting, frequency, and pulse length once per
+pass, and do not change gain mid-pass: a gain change inside a pass makes the returns
+incommensurable and the pass unusable for the detectability model.
+
+\paragraph{Temporal.} Note the offset between the camera clock and the sonar clock. A
+pair is only a pair if the two observations are of the same region at the same moment,
+and an unrecorded offset of two seconds at half a metre per second is a metre of
+misalignment.
+
+\section{The capture sheet, column by column}
+
+\begin{table}[htbp]
+\centering
+\caption{Capture sheet columns. The first ten are required; the checker rejects a sheet
+without them.}
+\label{tab:columns}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.0cm}L{1.5cm}Y}
+\toprule
+\textbf{Column} & \textbf{Required} & \textbf{What goes in it} \\
+\midrule
+capture\_id & yes & \texttt{ST-<structure>-V<visit>-<seq>}, unique across the campaign \\
+structure\_id & yes & short code for the element, consistent across visits \\
+visit & yes & 1, 2, \ldots\ in the order of visits \\
+sensor\_id & yes & the physical unit, not the model: a replaced unit is a different sensor \\
+modality & yes & \texttt{rgb} or \texttt{sonar} \\
+range\_m & yes & sensor to surface, metres; the value the geometry implies, not a guess \\
+turbidity\_proxy & yes & backscatter-to-signal ratio from the frame, in $[0,1]$ \\
+ambient\_light & yes & \texttt{day}, \texttt{artificial}, or \texttt{mixed} \\
+chart\_in\_frame & yes & \texttt{yes} or \texttt{no} \\
+scale\_bar\_in\_frame & yes & \texttt{yes} or \texttt{no} \\
+gain\_db & sonar & required for every sonar row \\
+pass & no & 1--6, per Table~\ref{tab:passes} \\
+depth\_m, tide & no & for the ambient-light record \\
+notes & no & anything that changes how the next visit compares \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Check the sheet before leaving site:
+
+\begin{quote}\ttfamily\small
+python code/scripts/check\_capture\_sheet.py captures.csv
+\end{quote}
+
+It rejects duplicate identifiers, ranges outside the sensor envelope, a turbidity proxy
+that is not a fraction, a sonar row without gain, and any structure with no chart or no
+scale-bar capture. Those are exactly the omissions that are unrecoverable an hour later.
+
+\section{Defect survey form}
+
+Completed by the inspector, for every defect that will appear in the ground truth. One
+row per defect; the identifier must match the one spoken or slated in pass 5.
+
+\begin{table}[htbp]
+\centering
+\caption{Defect survey columns.}
+\label{tab:defects}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.0cm}Y}
+\toprule
+\textbf{Column} & \textbf{What goes in it} \\
+\midrule
+defect\_id & unique, and the same one used in the imagery \\
+structure\_id, element & the element and its position on the structure \\
+defect\_class & spall, crack, exposed reinforcement, staining, repair \\
+extent\_mm & the smaller dimension, measured, not estimated from a photograph \\
+depth\_mm & for spalls; write \emph{unknown} rather than nothing \\
+location & coordinates in the structure frame, or a drawing reference \\
+photo\_ref & the capture\_id of the detail frame \\
+inspector, date & who surveyed, when \\
+notes & including anything the surveyor could not reach \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{What invalidates a visit}
+
+Stated plainly, because a visit that is invalid should be recognised on the day rather
+than discovered during analysis.
+
+\begin{itemize}
+\item No chart capture for a structure: the optical covariate is unusable, and any
+  result on that structure is confounded with colour balance.
+\item No scale-bar capture: defect extent is unknown, so the detectability ratio cannot
+  be computed, which is the thesis's central covariate.
+\item Gain changed inside a pass: the pass cannot be compared with itself.
+\item No turbidity reading: the visit can still be used for detection, but not for a
+  claim about visibility.
+\item Unrecorded clock offset: cross-modal pairs are unverifiable, so the structure
+  contributes to single-modality results only.
+\end{itemize}
+
+\section{Handover}
+
+At the end of the visit, three files leave the site together: the capture sheet, the
+defect survey, and the raw imagery with its file names as recorded. Nothing is renamed
+in transit. The analysis pipeline joins on \texttt{capture\_id} and \texttt{defect\_id},
+so a renamed file is a broken join and a structure that silently drops out of the results.
+
+\begin{quote}\itshape
+A visit is finished when the sheets pass the checker, not when the vehicle comes out of
+the water.
+\end{quote}
+
+\end{document}

@@ -1,0 +1,5 @@
+capture_id,structure_id,visit,sensor_id,modality,range_m,turbidity_proxy,ambient_light,chart_in_frame,scale_bar_in_frame,gain_db,pass,depth_m,tide,notes
+ST-A-V1-001,A,1,rgb-01,rgb,0.8,0.18,day,yes,yes,,1,4.2,mid,chart calibration before survey
+ST-A-V1-002,A,1,sonar-01,sonar,5.0,0.18,day,no,no,12,2,4.2,mid,wide sweep north face
+ST-A-V1-003,A,1,rgb-01,rgb,1.2,0.21,day,no,no,,4,4.2,mid,paired close inspection with ST-A-V1-004
+ST-A-V1-004,A,1,sonar-01,sonar,1.2,0.21,day,no,no,12,4,4.2,mid,paired close inspection with ST-A-V1-003

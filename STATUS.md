@@ -30,6 +30,7 @@ git status --short            # should print nothing
 | `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant |
 | `code/mhs/eval/` | leak-proof splits, defect-level metrics, cluster bootstrap, LaTeX table writer |
 | `code/mhs/data/` | Cohen's kappa, nominal Krippendorff alpha, corpus register and audit |
+| `Field Pack/` | capture protocol, sheet templates and a checker that rejects an unrecoverable omission |
 | `.capy/setup.json` | TeX Live initialize/refresh **written but never executed**; blocked, see below |
 
 ## The two findings that must not be lost
@@ -53,7 +54,7 @@ reason Chapter 6 pairs risk control with a shift detector.
 | Blocker | Blocks | Unblocking action |
 |---|---|---|
 | No GPU (local card is an MX350, 2 GB; `torch` is CPU-only) | Ch. 5, Paper 1, Ch. 8, 40 of the missing 82 pages | Buy a used 3090-class card, rent 24 GB hours, or obtain a university allocation |
-| No site access yet | the field arm of Paper 2 and the transfer claim | One structure, two visits, colour chart, scale bar, certified defect survey |
+| No site access yet | the field arm of Paper 2 and the transfer claim | One structure, two visits, colour chart, scale bar, certified defect survey — the capture pack for it is ready |
 | `mhs524/capy` not in the UNDE project catalog | the TeX Live snapshot build and activation | Add the repo to the project; if absent from the picker, grant the Capy GitHub App access to that private repository |
 
 ## Hardware requirement, concretely
@@ -70,8 +71,8 @@ cloud machines are not currently an option through Capy.
 
 ## Resume in this order
 
-1. **Field capture pack.** Shot list, per-capture metadata sheet, calibration procedure,
-   defect survey form. Writable without hardware, on the critical path for the field arm.
+1. ~~**Field capture pack.**~~ **Done** — `Field Pack/field_pack.pdf`, with `captures_template.csv`,
+   `defects_template.csv` and a checker (`code/scripts/check_capture_sheet.py`).
 2. **Rendering pipeline** (`render/`). Parameterised water column plus acoustic branch,
    with the plausibility checks of Chapter 2 as acceptance tests. Needs the GPU.
 3. **Chapter 5** (representation) and **Paper 1** experiments. Needs the pipeline.

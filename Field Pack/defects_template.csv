@@ -1,0 +1,3 @@
+defect_id,structure_id,element,defect_class,extent_mm,depth_mm,location,photo_ref,inspector,date,notes
+A-D01,A,north face lower third,spall,85,22,x=2.10 y=0.45 z=-1.30,ST-A-V1-007,MHS,2027-03-14,rebar visible at the lower edge
+A-D02,A,north face mid,crack,12,unknown,x=3.05 y=0.80 z=-0.90,ST-A-V1-009,MHS,2027-03-14,sub-millimetre width beyond 2 m range
