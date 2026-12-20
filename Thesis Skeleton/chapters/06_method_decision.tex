@@ -237,6 +237,39 @@ Equation~\eqref{eq:evidential}, serves as a third, cheaper diagnostic. It is
 correlated with the second statistic but available without a reference sample,
 which makes it the practical trigger on a vehicle with limited compute.
 
+
+The detector is not free of error, and its error rate is part of the result rather
+than a footnote. Table~\ref{tab:detector} reports its behaviour on three synthetic
+regimes over eight seeds: no shift at all, a shift confined to the covariate, and a
+shift that changes the score--label mechanism as well.
+
+\begin{table}[htbp]
+\centering
+\caption{Detector behaviour on three synthetic regimes, eight seeds per row, twelve
+hundred regions per sample. The covariate flag fires when the acquisition covariates
+have moved; the mechanism flag fires when the score distribution has moved \emph{within}
+covariate bins, which is the condition under which the certificate is void.}
+\label{tab:detector}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Regime} & \textbf{Covariate flag} & \textbf{Mechanism flag} \\
+\midrule
+No shift & 0/8 & 0/8 \\
+Covariate shift only & 8/8 & 1/8 \\
+Covariate and mechanism shift & 8/8 & 8/8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two readings matter. The detector separates the two conditions that matter to the
+decision layer --- it fires on every mechanism-shift sample and on none of the
+unshifted ones --- which is what makes it usable as a gate on the guarantee. And it is
+not perfect: one seed in eight raised the mechanism flag when only the covariate had
+moved. That false positive costs deferral and not safety, since the system withdraws a
+guarantee it could have kept rather than keeping one it could not. The asymmetry is
+deliberate, and it is why the threshold is set conservatively.
+
 \section{Recalibration without labels}
 \label{sec:tta-ch}
 

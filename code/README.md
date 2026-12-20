@@ -7,6 +7,7 @@ CPU in seconds.
 
 ```
 mhs/decisions/risk_control.py   three-way decisions with a certified missed-damage rate
+mhs/decisions/shift.py          two-tier shift detection: covariate versus mechanism
 mhs/metrics/calibration.py      ECE, reliability curves, Brier score
 mhs/eval/splits.py              site-, sensor- and visibility-held-out splits that cannot leak
 mhs/eval/metrics.py             defect-level metrics and the three-way Pareto front
@@ -20,7 +21,7 @@ mhs/models/mmm.py               masked modality objective, numpy and torch
 scripts/annotation_report.py    agreement report from a labelling CSV, with --latex
 data/manifest.json              the corpus register, with what still needs auditing
 scripts/audit_datasets.py       prints that register and the open items
-tests/                          61 tests, all CPU, all deterministic
+tests/                          68 tests, all CPU, all deterministic
 ```
 
 ```sh
