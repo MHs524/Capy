@@ -238,37 +238,54 @@ correlated with the second statistic but available without a reference sample,
 which makes it the practical trigger on a vehicle with limited compute.
 
 
-The detector is not free of error, and its error rate is part of the result rather
-than a footnote. Table~\ref{tab:detector} reports its behaviour on three synthetic
-regimes over eight seeds: no shift at all, a shift confined to the covariate, and a
-shift that changes the score--label mechanism as well.
+
+The detector is not free of error, and its operating characteristic depends on a choice
+that has to be made against a measured target rather than by eye. Table~
+ef{tab:detector}
+reports the behaviour on three synthetic regimes over eight seeds, at two bin widths.
 
 \begin{table}[htbp]
 \centering
 \caption{Detector behaviour on three synthetic regimes, eight seeds per row, twelve
-hundred regions per sample. The covariate flag fires when the acquisition covariates
-have moved; the mechanism flag fires when the score distribution has moved \emph{within}
-covariate bins, which is the condition under which the certificate is void.}
+hundred regions per sample. The covariate flag fires when the acquisition covariates have
+moved. The mechanism flag fires when the score distribution has moved within covariate
+bins, which is the condition under which the certificate is void. Two bin widths are
+shown because they trade the two errors against each other.}
 \label{tab:detector}
-\small
-\begin{tabular}{lcc}
-\toprule
-\textbf{Regime} & \textbf{Covariate flag} & \textbf{Mechanism flag} \\
+ootnotesize
+\begin{tabular}{lccc}
+	oprule
+& \multicolumn{1}{c}{	extbf{covariate}} & \multicolumn{2}{c}{	extbf{mechanism}} \\
+	extbf{Regime} & 	extbf{4 bins} & 	extbf{4 bins} & 	extbf{8 bins} \\
 \midrule
-No shift & 0/8 & 0/8 \\
-Covariate shift only & 8/8 & 1/8 \\
-Covariate and mechanism shift & 8/8 & 8/8 \\
+No shift & 0/8 & 0/8 & 0/8 \\
+Covariate shift only & 8/8 & 1/8 & 0/8 \\
+Covariate and mechanism shift & 8/8 & 8/8 & 0/8 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Two readings matter. The detector separates the two conditions that matter to the
-decision layer --- it fires on every mechanism-shift sample and on none of the
-unshifted ones --- which is what makes it usable as a gate on the guarantee. And it is
-not perfect: one seed in eight raised the mechanism flag when only the covariate had
-moved. That false positive costs deferral and not safety, since the system withdraws a
-guarantee it could have kept rather than keeping one it could not. The asymmetry is
-deliberate, and it is why the threshold is set conservatively.
+Three readings follow, and the third is the one that should be quoted.
+
+The covariate flag does its job: it fires on every shifted sample and on none of the
+unshifted ones, at either bin width. That is the statistic that decides whether weighting
+is appropriate, and it is reliable at this sample size.
+
+The mechanism flag separates the regimes at four bins --- eight of eight under a
+mechanism change, one of eight when only the covariate moved. The single false positive
+costs deferral rather than safety: the system withdraws a guarantee it could have kept,
+rather than keeping one it could not. That asymmetry is deliberate, and it is why the
+threshold is set conservatively.
+
+At eight bins the false positive disappears and so does the power: zero of eight under a
+mechanism change at twelve hundred regions, because each bin then holds too few samples
+for the test to see a shift that four bins detect easily. Bin width is therefore not a
+presentation choice but a parameter with its own operating characteristic, and the
+honest statement is that the detector is characterised rather than exact. On the field
+data of Chapter~
+ef{ch:experiments} the bin width is fixed from a held-out calibration
+split before the guarantee is used on any structure, which is the same discipline the
+rest of the thesis applies to thresholds.
 
 \section{Recalibration without labels}
 \label{sec:tta-ch}

@@ -356,6 +356,40 @@ one, and slightly worse: it corrects a distribution that was not the problem. Th
 practical lesson is that a risk-controlled inspection system must be able to
 withdraw its own guarantee, which is what the detector of \cref{sec:shift} is for.
 
+
+\subsection{Detecting the regime where the bound is void}
+
+The failure is invisible from labelled data and visible from unlabelled data. We test
+for it with two kernel two-sample tests and a permutation null: one on the acquisition
+covariates, which detects the regime where weighting is appropriate, and one on the
+score distribution within covariate bins, which detects a shift in the score--label
+mechanism that no reweighting can repair. Table~
+ef{tab:detector} reports both.
+
+\begin{table*}[t]
+\centering
+\caption{Detector behaviour on three synthetic regimes, eight seeds per row, 1{,}200 regions per sample. The mechanism flag fires on the score shift within covariate bins.}
+\label{tab:detector}
+\small
+\begin{tabular}{lccc}
+\toprule
+& \multicolumn{1}{c}{covariate} & \multicolumn{2}{c}{mechanism} \\
+\textbf{Regime} & \textbf{4 bins} & \textbf{4 bins} & \textbf{8 bins} \\
+\midrule
+No shift & 0/8 & 0/8 & 0/8 \\
+Covariate shift only & 8/8 & 1/8 & 0/8 \\
+Covariate and mechanism shift & 8/8 & 8/8 & 0/8 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The detector separates the two regimes at four bins, and its one false positive per
+eight seeds costs coverage rather than safety: the system withdraws a guarantee it could
+have kept. At eight bins the false positive disappears and so does the power, because
+each bin then holds too few samples. Bin width is therefore a parameter with its own
+operating characteristic, fixed from a held-out split before the guarantee is used, and
+the honest claim is that the detector is characterised rather than exact.
+
 \subsection{Imaging experiments}
 \todo{Risk--coverage--effort fronts per visibility regime on real data; ablations
 on the covariate set; validity tables on held-out structures; the regimes where
