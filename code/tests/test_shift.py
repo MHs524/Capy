@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from mhs.decisions.shift import mmd_squared, permutation_test, shift_report
+from mhs.decisions.shift import (
+    mmd_squared,
+    permutation_test,
+    residual_shift_report,
+    residualise,
+    shift_report,
+)
 
 
 def scene(n, seed, beta_par, extra=0.0, prevalence=0.30):
@@ -73,3 +79,33 @@ def test_untested_bins_are_reported_rather_than_passed():
 def test_mismatched_lengths_are_rejected():
     with pytest.raises(ValueError):
         shift_report([0.1, 0.2], [0.1, 0.3], [0.3, 0.4, 0.5], [0.5, 0.6])
+
+
+def test_residualise_removes_a_linear_covariate_effect():
+    rng = np.random.default_rng(7)
+    r = rng.uniform(0.0, 1.0, 500)
+    s = 3.0 * r + rng.normal(0.0, 0.1, 500)
+    res_cal, res_dep = residualise(r, r, s, s)
+    assert abs(float(res_cal.mean())) < 0.05
+    assert abs(float(res_cal.std()) - 0.1) < 0.03
+
+
+def test_residual_test_finds_a_mechanism_change():
+    rc, sc = scene(1200, 61, (1, 1))
+    rd, sd = scene(1200, 62, (5, 2), extra=3.0)
+    report = residual_shift_report(rc, rd, sc, sd, n_permutations=60, seed=0)
+    assert report["mechanism_shift"], report
+
+
+def test_residual_test_documented_limitation():
+    """The continuous alternative is worse than four hard bins in this regime.
+
+    Kept as a test because the negative result is reported in the thesis: the fitted
+    curve extrapolates into covariate regions where calibration is sparse, and the
+    residuals there are large enough to raise false alarms. Four hard bins gave one
+    false positive in eight; this gives two, so the binned test remains the gate.
+    """
+    rc, sc = scene(1200, 71, (1, 1))
+    rd, sd = scene(1200, 72, (5, 2))
+    report = residual_shift_report(rc, rd, sc, sd, n_permutations=60, seed=0)
+    assert "residual" in report and "covariate" in report

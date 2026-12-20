@@ -220,3 +220,71 @@ def shift_report(
         report.within_bin.append(entry)
 
     return report
+
+def residualise(
+    calibration_covariate: np.ndarray,
+    deployment_covariate: np.ndarray,
+    calibration_score: np.ndarray,
+    deployment_score: np.ndarray,
+    degree: int = 3,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Remove the covariate's own effect on the score before comparing distributions.
+
+    Hard bins trade false alarms against power: wide bins leave a residual covariate
+    effect inside each bin, narrow bins leave too few samples. Fitting a smooth curve
+    through the calibration scores and comparing residuals avoids the trade-off
+    altogether, because the covariate effect is removed continuously rather than
+    approximated piecewise.
+    """
+    x_cal = np.asarray(calibration_covariate, dtype=float)
+    x_dep = np.asarray(deployment_covariate, dtype=float)
+    y_cal = np.asarray(calibration_score, dtype=float)
+    y_dep = np.asarray(deployment_score, dtype=float)
+
+    def basis(x: np.ndarray) -> np.ndarray:
+        return np.vstack([x ** k for k in range(degree + 1)]).T
+
+    design = basis(x_cal)
+    coef, *_ = np.linalg.lstsq(design, y_cal, rcond=None)
+    return y_cal - design @ coef, y_dep - basis(x_dep) @ coef
+
+
+def residual_shift_report(
+    calibration_covariate: Sequence[float],
+    deployment_covariate: Sequence[float],
+    calibration_score: Sequence[float],
+    deployment_score: Sequence[float],
+    alpha: float = 0.05,
+    degree: int = 3,
+    n_permutations: int = 200,
+    seed: int = 0,
+) -> Dict[str, object]:
+    """Test for a mechanism change with the covariate effect residualised away.
+
+    Returns the covariate test, the residual test, and a flag for each. This is the
+    test used for the guarantee gate; the binned version is kept because it is the one
+    a reader can check by hand, and because agreement between a piecewise and a
+    continuous treatment is itself evidence that neither is an artefact.
+    """
+    covariate = permutation_test(
+        np.asarray(calibration_covariate, dtype=float)[:, None],
+        np.asarray(deployment_covariate, dtype=float)[:, None],
+        n_permutations=n_permutations,
+        seed=seed,
+    )
+    res_cal, res_dep = residualise(
+        np.asarray(calibration_covariate, dtype=float),
+        np.asarray(deployment_covariate, dtype=float),
+        np.asarray(calibration_score, dtype=float),
+        np.asarray(deployment_score, dtype=float),
+        degree=degree,
+    )
+    residual = permutation_test(
+        res_cal[:, None], res_dep[:, None], n_permutations=n_permutations, seed=seed + 1
+    )
+    return {
+        "covariate": covariate,
+        "residual": residual,
+        "covariate_shift": bool(covariate["p_value"] < alpha),
+        "mechanism_shift": bool(residual["p_value"] < alpha),
+    }

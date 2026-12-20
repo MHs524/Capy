@@ -1,3 +1,4 @@
+from .shift import permutation_test, residual_shift_report, shift_report
 from .risk_control import (
     ACTION_NAMES,
     DAMAGE,
@@ -24,4 +25,7 @@ __all__ = [
     "calibrate_three_way",
     "decide",
     "empirical_missed_rate",
+    "permutation_test",
+    "residual_shift_report",
+    "shift_report",
 ]

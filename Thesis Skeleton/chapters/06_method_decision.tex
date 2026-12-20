@@ -252,7 +252,7 @@ moved. The mechanism flag fires when the score distribution has moved within cov
 bins, which is the condition under which the certificate is void. Two bin widths are
 shown because they trade the two errors against each other.}
 \label{tab:detector}
-ootnotesize
+\footnotesize
 \begin{tabular}{lccc}
 	oprule
 & \multicolumn{1}{c}{	extbf{covariate}} & \multicolumn{2}{c}{	extbf{mechanism}} \\
@@ -279,13 +279,24 @@ threshold is set conservatively.
 
 At eight bins the false positive disappears and so does the power: zero of eight under a
 mechanism change at twelve hundred regions, because each bin then holds too few samples
-for the test to see a shift that four bins detect easily. Bin width is therefore not a
-presentation choice but a parameter with its own operating characteristic, and the
-honest statement is that the detector is characterised rather than exact. On the field
-data of Chapter~
-ef{ch:experiments} the bin width is fixed from a held-out calibration
-split before the guarantee is used on any structure, which is the same discipline the
-rest of the thesis applies to thresholds.
+for the test to see a shift that four bins detect easily.
+
+The obvious way out of that trade-off is to stop binning: fit a smooth curve through the
+calibration scores against the covariate and compare the residuals of the two samples, so
+that the covariate effect is removed continuously rather than approximated piecewise. It
+was implemented and it is worse. On the same eight seeds it raised the mechanism flag once
+with no shift at all and twice under a covariate-only shift, against zero and one for four
+hard bins, while keeping the same power. The reason is visible in the covariates: the
+deployment sample concentrates where calibration is sparse, the fitted curve extrapolates
+there, and the extrapolation error is large enough to look like a change of mechanism. The
+continuous variant is retained in the code with that finding attached, because a negative
+result about a plausible improvement is worth more to the next reader than silence.
+
+Bin width is therefore not a presentation choice but a parameter with its own operating
+characteristic, and the honest statement is that the detector is characterised rather than
+exact. On the field data of Chapter~\ref{ch:experiments} it is fixed from a
+held-out calibration split before the guarantee is used on any structure, which is the same
+discipline the rest of the thesis applies to thresholds.
 
 \section{Recalibration without labels}
 \label{sec:tta-ch}

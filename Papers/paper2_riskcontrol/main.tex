@@ -385,7 +385,13 @@ Covariate and mechanism shift & 8/8 & 8/8 & 0/8 \\
 
 The detector separates the two regimes at four bins, and its one false positive per
 eight seeds costs coverage rather than safety: the system withdraws a guarantee it could
-have kept. At eight bins the false positive disappears and so does the power, because
+have kept. Replacing the bins with a smooth fit through the calibration scores, so that the
+covariate effect is residualised continuously, removed the trade-off in principle and
+not in practice: it raised the mechanism flag once with no shift at all and twice under
+a covariate-only shift, against zero and one for the bins, because the fit extrapolates
+into covariate regions where the calibration sample is sparse. The binned test remains
+the gate, and the negative result is reported because a plausible improvement that
+fails is worth more to the next reader than silence. At eight bins the false positive disappears and so does the power, because
 each bin then holds too few samples. Bin width is therefore a parameter with its own
 operating characteristic, fixed from a held-out split before the guarantee is used, and
 the honest claim is that the detector is characterised rather than exact.
