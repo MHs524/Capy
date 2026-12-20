@@ -14,8 +14,8 @@ D:\MHS\Private\St\irq\PhD\Theses\Underwater Inspection with Multimodal Imagery
 Verify the workspace in three commands:
 
 ```sh
-bash build.sh          # builds every document; thesis should report 53 pages
-cd code && python -m pytest    # 33 tests should pass
+bash build.sh          # builds every document; thesis should report 56 pages
+cd code && python -m pytest    # 71 tests should pass
 git status --short            # should print nothing
 ```
 
@@ -24,10 +24,10 @@ git status --short            # should print nothing
 | Artefact | State |
 |---|---|
 | `Research Plan/plan.pdf` | 18 pp: scope decision, competitor audit, titles, dataset matrix, method stack, chapter budget, publication gates |
-| `Thesis Skeleton/main.pdf` | 53 pp; 8 of 10 chapters drafted, 3 appendices; compiles with no overfull boxes |
-| `Papers/paper2_riskcontrol/main.pdf` | 4 pp draft with two measured tables; submitted first by design |
+| `Thesis Skeleton/main.pdf` | 56 pp; 8 of 10 chapters drafted, 3 appendices; compiles with no overfull boxes |
+| `Papers/paper2_riskcontrol/main.pdf` | 5 pp draft with three measured tables; submitted first by design |
 | `Papers/paper1_crossmodal/main.pdf` | 2 pp skeleton; method depends on the renderer |
-| `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant |
+| `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant, shift detector |
 | `code/mhs/render/` | water-column forward model and the plausibility gate for rendered pairs |
 | `code/mhs/models/` | masked modality objective, differentiable, with the per-sample masking rationale |
 | `code/mhs/eval/` | leak-proof splits, defect-level metrics, cluster bootstrap, LaTeX table writer |
@@ -42,6 +42,14 @@ At a 5 percent target with delta 0.1: 1,000 and 2,000 labelled regions certify n
 5,000 buys 19.5 percent coverage at a realised 3.0 percent; 10,000 buys 25.6 percent at
 3.5 percent; 20,000 buys 30.1 percent at 4.3 percent. Annotation budget is a design
 variable of the same rank as the architecture.
+
+**The shift detector is characterised, not exact.** At 1,200 regions and four covariate
+bins it finds the mechanism change in 8 of 8 seeds and raises one false positive in 8 when
+only the covariate moved; at eight bins the false positive vanishes and so does the power.
+Residualising the covariate continuously instead of binning is worse (one false alarm with
+no shift, two under covariate-only shift), because the deployment sample clusters where
+calibration is sparse. Bin width is therefore a tuned parameter with a measured operating
+characteristic.
 
 **Covariate reweighting does not survive a change in the score–label mechanism.**
 Weighting corrects the estimate of a shifted risk (0.078 against a truth of 0.075,
