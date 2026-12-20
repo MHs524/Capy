@@ -159,6 +159,44 @@ these sample sizes the multiplicity correction over four hundred candidates is n
 what binds: the sample size is. A thesis that reported only the coverage of its
 preferred operating point would hide both facts.
 
+
+The same procedure answers the question a field campaign actually asks: how much
+annotation does a chosen operating point cost? Table~
+ef{tab:budget} sweeps the two
+parameters an owner controls --- the tolerated missed-damage rate and the labelled
+regions available --- on the same synthetic scores.
+
+\begin{table}[htbp]
+\centering
+\caption{Annotation budget: coverage obtained at a certified missed-damage rate, on a
+held-out sample of thirty thousand regions. A dash means no threshold could be certified
+at that sample size, which is the honest answer rather than a small coverage figure.}
+\label{tab:budget}
+\small
+\begin{tabular}{lcccc}
+	oprule
+	extbf{Tolerated rate} & 	extbf{5{,}000} & 	extbf{10{,}000} & 	extbf{20{,}000} & 	extbf{50{,}000} \\
+\midrule
+2\% & --- & --- & --- & 4.3\% \\
+5\% & 19.2\% & 25.4\% & 29.8\% & 31.6\% \\
+10\% & 48.2\% & 51.8\% & 52.3\% & 54.5\% \\
+15\% & 64.5\% & 67.2\% & 68.2\% & 69.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three planning consequences follow, and the first is uncomfortable. Coverage saturates
+early: doubling the annotation from twenty thousand regions to fifty thousand buys about
+two percentage points at a five percent target. What the annotation buys instead is
+\emph{precision of the claim}, so the marginal region is worth labelling for the
+certificate rather than for the coverage. Second, the tolerated rate is the expensive
+parameter, not the dataset: moving from ten percent to five percent costs roughly half the
+coverage, and moving to two percent puts the certificate out of reach of any campaign that
+could be run in a doctorate --- fifty thousand labelled regions bought four percent of the
+surface. Third, the practical operating band for a thesis-scale campaign is therefore five
+to ten percent at twenty thousand regions, and the thesis reports its field results there
+rather than promising a tighter bound it cannot certify.
+
 \section{The boundary of reweighting}
 \label{sec:boundary-ch}
 
