@@ -28,6 +28,8 @@ git status --short            # should print nothing
 | `Papers/paper2_riskcontrol/main.pdf` | 4 pp draft with two measured tables; submitted first by design |
 | `Papers/paper1_crossmodal/main.pdf` | 2 pp skeleton; method depends on the renderer |
 | `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant |
+| `code/mhs/render/` | water-column forward model and the plausibility gate for rendered pairs |
+| `code/mhs/models/` | masked modality objective, differentiable, with the per-sample masking rationale |
 | `code/mhs/eval/` | leak-proof splits, defect-level metrics, cluster bootstrap, LaTeX table writer |
 | `code/mhs/data/` | Cohen's kappa, nominal Krippendorff alpha, corpus register and audit |
 | `Field Pack/` | capture protocol, sheet templates and a checker that rejects an unrecoverable omission |
@@ -73,8 +75,9 @@ cloud machines are not currently an option through Capy.
 
 1. ~~**Field capture pack.**~~ **Done** — `Field Pack/field_pack.pdf`, with `captures_template.csv`,
    `defects_template.csv` and a checker (`code/scripts/check_capture_sheet.py`).
-2. **Rendering pipeline** (`render/`). Parameterised water column plus acoustic branch,
-   with the plausibility checks of Chapter 2 as acceptance tests. Needs the GPU.
+2. **Rendering pipeline.** *Forward model and plausibility gate are done and tested*
+   (`code/mhs/render/`). What remains is the acoustic branch and the learned decoder
+   around them, then the GPU runs.
 3. **Chapter 5** (representation) and **Paper 1** experiments. Needs the pipeline.
 4. **Chapter 8** (experiments) and the field validation. Needs results and the site.
 5. **Thesis integration**, trimming to 120 pages, and the two submission gates.

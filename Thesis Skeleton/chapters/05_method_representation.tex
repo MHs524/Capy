@@ -1,46 +1,152 @@
 \chapter{Method I: Physics-Grounded Cross-Modal Pretraining}
 \label{ch:representation}
 
-Dense optical--acoustic pairs of defects are the scarcest resource in this
-problem. The method in this chapter manufactures the supervision instead of
-waiting for it, and then proves that the manufactured supervision transfers.
+Dense optical--acoustic pairs of defects are the scarcest resource in this problem.
+Paired \emph{scene} data exists and is growing; paired \emph{defect} data does not
+exist publicly at all. The method in this chapter manufactures the supervision rather
+than waiting for it, and then proposes to prove that the manufactured supervision
+transfers.
+
+Two parts of the method are settled and implemented; the third is not. The forward
+model of \S\ref{sec:forward-model} and the plausibility gate of \S\ref{sec:gate} are
+code with tests, and the masked objective of \S\ref{sec:mmm} is code with tests. The
+label-efficiency study of \S\ref{sec:label-efficiency} is a design awaiting a
+renderer and a GPU, and it is written as a design rather than as a result.
 
 \section{Why weak pairing is the right problem}
-\label{sec:ch:representation-why-weak-pairing-is-the-right-problem}
+\label{sec:weak-pairing}
 
-Co-occurrence, time alignment, and geometric alignment as three levels of
-pairing, and the level at which existing corpora actually sit.
+Pairing between an optical and an acoustic observation can mean three different
+things, and conflating them is why the literature's numbers are hard to compare.
+
+\begin{description}[leftmargin=1.7em,itemsep=0.3em]
+\item[Temporal pairing.] The two observations were recorded within the same few
+seconds. This is cheap and it is what a stereo rig gives for free, but two sensors
+mounted side by side see different surfaces when the vehicle is close to a wall.
+\item[Geometric pairing.] The two observations cover the same surface, with the
+correspondence given by pose and calibration. This is what a fusion method actually
+needs, and it costs a calibration procedure and a registration step.
+\item[Semantic pairing.] The two observations agree on \emph{what} is there, defect
+included. This is what supervised cross-modal training assumes and what almost no
+dataset provides.
+\end{description}
+
+The public corpora sit at the first level, enriched towards the second by mounting
+geometry; defect-level data would need the third. The method therefore trains where the
+data is --- temporal and geometric co-occurrence --- and asks the model to learn what
+would let it infer the third. That is exactly what a masked objective does, and it is
+why the objective rather than the architecture is the contribution.
+
+\section{The forward model}
+\label{sec:forward-model}
+
+Rendered pairs are training data only if the parameters that produced them are known
+and exposed. The forward model is the single-scattering approximation of
+Chapter~\ref{ch:physics}, applied per channel:
+\begin{equation}
+I_\lambda = J_\lambda\,e^{-c_\lambda d} + B_{\infty}\bigl(1 - e^{-c_\lambda d}\bigr),
+\qquad \lambda \in \{R,G,B\},
+\label{eq:forward}
+\end{equation}
+with $c$ in inverse metres, $d$ the range, and $B_\infty$ the veiling light. It is
+implemented as a pure function of radiance, range, and a \texttt{WaterColumn} value
+(\texttt{code/mhs/render/medium.py}), for one reason: a renderer that hides its
+parameters cannot generate supervision for a thesis about evidence, because the mapping
+from appearance to physical cause is exactly what the training signal is supposed to
+teach.
+
+The model ignores multiple scattering. That is the same approximation the thesis states
+in the text, and it is stated in the code as well, because a renderer claiming more than
+its physics supports is worse than a simple one that declares its assumptions. The
+acoustic branch is simulated by beam tracing against the same geometry
+\citep{bellhop2011, arlpy2020}, so a rendered pair shares a scene and differs only in
+the imaging physics --- which is what makes the pair informative.
+
+\section{The plausibility gate}
+\label{sec:gate}
+
+A rendered pair that a physicist would reject is not a training signal, so the pipeline
+has a gate rather than a quality score. Three quantities are checked, each predicted by
+Equation~\eqref{eq:forward} rather than measured from a real capture, so that a
+renderer cannot pass by learning the artefact it is being tested against:
+
+\begin{enumerate}
+\item \textbf{Contrast decay with range.} Fitting $\log$ contrast against range should
+recover each channel's attenuation coefficient within a stated tolerance. A renderer
+that gets the ordering right but the rate wrong is rejected.
+\item \textbf{Channel ordering.} Recovered attenuation must decrease from red to blue
+for any water in which blue penetrates furthest. A column that reverses the order is
+either a different water body or a bug, and both need a human to say which.
+\item \textbf{Speckle statistics.} Simulated acoustic intensity follows a gamma
+distribution with shape equal to the number of looks, so its coefficient of variation
+is $1/\sqrt{L}$. A despeckling step applied before the check would hide exactly the
+statistics the check exists to verify, which is why the check is run on raw simulated
+returns.
+\end{enumerate}
+
+The gate is exercised by the test suite: a stack rendered through a known column passes,
+and the same stack judged against a deliberately wrong column fails on the slope test.
+That test is the difference between a gate and a decoration.
 
 \section{Masked modality modelling}
-\label{sec:ch:representation-masked-modality-modelling}
+\label{sec:mmm}
 
-Objective, tokenisation of the sonar branch, reconstruction targets, and the
-mechanism by which correspondence emerges without pixel pairs.
+Given paired views $(\bm{x}^{\opt}, \bm{x}^{\son})$ tokenised into sequences, the
+objective masks a proportion $\rho$ of one modality's tokens and asks the model to
+reconstruct them from the other, with the masked positions alone scored:
+\begin{equation}
+\mathcal{L}_{\mathrm{MMM}}
+= \frac{1}{|\mathcal{M}|}\sum_{i\in\mathcal{M}}
+  \bigl\| \hat{\bm{z}}_i - \bm{z}_i \bigr\|^2 ,
+\label{eq:mmm}
+\end{equation}
+where $\mathcal{M}$ is the masked set and $\bm{z}$ the target tokens. Unmasked tokens
+contribute nothing: they are visible inputs, and scoring them rewards copying, which is
+the most common way a masked objective measures nothing.
 
-\section{Physics-grounded pair synthesis}
-\label{sec:ch:representation-physics-grounded-pair-synthesis}
+Masking is sampled per sample rather than per batch, and that detail is not cosmetic. A
+batch-wide mask lets the model read the same token from a neighbouring sample and
+quietly turns reconstruction into denoising. Both behaviours are pinned by tests
+(\texttt{code/tests/test\_mmm.py}), including one that checks the loss is differentiable
+with respect to the prediction --- a mask that carries no gradient is the silent failure
+mode of this whole family of methods.
 
-Rendering the water column with a physically parameterised scene
-representation, and generating the acoustic branch by beam-traced echo
-simulation; validity checks against real captures.
+Two encoders are used on the two branches. The optical branch uses a frozen visual
+backbone with low-rank adapters, since the label budget cannot support training from
+scratch. The acoustic branch uses a selective state-space encoder whose advantage is not
+architectural elegance but aspect ratio: a sonar return is a long, narrow, texture-poor
+strip, and a sequence model that does not assume square inputs handles it without the
+padding that a convolutional stack would need.
 
-\section{Adapters and low-rank tuning}
-\label{sec:ch:representation-adapters-and-low-rank-tuning}
+\section{The label-efficiency study}
+\label{sec:label-efficiency}
 
-How much of a frozen foundation backbone to adapt for a domain this far from
-natural images, and the evidence that less is more at this data scale.
+The claim the chapter will make is a curve, not a number: that a representation
+pretrained on rendered pairs reaches the accuracy of supervised training with fewer real
+labelled pairs, and that it transfers to a structure and a sensor it never saw. The
+study is specified here so that it cannot be tuned after the fact.
 
-\section{State-space encoders for sonar strips}
-\label{sec:ch:representation-state-space-encoders-for-sonar-strips}
+\begin{itemize}
+\item \textbf{Independent variable}: the number of real labelled pairs available for
+adaptation, at 0, 25, 100, 400, and the full set.
+\item \textbf{Dependent variables}: defect segmentation accuracy on held-out structures,
+and the calibration set needed to certify a missed-damage rate at the level of
+Chapter~\ref{ch:decision}. The second is included because a representation that improves
+accuracy while requiring more calibration data has not helped the decision.
+\item \textbf{Comparisons}: supervised training without pretraining; pretraining on real
+weakly paired data; pretraining on appearance-based pseudo-pairs in the manner of SRST
+\citep{rgbs50_2024}; and the present method. The third comparison is the one that
+matters, because it is the cheap version of the same idea and it already exists.
+\item \textbf{Splits}: site-held-out, sensor-held-out, and visibility-held-out, as
+specified in Chapter~\ref{ch:data}.
+\item \textbf{Pre-registration}: the curve, the comparisons, and the splits are fixed
+before the first run. If the method loses, the chapter reports a negative result and the
+thesis says which claim it withdraws.
+\end{itemize}
 
-The aspect-ratio and sequence-length argument, the architecture, and the
-comparison against convolution and attention baselines.
-
-\section{Label-efficiency study}
-\label{sec:ch:representation-label-efficiency-study}
-
-Performance as a function of the number of real labelled pairs, with the
-transfer point identified; the central figure of Paper~1.
-
-\vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: outline plus Paper 1 skeleton in Papers/paper1\_crossmodal Target length for this chapter: see the page budget in the research plan.\end{quote}
+\vspace{0.5cm}
+\begin{quote}\small\itshape\color{muted}
+Status: method sections implemented and tested; the study above is specified and not
+yet run, pending a renderer on adequate hardware. No result in this chapter is asserted
+in advance of measurement.
+\end{quote}
