@@ -1,57 +1,229 @@
 \chapter{Experiments}
 \label{ch:experiments}
 
-Every claim in Chapters~5--7 is answered here, on data the method has never
-seen, with the failure cases shown rather than filtered.
+This chapter holds every measurement in this thesis. The rule it follows is that a number
+appears here only if a stored artefact produces it: the runner writes one row per
+configuration and seed, the tables are generated from those rows, and
+Appendix~\ref{app:reproduce} names the command that regenerates them. Where a claim in
+Chapters~\ref{ch:representation}--\ref{ch:geometry} has not been measured, it is listed in
+\S\ref{sec:exp-not-measured} rather than estimated.
 
-\section{Protocol and metrics}
-\label{sec:ch:experiments-protocol-and-metrics}
+The arrangement is deliberate. Chapter~\ref{ch:representation} states what the method
+claims and, where the claim has already been tested, states its verdict. This chapter is
+where the evidence lives: the apparatus, the protocol, the per-seed detail, the failures,
+and the replication history that changed one verdict.
 
-Detection and segmentation metrics at patch and instance level, missed-defect
-rate at fixed coverage, calibration error, and the availability cost of
-abstention.
+\section{The apparatus, and what it can decide}
+\label{sec:exp-apparatus}
+
+The representation experiments run on physically rendered pairs rather than on a hull,
+because the question they ask is about label efficiency and a label budget cannot be varied
+on real data at a cost anyone would pay. The scene model is described in
+\S\ref{sec:first-gate}; three properties of it matter here.
+
+\paragraph{The label is not a function of either image.} Defect visibility is Bernoulli
+$(0.75)$ per modality and independent, so a fraction of defects is invisible in both.
+Fouling contaminates the optical view only and weld echo the acoustic view only. This is
+what stops the experiment from being a renderer-inversion exercise: an earlier generator of
+ours, in which the acoustic image was an algebraic function of the label, produced IoU
+$0.998$ for every arm at every budget, and eight labelled scenes sufficed to reach that
+score on held-out scenes. A benchmark with a zero Bayes error cannot measure a label
+budget, whatever the model.
+
+\paragraph{The difficulty is measured, not asserted.} Defect radii run from one to six
+pixels, contrast is depth-attenuated to about $0.02$ at three metres, and the acoustic image
+is misregistered by up to two pixels. The resulting task sits far from both ceilings: a
+five-line operator (smoothed threshold on either modality) reaches IoU $0.50$--$0.56$, and
+a ten-seed fusion model reaches $0.432$ against a maximum of $1$. There is room above and
+below, which is the property a benchmark needs if a difference between methods is to mean
+anything.
+
+\paragraph{What it cannot decide.} Absolute accuracy is not field accuracy, and the
+pretraining pairs come from the same generator as the evaluation scenes, so the arrangement
+favours the pretrained arm. That direction of bias is why a negative result here counts and
+a positive one would not: the method was measured on its own distribution and still did not
+gain.
+
+\section{Protocol and statistics}
+\label{sec:exp-protocol}
+
+\paragraph{Metrics.} Per-scene IoU, averaged over held-out scenes, is the primary
+segmentation metric, in preference to pooled or micro IoU. Micro IoU weights each scene by
+its defect area, so one large defect decides the score and the small ones --- the ones an
+inspection misses --- vanish from it. The decision-relevant metrics are the
+\emph{missed-damage rate}, the share of scenes containing damage where less than ten per
+cent of the defect area is recovered, and \emph{recall at 0.3 overlap}. Both are used in
+Chapter~\ref{ch:decision} to certify a bound, so a representation that improves IoU while
+worsening them has not helped the decision.
+
+\paragraph{Design.} Every comparison is paired: the same seed produces the same scenes, the
+same initialisation and the same fine-tuning order for both arms, so a paired difference
+removes scene difficulty from the comparison. Seeds vary the scene pool and the weight
+initialisation together, which is the dominant source of variance at this scale.
+
+\paragraph{Resolution, measured rather than assumed.} The per-seed standard deviation of the
+paired difference is $0.04$ IoU for pretraining against supervised training and $0.066$ for
+fusion against optics alone. At eighty per cent power that implies about fourteen seeds to
+detect $0.03$ of pretraining effect and thirty-eight to detect $0.03$ of fusion effect;
+three seeds resolve only effects near $0.07$. Those numbers, not convention, set the seed
+counts used here, and they are the reason the ten-seed replication exists.
+
+\paragraph{A floor on what counts.} Two independent productions of the same seed differ by
+up to $0.006$ IoU, because CPU reductions do not associate identically between runs. No
+claim in this thesis rests on a difference below $0.01$ IoU. This floor is measured, from
+six arm-by-seed pairs produced twice, and it is reported because a reproducibility claim
+that has not been tested is a claim about intentions.
+
+\paragraph{Pre-registration and replication.} The study, its comparisons and its splits were
+written down before the first run (Appendix~\ref{app:reproduce}). Where a first result
+prompted an explanation, the explanation was specified before its experiment was run. That
+discipline is what allows \S\ref{sec:replication} to report a three-seed effect that
+dissolved under replication without the appearance of a story chosen afterwards.
 
 \section{Representation results}
-\label{sec:ch:experiments-representation-results}
+\label{sec:exp-representation}
 
-Label-efficiency curves, cross-site and cross-sensor transfer, ablations on
-pairing level and on rendering fidelity; the Paper~1 result set.
+Four arms answer two questions at 128 labelled pairs: whether the acoustic modality adds
+information the optical view lacks (fusion against optics alone, and both against acoustics
+alone), and whether masked cross-modal pretraining converts that complementarity into a
+smaller label budget (pretrained against supervised, on two pretraining targets). The
+summary is in Table~\ref{tab:ten-seed} of Chapter~\ref{ch:representation}; the per-seed
+detail is here, because a mean hides exactly the thing that matters in a ten-seed study ---
+whether the sign is consistent.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-seed per-scene IoU at 128 labelled pairs, ten seeds. Columns 2--5 are the four
+arms; columns 6--7 are the missed-damage rate for the two arms that differ in modality. The
+fusion arm is above the optical arm in eight of ten seeds, and the two pretraining arms
+track it without a consistent sign.}
+\label{tab:per-seed}
+\small
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Seed} & \textbf{fusion} & \textbf{pretrain} & \textbf{pretrain} & \textbf{optical} & \textbf{missed} & \textbf{missed} \\
+ & \textbf{supervised} & \textbf{clutter} & \textbf{clean} & \textbf{only} & \textbf{fusion} & \textbf{optical} \\
+\midrule
+0 & 0.467 & 0.441 & 0.454 & 0.468 & 0.070 & 0.258 \\
+1 & 0.368 & 0.390 & 0.467 & 0.383 & 0.062 & 0.234 \\
+2 & 0.493 & 0.433 & 0.437 & 0.397 & 0.078 & 0.234 \\
+3 & 0.466 & 0.455 & 0.495 & 0.412 & 0.086 & 0.203 \\
+4 & 0.416 & 0.437 & 0.408 & 0.389 & 0.078 & 0.234 \\
+5 & 0.416 & 0.452 & 0.449 & 0.393 & 0.062 & 0.258 \\
+6 & 0.444 & 0.414 & 0.440 & 0.373 & 0.062 & 0.219 \\
+7 & 0.397 & 0.455 & 0.377 & 0.336 & 0.070 & 0.227 \\
+8 & 0.457 & 0.413 & 0.449 & 0.261 & 0.078 & 0.219 \\
+9 & 0.399 & 0.407 & 0.397 & 0.246 & 0.055 & 0.156 \\
+\midrule
+mean & 0.432 & 0.430 & 0.437 & 0.366 & 0.070 & 0.224 \\
+s.e. & 0.012 & 0.007 & 0.011 & 0.021 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Fusion: consistent in sign, small in overlap.} The paired difference is
+$+0.067 \pm 0.021$ and positive in eight of ten seeds, the two exceptions being a seed where
+the optical arm happened to land well (seed 0, $0.468$ against $0.467$) and one where fusion
+underperformed its own average (seed 1). What separates the arms sharply is not overlap but
+the missed-damage rate: $0.070$ against $0.224$, a factor of $3.2$, with per-seed ranges
+$[0.055, 0.086]$ and $[0.156, 0.258]$ that do not overlap in any seed.
+
+A factor of three in missed damage for two IoU points is the central quantitative claim of
+this thesis, and it is worth being precise about why the two metrics disagree. IoU is
+dominated by large defects, which both arms recover. The missed-damage rate counts a scene
+as failed when less than a tenth of its defect is covered, which happens for the small
+defects that optics alone cannot resolve through turbidity and that the acoustic view
+locates but cannot delineate. Adding the second modality moves exactly the cases the
+decision layer cares about, and barely moves the average.
+
+\paragraph{The advantage has a label cost.} In the budget sweep of
+Table~\ref{tab:label-eff-hard} the fused arm is indistinguishable from optics alone at
+eight pairs ($0.270$ against $0.275$) and separates from 32 pairs onward. The agreement rule
+--- fouling contradicts the acoustic view, weld echo contradicts the optical one, damage is
+present in both --- has to be learned, and eight labelled pairs do not contain enough
+examples of contradiction. This is a design fact about weak supervision rather than a
+tuning artefact: no variant we tried changed the ordering of the arms at eight pairs.
+
+\paragraph{Pretraining: no effect.} The two pretrained arms sit at $0.430 \pm 0.007$ and
+$0.437 \pm 0.011$ against $0.432 \pm 0.012$ supervised, with paired differences of
+$-0.003 \pm 0.012$ and $+0.005 \pm 0.014$ over ten seeds. Both intervals contain zero. The
+ninety-five per cent interval for the clutter arm excludes any gain above $+0.025$ IoU and
+any loss beyond $-0.030$: whatever the masked objective is doing, it is not changing the
+label requirement at this budget.
+
+Two features of the per-seed table make that conclusion more than a null result from an
+underpowered test. The pretrained arms have \emph{lower} per-seed spread ($0.023$ and
+$0.035$ against $0.039$ for supervised fusion), which is what a helpful initialisation
+looks like in the variance even when it does not move the mean; and the clean-target arm,
+which was designed to help if the objective were the problem, does not help. A useful
+initialisation that reduces variance but not bias would be a real finding with a different
+story; on these data it does not reach the resolution of the study either.
+
+\paragraph{Why the first answer was wrong.} \S\ref{sec:replication} of
+Chapter~\ref{ch:representation} records it in full; the summary is that a three-seed
+production reported the pretrained arm $0.040 \pm 0.011$ behind, negative in every seed, and
+two pre-registered explanations were attached and tested. The ten-seed replication returned
+$-0.003 \pm 0.012$ for the same configuration. The three numbers that looked like a
+mechanism --- the deficit, the learning-rate insensitivity, the improvement from a clean
+target --- were all inside the noise of a design that resolved only $0.07$.
 
 \section{Decision results}
-\label{sec:ch:experiments-decision-results}
+\label{sec:exp-decision}
 
-Risk--coverage--availability fronts per visibility regime, validity of the bound
-under shift, and comparison against softmax thresholding, ensembles, Monte Carlo
-dropout, and evidential baselines; the Paper~2 result set.
+The decision layer is evaluated in Chapter~\ref{ch:decision}, on scores whose distributions
+are known exactly, because a certified bound can only be checked against a known truth.
+Three results there are measurements rather than designs: the calibration sample size a
+certificate needs at $\alpha = 0.05$ (Table~\ref{tab:cal-size}), the coverage bought at that
+sample size (Table~\ref{tab:budget}), and the operating characteristic of the shift detector
+under a change of the score--label mechanism. Their protocol is: draw a calibration sample
+of known size, certify a threshold, then measure coverage and realised missed rate on a
+disjoint held-out sample large enough to resolve the difference.
+
+One experiment in this chain is not yet run and is specified here so it cannot be shaped
+after the fact. \emph{Detector to certificate.} Take the fused detector at a fixed label
+budget, extract per-scene defect scores from the held-out set of \S\ref{sec:exp-protocol},
+and apply the certificate of Chapter~\ref{ch:decision} to those scores rather than to
+synthetic ones. Report the coverage achieved at a certified five per cent missed-damage rate,
+and the calibration sample the detector's score distribution requires. The prediction to
+test is that the realised missed rate sits near the certified bound rather than far below it
+--- the interesting failure mode being a bound that is conservative on synthetic scores and
+vacuous on real ones. Nothing in this thesis depends on the answer; it is the cleanest
+remaining link between the two halves of the contribution.
 
 \section{Geometry results}
-\label{sec:ch:experiments-geometry-results}
+\label{sec:exp-geometry}
 
-Risk-annotated models of two elements, coverage maps, and the next-best-view
-comparison.
+The risk-annotated asset model of Chapter~\ref{ch:geometry} has no measurement behind it and
+no data source in this project to give it one. An inventory of structures, their inspection
+histories and their defect populations does not exist here, and simulating one would put a
+number in a table that means nothing outside the simulation. The chapter therefore states
+its method, its interface and what would falsify it, and this section repeats that it is
+unmeasured rather than leaving a reader to infer otherwise.
 
 \section{Field validation}
-\label{sec:ch:experiments-field-validation}
+\label{sec:exp-field}
 
-The held-out structures, what the system found, what the inspector found, and
-the disagreements analysed individually.
+Not run. The capture protocol of Appendix~\ref{app:protocol} and the sheets of
+Appendix~\ref{app:datasheet} are the design of the experiment: one or more structures, two
+visits, a colour chart and a scale bar in every frame, an independent certified defect
+survey as the comparison, and the disagreement between system and inspector adjudicated case
+by case. Until that exists, no claim in this thesis is evidence about a hull, and the
+transfer results Paper~1 wants cannot be written.
 
-\section{Edge deployment}
-\label{sec:ch:experiments-edge-deployment}
+\section{What is not measured}
+\label{sec:exp-not-measured}
 
-Latency, memory, and decision quality after quantisation and distillation on the
-target embedded platform.
-
-\section{Inspector study}
-\label{sec:ch:experiments-inspector-study}
-
-Whether an inspector changes a decision when shown the risk map, measured on a
-controlled set of cases.
-
-\section{Failure gallery}
-\label{sec:ch:experiments-failure-gallery}
-
-A curated set of the system's worst outcomes, with the physical reason for each.
+For the avoidance of doubt, and so that no reader mistakes a plan for a result: the field
+arm of the decision layer, the geometry chapter entirely, edge-deployment latency and
+quantisation, the inspector study, and the transfer of the representation to a structure and
+a sensor it has not seen. Each has a protocol in this chapter or an appendix, and none has a
+number.
 
 \vspace{0.6cm}
-\begin{quote}\small\itshape\color{muted} Status: planned Target length for this chapter: see the page budget in the research plan.\end{quote}
+\begin{quote}\small\itshape\color{muted}
+Status: the apparatus, the statistical protocol and the representation results are measured,
+on rendered pairs, with ten seeds per arm and the replication history recorded. The decision
+results quoted here were measured on synthetic score distributions in
+Chapter~\ref{ch:decision}; the detector-to-certificate link, the geometry chapter and the
+field arm are specified and not run.
+\end{quote}

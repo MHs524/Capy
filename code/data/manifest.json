@@ -6,10 +6,12 @@
       "kind": "paired",
       "label_level": "semantic (10 classes)",
       "size": "1971 synchronised RGB-sonar pairs",
-      "licence": "Zenodo record; article CC-BY 4.0 (data licence to be read on the record)",
+      "licence": "CC-BY 4.0 (read on the Zenodo record)",
       "status": "verified",
-      "homepage": "https://www.nature.com/articles/s41597-026-08847-z",
-      "used_for": "cross-modal pretraining corpus; scene-level benchmark"
+      "homepage": "https://zenodo.org/records/19114162",
+      "used_for": "cross-modal pretraining corpus; scene-level benchmark",
+      "version": "Zenodo record 19114162, 10.4 GB archive",
+      "accessed": "2026-12-22"
     },
     {
       "name": "RGBS50",
