@@ -1,15 +1,71 @@
 \chapter{Reproduction Guide}
 \label{app:reproduce}
 
-\begin{code}[caption={Minimal environment for every result in this thesis.}]
-uv sync --frozen            # pinned environment, CPU and CUDA variants
-python -m mhs.data.audit    # verifies corpus hashes and licences
-python -m mhs.train --config configs/paper1/base.yaml
-python -m mhs.decide --config configs/paper2/crc.yaml
-make tables                 # regenerates every table from stored artefacts
+Every number reported in this thesis is produced by code in the accompanying
+repository, and each table names the script and settings that produced it. There is no
+step that requires a private artefact: the decisions, the evaluation harness, the forward
+model and the rendering study all run from the repository alone.
+
+\section{Environment and checks}
+
+\begin{code}[caption={Minimal environment. Python 3.9 or newer; no GPU is required for anything except the full rendering study.}]
+python -m pip install -e code       # numpy, scipy; torch only for the rendering study
+cd code && python -m pytest         # 71 tests, all CPU, about 20 s
+cd .. && bash build.sh              # rebuilds every document in this repository
+bash build.sh thesis                # the thesis alone, with -halt-on-error
 \end{code}
 
-Each table and figure in Chapters~5--8 names the artefact directory and the
-configuration file that produced it. Artefacts are content-addressed, so a table
-can be regenerated without retraining. Hardware, driver, and library versions are
-recorded automatically and reported alongside latency measurements.
+\texttt{build.sh} runs \texttt{pdflatex} to a fixed point and fails on the first error, so
+a document that builds is a document whose cross-references and tables resolve. The test
+suite is the specification for the decision layer: it pins the three-way rule, the
+certified missed-damage bound, the shift detector, the leak-proof split construction, the
+cluster bootstrap and the masked objective, including the check that the reconstruction
+loss carries a gradient with respect to the prediction.
+
+\section{The rendering study of Chapter~\ref{ch:representation}}
+
+The synthetic gate of \S\ref{sec:first-gate} is one file, \texttt{gpu\_run/run\_gpu3.py},
+with no dataset and no configuration:
+
+\begin{code}[caption={Rendering study, as reported in Table~\ref{tab:label-eff-hard}.}]
+python gpu_run/run_gpu3.py --out hard --seeds 3 \
+    --labels 8 32 128 512 --modes fusion optical sonar   # 4.2 h on four CPU threads
+python gpu_run/run_gpu3.py --out control --scenes easy    # reproduces the invertible
+                                                          # generator that saturated
+\end{code}
+
+The script writes \texttt{results.csv} (one row per modality arm, training method, label
+budget and seed), \texttt{summary.csv} (mean and standard error), \texttt{table.tex} (the
+table above) and \texttt{run.json} (configuration, library versions, wall time). Scenes
+are generated from a fixed pool per seed and the 128-scene evaluation set is shared by
+every arm, so a label budget is a real constraint rather than a reparameterisation of
+unlimited data.
+
+\subsection{The two discriminating experiments, specified before running}
+
+The withdrawal in \S\ref{sec:first-gate} has two candidate explanations, and both are
+falsifiable with the same file.
+
+\begin{description}[leftmargin=1.7em,itemsep=0.3em]
+\item[The objective targets the wrong quantity.] The masked objective reconstructs the raw
+acoustic image, most of whose variance in these scenes is weld echo that optics cannot
+predict. Test: pretrain on pairs whose acoustic image carries no clutter, then fine-tune
+and evaluate on the contaminated benchmark. If the objective is the problem, the pretrained
+arm recovers its expected advantage and the negative result is about the target, not about
+masked pretraining.
+\item[The optimiser overwrites the initialisation.] Both arms shared one learning rate and
+one schedule; 300 steps at $2\times10^{-3}$ is enough to erase a useful initialisation.
+Test: repeat the paired comparison at $5\times10^{-4}$ and at a third of the step count,
+where a pretrained representation has the best chance to show. If the gap closes at the
+lower rate, the finding is about fine-tuning and the method survives in amended form.
+\end{description}
+
+Both experiments are pre-registered here for the same reason the study itself was: the
+result of interest is the one that survives a specification written before the run.
+
+\section{What is not reproducible yet}
+
+The field arm of Chapter~\ref{ch:decision} and the site-held-out evaluation of
+Chapter~\ref{ch:data} require captures this project does not hold. Nothing in this thesis
+reports a field number. Where a chapter needs data it does not have, it says so in
+place rather than substituting a synthetic figure for a measured one.

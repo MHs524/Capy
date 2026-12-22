@@ -7,11 +7,13 @@ exist publicly at all. The method in this chapter manufactures the supervision r
 than waiting for it, and then proposes to prove that the manufactured supervision
 transfers.
 
-Two parts of the method are settled and implemented; the third is not. The forward
-model of \S\ref{sec:forward-model} and the plausibility gate of \S\ref{sec:gate} are
-code with tests, and the masked objective of \S\ref{sec:mmm} is code with tests. The
-label-efficiency study of \S\ref{sec:label-efficiency} is a design awaiting a
-renderer and a GPU, and it is written as a design rather than as a result.
+The forward model of \S\ref{sec:forward-model}, the plausibility gate of
+\S\ref{sec:gate} and the masked objective of \S\ref{sec:mmm} are code with tests. The
+pre-registered label-efficiency study of \S\ref{sec:label-efficiency} has now been run
+on rendered pairs, and it returns a split verdict that this chapter states before it
+argues anything: the acoustic modality earns its cost in the quantity the decision layer
+consumes, and the pretraining objective does not buy label efficiency. The field study
+the chapter wants remains unrun, and no result here is evidence about a hull.
 
 \section{Why weak pairing is the right problem}
 \label{sec:weak-pairing}
@@ -121,10 +123,11 @@ padding that a convolutional stack would need.
 \section{The label-efficiency study}
 \label{sec:label-efficiency}
 
-The claim the chapter will make is a curve, not a number: that a representation
-pretrained on rendered pairs reaches the accuracy of supervised training with fewer real
-labelled pairs, and that it transfers to a structure and a sensor it never saw. The
-study is specified here so that it cannot be tuned after the fact.
+The claim the chapter tests is a curve, not a number: that a representation pretrained
+on rendered pairs reaches the accuracy of supervised training with fewer real labelled
+pairs, and that it transfers to a structure and a sensor it never saw. The study is
+specified here so that it cannot be tuned after the fact, and its first gate has been
+run against that specification.
 
 \begin{itemize}
 \item \textbf{Independent variable}: the number of real labelled pairs available for
@@ -144,9 +147,114 @@ before the first run. If the method loses, the chapter reports a negative result
 thesis says which claim it withdraws.
 \end{itemize}
 
+\section{First gate: what the rendered pairs say}
+\label{sec:first-gate}
+
+The study above is a field study. Before a campaign is spent on it, the same protocol can
+be run on rendered pairs, where the forward model is exact and the label budget can be
+varied at no cost. This is a gate and not the study: the scenes are synthetic, and they
+are drawn from the same generator that produced the pretraining pairs, so the arrangement
+favours the method. A loss here is therefore informative in a way a win would not be.
+
+The scenes carry what a structure actually shows. Defects are small --- one to six pixels
+in radius --- and their contrast is depth-attenuated to roughly 0.02 at three metres. Each
+defect is visible in the optical image with probability $0.75$ and in the acoustic image
+with probability $0.75$, independently, so a fraction of defects is invisible in both.
+Marine fouling contaminates the optical view only; weld beads and structural echoes
+contaminate the acoustic view only; the acoustic image is misregistered by up to two
+pixels. The label is consequently not a function of either image alone, and a
+single-modality model can do no better than confuse fouling, or weld, with damage. An
+earlier generator of ours rendered the acoustic image as an algebraic function of the
+label, and every arm at every budget scored IoU $0.998$; that is recorded here as the
+reason this benchmark exists, because eight labelled scenes reaching $0.998$ on held-out
+scenes diagnoses an invertible task rather than a detector.
+
+\begin{table}[htbp]
+\centering
+\caption{Label efficiency on rendered pairs: per-scene IoU, mean $\pm$ standard error over
+three seeds, at four label budgets. Defects are pre-registered as the only positive class;
+fouling and weld echoes are clutter. The acoustic-only arm stops improving at about 0.28,
+which is the ceiling imposed by weld clutter and defects invisible to ultrasound.}
+\label{tab:label-eff-hard}
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Modalities} & \textbf{Training} & \textbf{8} & \textbf{32} & \textbf{128} & \textbf{512} \\
+\midrule
+optical + acoustic & supervised & 0.270 $\pm$ 0.010 & 0.413 $\pm$ 0.006 & 0.441 $\pm$ 0.016 & 0.454 $\pm$ 0.010 \\
+optical + acoustic & pretrained & 0.252 $\pm$ 0.031 & 0.409 $\pm$ 0.007 & 0.401 $\pm$ 0.006 & 0.434 $\pm$ 0.004 \\
+\midrule
+optical only & supervised & 0.275 $\pm$ 0.044 & 0.355 $\pm$ 0.014 & 0.415 $\pm$ 0.010 & 0.412 $\pm$ 0.011 \\
+acoustic only & supervised & 0.168 $\pm$ 0.047 & 0.277 $\pm$ 0.021 & 0.281 $\pm$ 0.007 & 0.267 $\pm$ 0.009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two claims were tested in the same run. The first is that the acoustic modality carries
+information the optical view lacks, which is the premise of the whole design. It holds,
+and it holds where the decision layer looks: paired over seeds, fusion exceeds the better
+single modality by $0.058 \pm 0.010$ at 32 pairs, $0.026 \pm 0.008$ at 128 and
+$0.042 \pm 0.006$ at 512. At eight pairs the advantage disappears --- $0.270$ fused
+against $0.275$ optically, inside one standard error --- because the agreement rule that
+separates fouling from weld echo has to be learned, and eight pairs cannot teach it. The
+separation is far sharper in the decision-relevant quantity than in overlap: at 128 pairs
+fusion misses $7.6$ per cent of defects against $23.7$ per cent optically and $19.8$ per
+cent acoustically, with recall at 0.3 overlap of $0.904$, $0.714$ and $0.789$
+respectively. Table~\ref{tab:missed-hard} reports it. Three times fewer missed defects for
+one extra sensor is the strongest quantitative case this thesis has for multimodality, and
+it arrives in the currency of Chapter~\ref{ch:decision} rather than in IoU.
+
+\begin{table}[htbp]
+\centering
+\caption{The same run at 128 labelled pairs, in the currency of the decision layer. A
+defect counts as missed when less than ten per cent of its area is covered; recall is
+counted at 0.3 overlap. Fusion reduces missed damage by a factor of three against the
+optical arm, which is the quantity a certificate bounds.}
+\label{tab:missed-hard}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Modalities} & \textbf{Missed-damage rate} & \textbf{Recall at 0.3} \\
+\midrule
+optical + acoustic & 0.076 & 0.904 \\
+optical only & 0.237 & 0.714 \\
+acoustic only & 0.198 & 0.789 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The second claim is the chapter's own: that masked cross-modal pretraining converts that
+complementarity into a smaller label budget. It does not. Paired over seeds the pretrained
+arm is $0.018 \pm 0.021$ behind at eight pairs, which is indistinguishable from zero,
+$0.004 \pm 0.003$ behind at 32, and behind by $0.040 \pm 0.011$ at 128 and
+$0.020 \pm 0.011$ at 512 --- the paired difference is negative in all three seeds at both
+of the larger budgets. Pretraining costs accuracy at exactly the budgets where the curve
+was supposed to separate.
+
+\paragraph{What is withdrawn.} The claim that physics-grounded masked pretraining on
+rendered pairs reduces the number of labelled field pairs needed is withdrawn for the
+budgets tested here. It is not transferred to the field as an open question: the evidence
+against it is on data drawn from the pretraining generator itself, and a method that loses
+on its own distribution is not one to defend on a harder one. What survives, and what the
+thesis now argues, is that the value of the second modality is realised by \emph{agreement
+between modalities} rather than by self-supervision: the acoustic branch earns its place
+through the missed-damage rate, not through the pretraining objective.
+
+\paragraph{Why the objective may be the wrong target.} The masked objective reconstructs
+the raw acoustic image, and in these scenes the variance of that image is dominated by
+weld echoes and structural returns that the optical view cannot predict. Capacity spent
+predicting an unpredictable target is not capacity spent detecting damage, and a
+representation shaped by that objective can be worse than a generic one for the downstream
+task. Two experiments discriminate between this explanation and a plain optimisation
+failure --- a pretraining target with clutter removed, and a fine-tuning schedule that does
+not overwrite the initialisation --- and they are specified in
+Appendix~\ref{app:reproduce} rather than argued here.
+
 \vspace{0.5cm}
 \begin{quote}\small\itshape\color{muted}
-Status: method sections implemented and tested; the study above is specified and not
-yet run, pending a renderer on adequate hardware. No result in this chapter is asserted
-in advance of measurement.
+Status: the method sections are implemented and tested; the first gate of the
+pre-registered study has been run on rendered pairs and its verdict is reported above,
+including the claim it withdraws. The field study --- site-held-out and sensor-held-out
+evaluation on real captures --- has not been run, and nothing in this chapter is evidence
+about a hull.
 \end{quote}

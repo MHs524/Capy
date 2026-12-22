@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Label efficiency, per-scene IoU (mean $\pm$ s.e.) over 3 seeds, hard scenes.}
+\label{tab:label-efficiency-hard}
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Modalities} & \textbf{Training} & \textbf{8} & \textbf{32} & \textbf{128} & \textbf{512} \\
+\midrule
+optical + acoustic & scratch & 0.270 $\pm$ 0.010 & 0.413 $\pm$ 0.006 & 0.441 $\pm$ 0.016 & 0.454 $\pm$ 0.010 \\
+optical + acoustic & pretrained & 0.252 $\pm$ 0.031 & 0.409 $\pm$ 0.007 & 0.401 $\pm$ 0.006 & 0.434 $\pm$ 0.004 \\
+\midrule
+optical only & scratch & 0.275 $\pm$ 0.044 & 0.355 $\pm$ 0.014 & 0.415 $\pm$ 0.010 & 0.412 $\pm$ 0.011 \\
+\midrule
+acoustic only & scratch & 0.168 $\pm$ 0.047 & 0.277 $\pm$ 0.021 & 0.281 $\pm$ 0.007 & 0.267 $\pm$ 0.009 \\
+\bottomrule
+\end{tabular}
+\end{table}

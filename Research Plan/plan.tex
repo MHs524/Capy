@@ -188,6 +188,16 @@ Two fallbacks, in case the committee prefers a descriptive register or the risk-
 
 \noindent\emph{Register variants:} ``What Light and Sound Share: \dots'' (more literary, use only if the venue tolerates it); ``Sonar-Guided Restoration and Cross-Modal Pretraining for Defect Segmentation in Submerged Concrete'' (most conservative, best fit for a civil-engineering venue).
 
+\textbf{Revision of 22 December 2026, after the first gate.} The rendering gate has now
+been run: fusion between the two modalities beats the better single modality on every
+budget above eight labelled pairs, and masked pretraining does not buy label efficiency.
+The title above leads with a claim the first measurement does not support. Keep it only if
+the pre-registered discriminating experiments recover the effect; otherwise submit as
+\emph{Agreement Between Optical and Acoustic Views for Underwater Damage Segmentation:
+Fusion Without Self-Supervision}, which is the same paper with the contribution moved from
+the objective to the decision-relevant reduction in missed damage. Draft both abstracts now
+and choose on evidence rather than preference.
+
 \textbf{Target venues, in submission order.}
 \begin{enumerate}[label=\arabic*.,itemsep=0.15em]
 \item \textbf{Automation in Construction} (Q1, IF $\approx$ 9--10). Exact fit: it published the 2024 sonar damage paper and hosts this community. Decision 3--5 months.
@@ -382,6 +392,13 @@ The original ordering put the representation paper first, on the reasoning that 
 \item \textbf{Paper 1 rejected twice.} Escalate down the venue ladder immediately (Automation in Construction $\rightarrow$ Advanced Engineering Informatics $\rightarrow$ Measurement or Ocean Engineering). Do not hold a paper for a prestigious venue while the defence clock runs.
 \item \textbf{Field access lost.} The transfer claim falls back to Marine\_PULSE plus the tank study; Paper~1 becomes a simulation-to-real paper and stays publishable. Paper~2 loses the field arm and reports on held-out sites only.
 \item \textbf{Guarantees fail under shift.} This is the most interesting outcome, not a failure. Report the breakdown conditions and the covariate that predicts it; that is a publishable negative result in itself and strengthens Chapter~9.
+\item \textbf{The pretraining claim does not survive measurement.} It already has not, on
+rendered pairs: masked cross-modal pretraining is $0.040 \pm 0.011$ IoU behind supervised
+training at 128 labelled pairs, negative in every seed. Fallback: the paper reports
+fusion's threefold reduction in missed damage as the contribution, reports pretraining as a
+measured negative result with its two discriminating experiments, and keeps the field arm.
+A method paper with a clean negative ablation and a decision-relevant gain is publishable;
+a method paper whose headline claim is contradicted by its own table is not.
 \item \textbf{A competitor publishes the same idea.} Highest risk on Paper~2, which is a fast-moving area. Mitigation: pre-print on arXiv as soon as the first full result set exists, and keep the field validation as the moat, because method papers in this area rarely have real structure data.
 \end{itemize}
 

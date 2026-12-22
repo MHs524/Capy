@@ -24,7 +24,7 @@ git status --short            # should print nothing
 | Artefact | State |
 |---|---|
 | `Research Plan/plan.pdf` | 18 pp: scope decision, competitor audit, titles, dataset matrix, method stack, chapter budget, publication gates |
-| `Thesis Skeleton/main.pdf` | 56 pp; 8 of 10 chapters drafted, 3 appendices; compiles with no overfull boxes |
+| `Thesis Skeleton/main.pdf` | 61 pp; 8 of 10 chapters drafted, 3 appendices; Chapter 5 now carries a measured result and a withdrawn claim |
 | `Papers/paper2_riskcontrol/main.pdf` | 5 pp draft with three measured tables; submitted first by design |
 | `Papers/paper1_crossmodal/main.pdf` | 2 pp skeleton; method depends on the renderer |
 | `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant, shift detector |
@@ -33,9 +33,10 @@ git status --short            # should print nothing
 | `code/mhs/eval/` | leak-proof splits, defect-level metrics, cluster bootstrap, LaTeX table writer |
 | `code/mhs/data/` | Cohen's kappa, nominal Krippendorff alpha, corpus register and audit |
 | `Field Pack/` | capture protocol, sheet templates and a checker that rejects an unrecoverable omission |
+| `gpu_run/run_gpu3.py` | the rendering study: four arms, four label budgets, three seeds, single file, no data |
 | `.capy/setup.json` | TeX Live initialize/refresh **written but never executed**; blocked, see below |
 
-## The two findings that must not be lost
+## The findings that must not be lost
 
 **Calibration sample size, not multiplicity, is the binding cost of the certificate.**
 At a 5 percent target with delta 0.1: 1,000 and 2,000 labelled regions certify nothing;
@@ -58,6 +59,54 @@ while intact surface is unchanged, both the plain and the weighted rule clear mo
 the surface and miss over a third of its defects against a 5 percent target — the
 weighted rule marginally worse. This is the thesis's central negative result and the
 reason Chapter 6 pairs risk control with a shift detector.
+
+**The first label-efficiency benchmark was void, and the run that produced it shows why.**
+The full 3.35-hour CPU run at the default settings (64 px, budgets 8/32/128/512, 3 seeds,
+400 pretrain and 300 fine-tune steps) returned IoU 0.998--1.000 in all 24 cells with zero
+missed damage. The entire span from 8 to 512 labels is 0.0015 IoU, smaller than the seed
+standard error of any real localisation task. The cause is structural: in that generator
+the acoustic image was an algebraic function of the label
+(0.65 rim + 0.18 mask - 0.25 shadow), so the label is invertible from the input and the
+Bayes error is zero. Eight labelled scenes reaching 0.998 on 128 unseen scenes is the
+proof -- no localisation model generalises that far, it can only be reading the label back
+off the image. A benchmark whose label is a deterministic function of the imagery cannot
+measure label efficiency, whatever the model or the seed count.
+
+**Replacement, and the state of the evidence.** `gpu_run/run_gpu3.py` removes the
+invertibility: defect visibility is Bernoulli(0.75) per modality, marine fouling appears
+optically only, weld echoes acoustically only, defect contrast is depth-attenuated to
+about 0.02 at 3 m, radii run down to one pixel, and the acoustic image is misregistered by
+up to 2 px. Verified at 1 seed, 48 px, 150 fine-tune steps: fusion from scratch reaches
+IoU 0.31 at 8 labels and 0.29 at 128 against a ceiling of 1.0, so headroom is back and the
+single-modality arms are now falsifiable controls. No label-efficiency conclusion exists
+yet; that needs the full run at three seeds. Unweighted BCE over about 1 percent defect
+pixels collapses to all-background within 60 steps, so the class-balanced loss is part of
+the method, and `pred_pos` is reported so a collapse cannot pass as a result.
+
+**The rendering gate returned a split verdict, and it is now the chapter's argument.**
+Full run at the default settings (64 px, 3 seeds, 400 pretrain + 300 fine-tune steps,
+four arms, 4.2 h on four CPU threads), per-scene IoU on 128 held-out scenes:
+
+| arms | 8 | 32 | 128 | 512 |
+|---|---|---|---|---|
+| optical + acoustic, supervised | 0.270 | 0.413 | 0.441 | 0.454 |
+| optical + acoustic, pretrained | 0.252 | 0.409 | 0.401 | 0.434 |
+| optical only | 0.275 | 0.355 | 0.415 | 0.412 |
+| acoustic only | 0.168 | 0.277 | 0.281 | 0.267 |
+
+Fusion beats the better single modality by 0.058 +- 0.010 at 32 pairs, 0.026 +- 0.008 at
+128 and 0.042 +- 0.006 at 512 (paired over seeds); at eight pairs the advantage vanishes
+(0.270 against 0.275 optically). In the currency of the decision layer the gap is much
+sharper: at 128 pairs fusion misses 7.6 per cent of defects against 23.7 optically and
+19.8 acoustically, recall at 0.3 overlap 0.904 against 0.714 and 0.789. Pretraining loses:
+paired over seeds it is 0.018 +- 0.021 behind at 8 pairs, 0.004 +- 0.003 at 32,
+0.040 +- 0.011 at 128 and 0.020 +- 0.011 at 512, negative in all three seeds at both
+larger budgets. The claim that masked cross-modal pretraining reduces the label budget is
+therefore withdrawn for these budgets, and the thesis now argues that the second modality
+earns its cost through agreement between modalities rather than through self-supervision.
+Two discriminating experiments are pre-registered in Appendix C: a clutter-free
+pretraining target, and a low-learning-rate fine-tune that does not overwrite the
+initialisation.
 
 ## What is blocked, and on what
 

@@ -1,0 +1,30 @@
+{
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "config": {
+    "out": "hard",
+    "scenes": "hard",
+    "modes": [
+      "fusion",
+      "optical",
+      "sonar"
+    ],
+    "size": 64,
+    "labels": [
+      8,
+      32,
+      128,
+      512
+    ],
+    "seeds": 3,
+    "pretrain_steps": 400,
+    "finetune_steps": 300,
+    "batch": 16,
+    "lr": 0.002,
+    "width": 24,
+    "threads": 4,
+    "device": "auto",
+    "quick": false
+  },
+  "wall_seconds": 15208.5
+}
