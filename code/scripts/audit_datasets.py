@@ -29,20 +29,30 @@ def main() -> int:
     corpora = load(args.manifest)["corpora"]
     width = max(len(c["name"]) for c in corpora)
 
-    print(f"{'corpus':<{width}}  {'kind':<8} {'status':<9} {'used for'}")
-    print(f"{'-' * width}  {'-' * 8} {'-' * 9} {'-' * 40}")
+    print(f"{'corpus':<{width}}  {'kind':<8} {'status':<9} {'licence':<26} {'used for'}")
+    print(f"{'-' * width}  {'-' * 8} {'-' * 9} {'-' * 26} {'-' * 40}")
     pending = []
+    unlicensed = []
     for c in corpora:
         if c["status"] != "verified":
             pending.append(c["name"])
-        print(f"{c['name']:<{width}}  {c['kind']:<8} {c['status']:<9} {c['used_for']}")
+        licence = c.get("licence", "verify")
+        if licence.strip().lower() in {"verify", "", "unknown"}:
+            unlicensed.append(c["name"])
+        print(f"{c['name']:<{width}}  {c['kind']:<8} {c['status']:<9} {licence[:26]:<26} {c['used_for']}")
 
     print()
     print(f"{len(corpora)} corpora, {len(pending)} still to audit")
     for name in pending:
         print(f"  - {name}")
 
-    if args.strict and pending:
+    if unlicensed:
+        print(f"{len(unlicensed)} licences unread: a corpus whose licence has not been read on "
+              f"its own record may not be redistributed, and must be cited by name only")
+        for name in unlicensed:
+            print(f"  - {name}")
+
+    if args.strict and (pending or unlicensed):
         return 1
     return 0
 

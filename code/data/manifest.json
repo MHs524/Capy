@@ -6,7 +6,7 @@
       "kind": "paired",
       "label_level": "semantic (10 classes)",
       "size": "1971 synchronised RGB-sonar pairs",
-      "licence": "verify",
+      "licence": "Zenodo record; article CC-BY 4.0 (data licence to be read on the record)",
       "status": "verified",
       "homepage": "https://www.nature.com/articles/s41597-026-08847-z",
       "used_for": "cross-modal pretraining corpus; scene-level benchmark"
@@ -16,8 +16,8 @@
       "kind": "paired",
       "label_level": "tracking boxes",
       "size": "50 sequences, 87k+ boxes",
-      "licence": "verify",
-      "status": "verified",
+      "licence": "not stated in the repository; distribution via Baidu; author permission required",
+      "status": "audit",
       "homepage": "https://github.com/LiYunfengLYF/RGBS50",
       "used_for": "temporal consistency; the SRST baseline to beat"
     },
