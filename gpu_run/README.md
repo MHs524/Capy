@@ -81,6 +81,12 @@ what too few steps looks like, not a negative result.
   labels grow.
 - **Report means over ≥5 seeds.** A gap counts only if it exceeds about two standard
   errors; the seed spread on this benchmark is larger than the effect we are hunting.
+  Measured resolution: the per-seed s.d. of a paired difference is 0.054 IoU, so this
+  design needs ~10 seeds to detect 0.05 and ~26 to detect 0.03.
+- **Nothing below ~0.01 IoU is an effect.** Two independent productions of the same seed —
+  a one-seed slice and the same seed inside a three-seed run — differ by up to 0.006 IoU,
+  because CPU reductions do not associate identically between runs. Seeds are deterministic
+  in the index (same data, same initialisation) but the arithmetic is not bit-reproducible.
 - **A fusion win must beat both single-modality arms**, not just scratch-fusion. If
   `optical`-only matches fusion, the second modality is not earning its cost.
 - **`missed_rate` at 0.1 overlap and `recall_30`** are the quantities the decision

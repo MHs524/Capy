@@ -108,6 +108,13 @@ Two discriminating experiments are pre-registered in Appendix C: a clutter-free
 pretraining target, and a low-learning-rate fine-tune that does not overwrite the
 initialisation.
 
+**Reproducibility has a floor of about 0.01 IoU, and that is measured, not assumed.**
+The same seed produced twice --- once inside a three-seed run, once as a one-seed slice ---
+differs by up to 0.006 IoU (six of six arms). Seeds are deterministic in the index, so the
+data and initialisation repeat; the arithmetic does not, because CPU reductions do not
+associate identically between runs. No claim in this thesis rests on a difference below
+0.01 IoU, and the recorded effect sizes are four to ten times that floor.
+
 **Both discriminating experiments are done, and one of them closes an objection.**
 At 128 labelled pairs, three seeds, paired per seed (pretrained minus supervised):
 clutter target at lr 2e-3 gives -0.040 +- 0.011; the same at lr 5e-4 gives -0.037 +- 0.026,

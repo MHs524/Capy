@@ -41,6 +41,12 @@ Usage
     python run_gpu3.py --out smoke --quick   # pipeline check, ~1 min
 
 Outputs, in --out: results.csv, summary.csv, table.tex, curve.png, run.json.
+
+Seeds are deterministic in the seed index, so the same seed in a one-seed slice and
+in a three-seed run follows the same data and the same initialisation. The numbers
+are not bit-identical, though: two independent productions of the same seed differ
+by up to 0.006 IoU, because CPU reductions do not associate the same way run to run.
+Treat anything below about 0.01 IoU as the floor of this benchmark, not as an effect.
 """
 
 from __future__ import annotations
