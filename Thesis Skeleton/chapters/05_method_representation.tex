@@ -240,20 +240,65 @@ thesis now argues, is that the value of the second modality is realised by \emph
 between modalities} rather than by self-supervision: the acoustic branch earns its place
 through the missed-damage rate, not through the pretraining objective.
 
-\paragraph{Why the objective may be the wrong target.} The masked objective reconstructs
-the raw acoustic image, and in these scenes the variance of that image is dominated by
-weld echoes and structural returns that the optical view cannot predict. Capacity spent
-predicting an unpredictable target is not capacity spent detecting damage, and a
-representation shaped by that objective can be worse than a generic one for the downstream
-task. Two experiments discriminate between this explanation and a plain optimisation
-failure --- a pretraining target with clutter removed, and a fine-tuning schedule that does
-not overwrite the initialisation --- and they are specified in
-Appendix~\ref{app:reproduce} rather than argued here.
+\subsection{Two discriminating experiments}
+\label{sec:two-experiments}
+
+A negative result on a pretraining objective has two standard explanations, and neither is
+an argument against the method until it has been excluded. The first is optimisation: a
+pretrained initialisation can be erased by three hundred steps at $2\times10^{-3}$, so the
+fine-tune may be throwing away what it was given. The second is the target: the masked
+objective reconstructs the raw acoustic image, and in these scenes the variance of that
+image is dominated by weld echo and structural return that the optical view cannot predict.
+Capacity spent predicting an unpredictable target is not capacity spent detecting damage.
+Both were pre-registered in Appendix~\ref{app:reproduce} and both have now been run, at 128
+labelled pairs with the same three seeds.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired difference in per-scene IoU, pretrained minus supervised, at 128 labelled
+pairs. The third row is the experiment; the first row is the result it is trying to
+explain. Lowering the learning rate by a factor of four leaves the difference unchanged;
+cleaning the pretraining target moves it towards zero by about half, which is the direction
+the mechanism predicts and not enough to establish a gain.}
+\label{tab:discriminating}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Experiment} & \textbf{Per-seed difference} & \textbf{Mean $\pm$ s.e.} \\
+\midrule
+clutter target, lr $2\times10^{-3}$ & $-0.039$, $-0.022$, $-0.059$ & $-0.040 \pm 0.011$ \\
+clutter target, lr $5\times10^{-4}$ & $-0.058$, $-0.067$, $+0.015$ & $-0.037 \pm 0.026$ \\
+clean target, lr $2\times10^{-3}$ & $-0.014$, $+0.105$, $-0.054$ & $+0.012 \pm 0.048$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The optimiser is not the cause.} At $5\times10^{-4}$ the difference is
+$-0.037 \pm 0.026$ against $-0.040 \pm 0.011$ at the original rate: the shift in the
+estimate is $+0.004 \pm 0.036$, which is nothing. A pretrained representation that is
+overwritten by an aggressive fine-tune would have recovered at the lower rate. It does not.
+
+\textbf{The target is part of the cause, and the evidence is suggestive rather than
+established.} Pretraining on pairs whose acoustic image carries no clutter, then
+fine-tuning and evaluating on the contaminated benchmark, moves the difference from
+$-0.040 \pm 0.011$ to $+0.012 \pm 0.048$: a shift of $+0.053 \pm 0.038$ in the predicted
+direction, about one and a half standard errors. That is consistent with the objective
+spending capacity on an unpredictable target. It is not a demonstration, and this thesis
+does not treat it as one.
+
+\textbf{The effect sizes are near this study's resolution.} The per-seed standard deviation
+of the paired difference is $0.054$ IoU. Detecting a $0.05$ difference at eighty per cent
+power needs about ten seeds; detecting $0.03$ needs about twenty-six. The three-seed design
+used here resolves effects of roughly $0.06$ and nothing smaller, which is why the clean
+target result is reported as inconclusive rather than as a rescue. Any successor study that
+intends to claim a label-efficiency gain of a few IoU points should budget for the seed
+count, not just the GPU hours.
 
 \vspace{0.5cm}
 \begin{quote}\small\itshape\color{muted}
 Status: the method sections are implemented and tested; the first gate of the
 pre-registered study has been run on rendered pairs and its verdict is reported above,
+together with the two experiments that discriminate between the explanations for it,
 including the claim it withdraws. The field study --- site-held-out and sensor-held-out
 evaluation on real captures --- has not been run, and nothing in this chapter is evidence
 about a hull.

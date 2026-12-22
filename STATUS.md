@@ -24,7 +24,7 @@ git status --short            # should print nothing
 | Artefact | State |
 |---|---|
 | `Research Plan/plan.pdf` | 18 pp: scope decision, competitor audit, titles, dataset matrix, method stack, chapter budget, publication gates |
-| `Thesis Skeleton/main.pdf` | 61 pp; 8 of 10 chapters drafted, 3 appendices; Chapter 5 now carries a measured result and a withdrawn claim |
+| `Thesis Skeleton/main.pdf` | 63 pp; 8 of 10 chapters drafted, 3 appendices; Chapter 5 carries a measured result, a withdrawn claim and the two experiments that test the explanations for it |
 | `Papers/paper2_riskcontrol/main.pdf` | 5 pp draft with three measured tables; submitted first by design |
 | `Papers/paper1_crossmodal/main.pdf` | 2 pp skeleton; method depends on the renderer |
 | `code/mhs/decisions/` | three-way rule, certified missed rate, covariate-weighted variant, shift detector |
@@ -107,6 +107,18 @@ earns its cost through agreement between modalities rather than through self-sup
 Two discriminating experiments are pre-registered in Appendix C: a clutter-free
 pretraining target, and a low-learning-rate fine-tune that does not overwrite the
 initialisation.
+
+**Both discriminating experiments are done, and one of them closes an objection.**
+At 128 labelled pairs, three seeds, paired per seed (pretrained minus supervised):
+clutter target at lr 2e-3 gives -0.040 +- 0.011; the same at lr 5e-4 gives -0.037 +- 0.026,
+a shift of +0.004 +- 0.036, so the negative result is not the pretrained initialisation
+being overwritten by an aggressive fine-tune. Pretraining on a clutter-free target moves it
+to +0.012 +- 0.048, a shift of +0.053 +- 0.038: the direction the objective explanation
+predicts, about 1.5 standard errors, not a demonstration and not treated as one.
+Per-seed standard deviation of the paired difference is 0.054 IoU, so this study resolves
+effects near 0.06: a 10-seed run is needed to detect 0.05 and a 26-seed run to detect 0.03.
+Any successor study claiming a few IoU points of label efficiency should budget seeds
+before GPUs.
 
 ## What is blocked, and on what
 

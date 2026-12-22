@@ -41,10 +41,21 @@ are generated from a fixed pool per seed and the 128-scene evaluation set is sha
 every arm, so a label budget is a real constraint rather than a reparameterisation of
 unlimited data.
 
-\subsection{The two discriminating experiments, specified before running}
+\subsection{The two discriminating experiments}
 
-The withdrawal in \S\ref{sec:first-gate} has two candidate explanations, and both are
-falsifiable with the same file.
+Both were specified before running and both have since been run; results are in
+\S\ref{sec:two-experiments}. The commands, for reproduction:
+
+\begin{code}[caption={The two discriminating experiments, one seed per slice. Slices are deterministic in the seed index and merge by concatenating \texttt{results.csv}.}]
+for s in 0 1 2; do
+  python gpu_run/run_gpu3.py --out lr5e4_s\$s --modes fusion \
+      --labels 128 --seeds 1 --seed-start \$s --lr 5e-4
+  python gpu_run/run_gpu3.py --out cleanpt_s\$s --modes fusion \
+      --labels 128 --seeds 1 --seed-start \$s --pretrain-scenes clean
+done
+\end{code}
+
+The design of each:
 
 \begin{description}[leftmargin=1.7em,itemsep=0.3em]
 \item[The objective targets the wrong quantity.] The masked objective reconstructs the raw
@@ -60,8 +71,10 @@ where a pretrained representation has the best chance to show. If the gap closes
 lower rate, the finding is about fine-tuning and the method survives in amended form.
 \end{description}
 
-Both experiments are pre-registered here for the same reason the study itself was: the
-result of interest is the one that survives a specification written before the run.
+Both experiments were pre-registered here for the same reason the study itself was: the
+result of interest is the one that survives a specification written before the run. The
+learning rate is neither the explanation nor the rescue, and the clean target moves the
+effect in the predicted direction without establishing a gain.
 
 \section{What is not reproducible yet}
 

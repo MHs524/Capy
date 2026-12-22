@@ -346,6 +346,8 @@ def main() -> int:
     ap.add_argument("--size", type=int, default=64)
     ap.add_argument("--labels", type=int, nargs="+", default=[8, 32, 128, 512])
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--seed-start", type=int, default=0,
+                    help="first seed index; run seeds as separate slices and they merge")
     ap.add_argument("--pretrain-steps", type=int, default=400)
     ap.add_argument("--finetune-steps", type=int, default=300)
     ap.add_argument("--batch", type=int, default=16)
@@ -377,7 +379,7 @@ def main() -> int:
     print(f"fixed test set {test_set[0].shape[0]} scenes, fixed pool {pool_size} per seed")
 
     rows: List[Dict[str, object]] = []
-    for seed in range(args.seeds):
+    for seed in range(args.seed_start, args.seed_start + args.seeds):
         torch.manual_seed(seed)
         np.random.seed(seed)
         pool = make_scene(pool_size, args.size, seed * 7_919 + 1, device, args.scenes)
