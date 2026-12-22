@@ -1,0 +1,27 @@
+{
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "config": {
+    "out": "rep_s5",
+    "scenes": "hard",
+    "modes": [
+      "fusion"
+    ],
+    "size": 64,
+    "labels": [
+      128
+    ],
+    "seeds": 1,
+    "seed_start": 5,
+    "pretrain_steps": 400,
+    "finetune_steps": 300,
+    "batch": 16,
+    "lr": 0.002,
+    "width": 24,
+    "threads": 4,
+    "device": "auto",
+    "pretrain_scenes": "clean",
+    "quick": false
+  },
+  "wall_seconds": 569.8
+}

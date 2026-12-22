@@ -191,109 +191,114 @@ acoustic only & supervised & 0.168 $\pm$ 0.047 & 0.277 $\pm$ 0.021 & 0.281 $\pm$
 \end{table}
 
 Two claims were tested in the same run. The first is that the acoustic modality carries
-information the optical view lacks, which is the premise of the whole design. It holds,
-and it holds where the decision layer looks: paired over seeds, fusion exceeds the better
-single modality by $0.058 \pm 0.010$ at 32 pairs, $0.026 \pm 0.008$ at 128 and
-$0.042 \pm 0.006$ at 512. At eight pairs the advantage disappears --- $0.270$ fused
-against $0.275$ optically, inside one standard error --- because the agreement rule that
-separates fouling from weld echo has to be learned, and eight pairs cannot teach it. The
-separation is far sharper in the decision-relevant quantity than in overlap: at 128 pairs
-fusion misses $7.6$ per cent of defects against $23.7$ per cent optically and $19.8$ per
-cent acoustically, with recall at 0.3 overlap of $0.904$, $0.714$ and $0.789$
-respectively. Table~\ref{tab:missed-hard} reports it. Three times fewer missed defects for
-one extra sensor is the strongest quantitative case this thesis has for multimodality, and
-it arrives in the currency of Chapter~\ref{ch:decision} rather than in IoU.
+information the optical view lacks, which is the premise of the whole design. It holds. In
+the budget sweep of Table~\ref{tab:label-eff-hard} fusion exceeds the better single modality
+by $0.058 \pm 0.010$ at 32 pairs, $0.026 \pm 0.008$ at 128 and $0.042 \pm 0.006$ at 512, and
+at eight pairs the advantage disappears --- $0.270$ fused against $0.275$ optically, inside
+one standard error --- because the agreement rule that separates fouling from weld echo has
+to be learned, and eight pairs cannot teach it. Because three seeds cannot settle a
+difference of two IoU points, the 128-pair comparison was replicated to ten seeds, and
+Table~\ref{tab:ten-seed} reports it: fusion reaches $0.432 \pm 0.012$ against
+$0.366 \pm 0.021$ for optics alone, a paired difference of $+0.067 \pm 0.021$ that is
+positive in eight of ten seeds.
+
+The separation is far sharper in the decision-relevant quantity than in overlap. At 128
+pairs fusion misses $7.0$ per cent of defects against $22.4$ per cent optically, a factor of
+$3.2$, with recall at 0.3 overlap of $0.896$ against $0.740$
+(Table~\ref{tab:missed-hard}). The missed rate separates the arms more cleanly than IoU does:
+the fusion values occupy $[0.055, 0.086]$ across ten seeds and the optical values
+$[0.156, 0.258]$, with no overlap. Three times fewer missed defects for one extra sensor is
+the strongest quantitative case this thesis has for multimodality, and it arrives in the
+currency of Chapter~\ref{ch:decision} rather than in IoU.
 
 \begin{table}[htbp]
 \centering
-\caption{The same run at 128 labelled pairs, in the currency of the decision layer. A
-defect counts as missed when less than ten per cent of its area is covered; recall is
-counted at 0.3 overlap. Fusion reduces missed damage by a factor of three against the
-optical arm, which is the quantity a certificate bounds.}
+\caption{The 128-pair comparison replicated to ten seeds: per-scene IoU, missed-damage rate
+and defect recall at 0.3 overlap. Both pretraining arms are within one standard error of
+supervised fusion. The acoustic-only row is at three seeds, from the budget sweep, and is
+shown for reference rather than comparison.}
+\label{tab:ten-seed}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Arm} & \textbf{IoU} & \textbf{Missed} & \textbf{Recall at 0.3} \\
+\midrule
+fusion, supervised & $0.432 \pm 0.012$ & 0.070 & 0.896 \\
+fusion, pretrained on clutter & $0.430 \pm 0.007$ & 0.067 & 0.909 \\
+fusion, pretrained on clean pairs & $0.437 \pm 0.011$ & 0.070 & 0.900 \\
+optical only, supervised & $0.366 \pm 0.021$ & 0.224 & 0.740 \\
+acoustic only, supervised (3 seeds) & $0.281 \pm 0.007$ & 0.198 & 0.789 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Missed damage and recall at the same operating point, ten seeds. A defect counts as
+missed when less than ten per cent of its area is covered. Fusion reduces missed damage by a
+factor of 3.2 against the optical arm, which is the quantity a certificate bounds, and the
+ten-seed ranges do not overlap.}
 \label{tab:missed-hard}
 \small
-\begin{tabular}{lcc}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Modalities} & \textbf{Missed-damage rate} & \textbf{Recall at 0.3} \\
+\textbf{Modalities} & \textbf{Missed (mean)} & \textbf{Range over seeds} & \textbf{Recall at 0.3} \\
 \midrule
-optical + acoustic & 0.076 & 0.904 \\
-optical only & 0.237 & 0.714 \\
-acoustic only & 0.198 & 0.789 \\
+optical + acoustic & 0.070 & $[0.055, 0.086]$ & 0.896 \\
+optical only & 0.224 & $[0.156, 0.258]$ & 0.740 \\
+acoustic only (3 seeds) & 0.198 & --- & 0.789 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The second claim is the chapter's own: that masked cross-modal pretraining converts that
-complementarity into a smaller label budget. It does not. Paired over seeds the pretrained
-arm is $0.018 \pm 0.021$ behind at eight pairs, which is indistinguishable from zero,
-$0.004 \pm 0.003$ behind at 32, and behind by $0.040 \pm 0.011$ at 128 and
-$0.020 \pm 0.011$ at 512 --- the paired difference is negative in all three seeds at both
-of the larger budgets. Pretraining costs accuracy at exactly the budgets where the curve
-was supposed to separate.
+complementarity into a smaller label budget. At 128 labelled pairs, on ten seeds, the paired
+difference against supervised training is $-0.003 \pm 0.012$ with the clutter-laden target
+and $+0.005 \pm 0.014$ with a clutter-free one. Both intervals contain zero, and the
+ninety-five per cent interval for the clutter arm excludes any gain above $+0.025$ and any
+loss beyond $-0.030$. On this benchmark, at this budget, masked cross-modal pretraining
+neither helps nor hurts.
 
 \paragraph{What is withdrawn.} The claim that physics-grounded masked pretraining on
-rendered pairs reduces the number of labelled field pairs needed is withdrawn for the
-budgets tested here. It is not transferred to the field as an open question: the evidence
-against it is on data drawn from the pretraining generator itself, and a method that loses
-on its own distribution is not one to defend on a harder one. What survives, and what the
+rendered pairs reduces the number of labelled field pairs needed is withdrawn. The evidence
+does not show that pretraining harms; it shows that pretraining does nothing measurable
+here, which for a thesis whose contribution was the objective is the same verdict. And the
+test is not a soft one: the scenes come from the pretraining generator itself, so the method
+was measured on its own distribution and still produced no gain. What survives, and what the
 thesis now argues, is that the value of the second modality is realised by \emph{agreement
 between modalities} rather than by self-supervision: the acoustic branch earns its place
 through the missed-damage rate, not through the pretraining objective.
 
-\subsection{Two discriminating experiments}
-\label{sec:two-experiments}
+\subsection{Why the three-seed answer was wrong}
+\label{sec:replication}
 
-A negative result on a pretraining objective has two standard explanations, and neither is
-an argument against the method until it has been excluded. The first is optimisation: a
-pretrained initialisation can be erased by three hundred steps at $2\times10^{-3}$, so the
-fine-tune may be throwing away what it was given. The second is the target: the masked
-objective reconstructs the raw acoustic image, and in these scenes the variance of that
-image is dominated by weld echo and structural return that the optical view cannot predict.
-Capacity spent predicting an unpredictable target is not capacity spent detecting damage.
-Both were pre-registered in Appendix~\ref{app:reproduce} and both have now been run, at 128
-labelled pairs with the same three seeds.
+The first production of this experiment used three seeds and reported the pretrained arm
+$0.040 \pm 0.011$ behind supervision at 128 pairs, negative in every seed --- a deficit large
+enough to look like a finding. Two experiments were pre-registered to explain it
+(Appendix~\ref{app:reproduce}): a fourfold lower fine-tuning rate, in case the initialisation
+was being overwritten, and a clutter-free pretraining target, in case the objective was
+learning to predict weld echo. Both ran. The lower rate shifted the estimate by
+$+0.004 \pm 0.036$; the clean target moved the difference to $+0.012 \pm 0.048$, a shift of
+$+0.053 \pm 0.038$ that looked like a mechanism.
 
-\begin{table}[htbp]
-\centering
-\caption{Paired difference in per-scene IoU, pretrained minus supervised, at 128 labelled
-pairs. The third row is the experiment; the first row is the result it is trying to
-explain. Lowering the learning rate by a factor of four leaves the difference unchanged;
-cleaning the pretraining target moves it towards zero by about half, which is the direction
-the mechanism predicts and not enough to establish a gain.}
-\label{tab:discriminating}
-\small
-\begin{tabular}{lccc}
-\toprule
-\textbf{Experiment} & \textbf{Per-seed difference} & \textbf{Mean $\pm$ s.e.} \\
-\midrule
-clutter target, lr $2\times10^{-3}$ & $-0.039$, $-0.022$, $-0.059$ & $-0.040 \pm 0.011$ \\
-clutter target, lr $5\times10^{-4}$ & $-0.058$, $-0.067$, $+0.015$ & $-0.037 \pm 0.026$ \\
-clean target, lr $2\times10^{-3}$ & $-0.014$, $+0.105$, $-0.054$ & $+0.012 \pm 0.048$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+The ten-seed replication dissolved all three numbers. The clutter arm sits at
+$-0.003 \pm 0.012$ and the clean arm at $+0.005 \pm 0.014$: there is no deficit to explain,
+so there is no mechanism to attribute. The reported $+0.053$ shift was one seed's excursion
+in a distribution whose per-seed standard deviation is $0.04$ IoU.
 
-\textbf{The optimiser is not the cause.} At $5\times10^{-4}$ the difference is
-$-0.037 \pm 0.026$ against $-0.040 \pm 0.011$ at the original rate: the shift in the
-estimate is $+0.004 \pm 0.036$, which is nothing. A pretrained representation that is
-overwritten by an aggressive fine-tune would have recovered at the lower rate. It does not.
+What made the three-seed number look solid is worth naming, because it will recur. The
+paired differences were consistent in sign, and three of three reads as consistency when the
+per-seed spread is invisible from a mean. It is also why the pre-registration mattered:
+because both explanatory experiments were written down before the replication, the
+conclusion that the effect was never there is one the record supports, rather than a story
+chosen after the fact.
 
-\textbf{The target is part of the cause, and the evidence is suggestive rather than
-established.} Pretraining on pairs whose acoustic image carries no clutter, then
-fine-tuning and evaluating on the contaminated benchmark, moves the difference from
-$-0.040 \pm 0.011$ to $+0.012 \pm 0.048$: a shift of $+0.053 \pm 0.038$ in the predicted
-direction, about one and a half standard errors. That is consistent with the objective
-spending capacity on an unpredictable target. It is not a demonstration, and this thesis
-does not treat it as one.
-
-\textbf{The effect sizes are near this study's resolution.} The per-seed standard deviation
-of the paired difference is $0.054$ IoU. Detecting a $0.05$ difference at eighty per cent
-power needs about ten seeds; detecting $0.03$ needs about twenty-six. The three-seed design
-used here resolves effects of roughly $0.06$ and nothing smaller, which is why the clean
-target result is reported as inconclusive rather than as a rescue. Any successor study that
-intends to claim a label-efficiency gain of a few IoU points should budget for the seed
-count, not just the GPU hours.
-
+\paragraph{Resolution, stated so that successors can budget.} The per-seed standard
+deviation of the paired pretraining difference is $0.04$ IoU and of the
+fusion-against-optics difference $0.066$. Detecting a $0.03$ difference at eighty per cent
+power therefore needs about fourteen seeds for pretraining and about thirty-eight for
+fusion; detecting $0.05$ needs about six and fourteen. Three seeds resolve only effects of
+roughly $0.07$, which is larger than the effect this chapter hoped to claim.
 \vspace{0.5cm}
 \begin{quote}\small\itshape\color{muted}
 Status: the method sections are implemented and tested; the first gate of the

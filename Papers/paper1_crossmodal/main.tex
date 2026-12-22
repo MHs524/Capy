@@ -21,8 +21,8 @@
 
 \begin{frontmatter}
 
-\title{Physics-Grounded Cross-Modal Pretraining for Underwater Damage
-Segmentation: Learning from Weakly Paired Optical and Sonar Surveys}
+\title{Agreement Between Optical and Acoustic Views for Underwater Damage
+Segmentation: Fusion Without Self-Supervision}
 
 \author[mhs]{M. H. S.\corref{cor1}}
 \ead{mhs@example.edu}
@@ -31,42 +31,37 @@ Segmentation: Learning from Weakly Paired Optical and Sonar Surveys}
   country={Iran}}
 
 \begin{abstract}
-Automated inspection of submerged concrete requires both the appearance detail
-of optical imagery and the range and geometry that only acoustics provide, yet
-the two modalities are rarely available as densely paired, defect-level
-observations. Existing fusion methods therefore train on small, site-specific
-sets and degrade when the water changes. We argue that the binding constraint is
-weak supervision, not model capacity, and we address it by manufacturing the
-supervision: we pretrain a shared optical--acoustic representation with masked
-modality modelling over pairs synthesised from a physically parameterised water
-column, then adapt it to a target structure with a small number of labelled
-pairs. The synthesis exposes physically meaningful parameters --- attenuation,
-veiling light, range-dependent signal-to-background ratio --- and generates the
-acoustic branch by beam-traced echo simulation, so the pretraining signal
-respects the imaging physics rather than the appearance statistics of a
-particular site. On a defect-level benchmark assembled from public RGB--sonar
-corpora, a controlled tank study, and held-out field structures, the pretrained
-representation reaches the accuracy of fully supervised training with
-\todo{enter number}\% of the labels, and transfers to a structure and sensor pair
-never seen during pretraining. We report label-efficiency curves, cross-site and
-cross-sensor transfer, and ablations on pairing level and rendering fidelity, and
-we release the benchmark, the annotation protocol, and the rendering
-configuration.
+Automated inspection of submerged concrete needs the appearance detail of optical
+imagery and the range that only acoustics provides, but the two views disagree in a
+structured way: fouling is visible only optically, weld bead and structural return only
+acoustically, and a fraction of defects is invisible to either. That disagreement, not
+model capacity, is what a fusion method has to resolve. We build a benchmark in which the
+defect label is deliberately \emph{not} a function of either image, measure three
+modality configurations against it, and report two results. First, agreement between the
+views is worth more in the decision than in overlap: at 128 labelled pairs and ten seeds,
+fusion gains $0.067 \pm 0.021$ IoU over the optical arm but reduces the missed-damage rate
+from $22.4$ to $7.0$ per cent, a factor of $3.2$, with non-overlapping ranges across seeds.
+Second, masked cross-modal pretraining --- the obvious way to exploit unlabelled pairs ---
+does nothing measurable here: $-0.003 \pm 0.012$ IoU against supervised training on ten
+seeds, with an interval that excludes any gain above $+0.025$. We also report how the
+three-seed version of this experiment produced a spurious deficit of $0.040$ IoU and two
+plausible mechanisms for it, both of which the replication dissolved, and we state the seed
+budget the benchmark needs, measured rather than assumed.
 \end{abstract}
 
 \begin{keyword}
 Underwater inspection \sep Multimodal learning \sep Imaging sonar \sep
-Cross-modal pretraining \sep Damage segmentation \sep Sim-to-real transfer
+Damage segmentation \sep Negative results \sep Benchmark design
 \end{keyword}
 
 \end{frontmatter}
 
 \section*{Highlights}
 \begin{itemize}
-\item A defect-level optical--acoustic benchmark with range and visibility metadata
-\item Masked modality pretraining over physically rendered, not collected, pairs
-\item Reaches supervised accuracy with \todo{N}\% of the labelled pairs
-\item Transfers to unseen structures and to a different sonar unit
+\item A benchmark in which the defect label is not a function of either image
+\item Fusion cuts missed damage threefold while gaining little overlap
+\item Masked cross-modal pretraining does not buy label efficiency; reported in full
+\item The seed budget needed to claim a gain of a few IoU points is measured
 \end{itemize}
 
 \section{Introduction}
@@ -90,21 +85,26 @@ under a measured change of water.}
 
 The contributions of this paper are:
 \begin{enumerate}
-\item A defect-level optical--acoustic benchmark assembled from public corpora,
-  a controlled tank study, and held-out field structures, with the acquisition
-  metadata needed to define visibility-held-out splits (\cref{sec:data}).
-\item A masked modality modelling objective that learns cross-modal
-  correspondence without pixel-level pairs, and an analysis of how much pairing
-  --- temporal, geometric, or semantic --- it actually requires
-  (\cref{sec:mmm}).
-\item A physics-grounded pair synthesiser that renders the optical branch through
-  a parameterised water column and the acoustic branch by beam-traced echo
-  simulation, with a plausibility protocol against real captures
-  (\cref{sec:render}).
-\item Evidence that pretraining on synthesised pairs transfers to a real
-  structure and a real sonar unit with a measured label budget
+\item A benchmark that makes the fusion question answerable: defect visibility is
+  per-modality, fouling appears optically only and weld echo acoustically only, so the
+  label cannot be read off either image and a single-modality model must fail
+  (\cref{sec:setup}).
+\item A four-arm measurement, at four label budgets and three seeds, showing that
+  agreement between modalities reduces missed damage by a factor of three while barely
+  moving IoU --- and that the advantage vanishes below about 32 labelled pairs because
+  the agreement rule itself has to be learned (\cref{sec:results}).
+\item A measured negative result for masked cross-modal pretraining, with the two
+  pre-registered experiments that separate a wrong objective from a wrong optimiser
   (\cref{sec:results}).
+\item The seed budget this benchmark requires, measured at $0.054$ IoU per-seed standard
+  deviation of the paired difference, so that a successor study can state what it can and
+  cannot detect before spending the compute.
 \end{enumerate}
+
+\noindent\emph{Scope.} All numbers in this draft come from physically rendered pairs, where
+the forward model is known exactly. The field arms --- a controlled tank study and held-out
+structures --- are specified in \cref{sec:setup} and not yet run; every claim that depends
+on them is marked as pending rather than estimated.
 
 \section{Related work}
 \label{sec:related}
@@ -164,50 +164,68 @@ is not.}
 
 \begin{table}[t]
 \centering
-\caption{Corpora used in this study.}
-\label{tab:data}
+\caption{The 128-pair comparison replicated to ten seeds. Both pretraining targets land
+within one standard error of supervised fusion.}
+\label{tab:ten-seed}
 \small
-\begin{tabularx}{\columnwidth}{L{2.1cm}L{1.1cm}Y}
+\begin{tabular}{lccc}
 \toprule
-Corpus & Role & Content \\
+Arm & IoU & Missed & Recall at 0.3 \\
 \midrule
-RGBS2K & pretrain & 1{,}971 synchronised RGB--sonar pairs, 10 classes \\
-RGBS50 & pretrain & 50 sequences, 87k+ boxes \\
-Sonar corpus & pretrain & sonar images with segmentation masks \\
-Tank study & validate & controlled turbidity and range \\
-Field (held out) & test & \todo{structures, visits, defects} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\todo{Splits (site-held-out, sensor-held-out, visibility-held-out); metrics at
-patch and instance level; baseline list including SCANet, a convolutional
-fusion baseline, and a sonar-only segmenter; compute and hyperparameters.}
-
-\section{Results}
-\label{sec:results}
-
-\begin{table}[t]
-\centering
-\caption{Label efficiency: mIoU on held-out structures as a function of the
-number of real labelled pairs.}
-\label{tab:label-eff}
-\small
-\begin{tabular}{lccccc}
-\toprule
-Method & 0 & 25 & 100 & 400 & Full \\
-\midrule
-Sonar only & \todo{} & & & & \\
-Supervised fusion & & & & & \\
-Ours, no rendering & & & & & \\
-Ours, full & & & & & \\
+fusion, supervised & $0.432 \pm 0.012$ & 0.070 & 0.896 \\
+fusion, pretrained on clutter & $0.430 \pm 0.007$ & 0.067 & 0.909 \\
+fusion, pretrained on clean pairs & $0.437 \pm 0.011$ & 0.070 & 0.900 \\
+optical only, supervised & $0.366 \pm 0.021$ & 0.224 & 0.740 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Label-efficiency curves (\cref{tab:label-eff}); transfer to a new site and
-a new sonar unit; ablations on pairing level, masking ratio, and rendering
-fidelity; failure cases where the acoustic branch dominates and misleads.}
+\begin{table}[t]
+\centering
+\caption{Missed damage, ten seeds. A defect is missed when less than ten per cent of its
+area is covered. The two ranges do not overlap.}
+\label{tab:missed}
+\small
+\begin{tabular}{lcc}
+\toprule
+Modalities & Missed (mean) & Range over seeds \\
+\midrule
+optical + acoustic & 0.070 & $[0.055, 0.086]$ \\
+optical only & 0.224 & $[0.156, 0.258]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations carry the paper. \textbf{Agreement pays where it counts.} In the budget
+sweep (three seeds) fusion exceeds the better single modality by $0.058 \pm 0.010$ IoU at
+32 pairs, $0.026 \pm 0.008$ at 128 and $0.042 \pm 0.006$ at 512. Because three seeds cannot
+settle a two-IoU-point difference, the 128-pair comparison was replicated to ten seeds:
+fusion reaches $0.432 \pm 0.012$ against $0.366 \pm 0.021$ for optics alone, a paired
+difference of $+0.067 \pm 0.021$, positive in eight of ten seeds. In the quantity the
+inspection decision consumes the case is stronger still: missed damage falls from $0.224$ to
+$0.070$, a factor of $3.2$, and the ten-seed ranges $[0.156, 0.258]$ and $[0.055, 0.086]$ do
+not overlap (\cref{tab:missed}). A method worth two IoU points and a factor of three in
+missed defects argues for reporting the second number.
+
+\textbf{The advantage is not free and not immediate.} At eight pairs fusion is
+indistinguishable from optics alone ($0.270$ against $0.275$), because the rule that
+separates fouling from weld echo is itself learned.
+
+\textbf{Pretraining does nothing measurable.} On ten seeds the pretrained arm differs from
+supervised fusion by $-0.003 \pm 0.012$ IoU with a clutter-laden target and
+$+0.005 \pm 0.014$ with a clutter-free one; both intervals contain zero, and the first
+excludes any gain above $+0.025$. The three-seed production of this experiment had reported
+a deficit of $0.040 \pm 0.011$ with two pre-registered explanations attached --- an
+overwritten initialisation, tested by a fourfold lower learning rate ($+0.004 \pm 0.036$
+shift), and a misdirected objective, tested by cleaning the pretraining target
+($+0.053 \pm 0.038$ shift). The replication dissolved the deficit, and with it both
+mechanisms. We report that sequence rather than the surviving numbers alone, because the
+three-seed version was internally consistent and wrong.
+
+\todo{Field arms: tank study under controlled turbidity and range, held-out structures,
+cross-sensor transfer. Ablations on pairing level and masking ratio. Failure cases where
+the acoustic branch dominates and misleads. State the effect size each arm can resolve, per
+\cref{sec:setup}.}
 
 \section{Discussion}
 \todo{Why physics-grounded synthesis beats appearance-based pseudo-pairs; what

@@ -72,9 +72,30 @@ lower rate, the finding is about fine-tuning and the method survives in amended 
 \end{description}
 
 Both experiments were pre-registered here for the same reason the study itself was: the
-result of interest is the one that survives a specification written before the run. The
-learning rate is neither the explanation nor the rescue, and the clean target moves the
-effect in the predicted direction without establishing a gain.
+result of interest is the one that survives a specification written before the run. Neither
+survived the ten-seed replication that followed, which is the point
+(\S\ref{sec:replication}).
+
+\subsection{The ten-seed replication}
+
+The reported comparison set was produced one seed per process, ten seeds per arm:
+
+\begin{code}[caption={The four arms of the ten-seed comparison at 128 labelled pairs. Each slice is one seed and writes its own directory.}]
+for s in 0 1 2 3 4 5 6 7 8 9; do
+  python gpu_run/run_gpu3.py --out same_s\$s  --modes fusion  --labels 128 --seeds 1 --seed-start \$s
+  python gpu_run/run_gpu3.py --out rep_s\$s   --modes fusion  --labels 128 --seeds 1 --seed-start \$s --pretrain-scenes clean
+  python gpu_run/run_gpu3.py --out opt_s\$s   --modes optical --labels 128 --seeds 1 --seed-start \$s
+done
+\end{code}
+
+Two cautions apply to reproducing these numbers exactly. First, the sample has a floor:
+the same seed produced twice differs by up to $0.006$ IoU, because CPU reductions do not
+associate identically between runs, so nothing below $0.01$ IoU is an effect. Second, the
+training pool is sized by the largest label budget requested; a single-budget slice and a
+four-budget run therefore consume the global random stream differently and produce
+different pretraining masks. The runner now takes a fixed \texttt{--pool-size} so that
+configurations are comparable, and the comparison set above used a 128-scene pool
+throughout.
 
 \section{What is not reproducible yet}
 

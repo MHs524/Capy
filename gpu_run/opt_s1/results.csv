@@ -1,0 +1,2 @@
+scenes,mode,method,labels,seed,pred_pos,iou_micro,iou_scene,missed_rate,recall_30
+hard,optical,scratch,128,1,0.0225830078125,0.41770084911822336,0.3827895112262328,0.234375,0.734375

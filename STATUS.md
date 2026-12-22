@@ -115,17 +115,18 @@ data and initialisation repeat; the arithmetic does not, because CPU reductions 
 associate identically between runs. No claim in this thesis rests on a difference below
 0.01 IoU, and the recorded effect sizes are four to ten times that floor.
 
-**Both discriminating experiments are done, and one of them closes an objection.**
-At 128 labelled pairs, three seeds, paired per seed (pretrained minus supervised):
-clutter target at lr 2e-3 gives -0.040 +- 0.011; the same at lr 5e-4 gives -0.037 +- 0.026,
-a shift of +0.004 +- 0.036, so the negative result is not the pretrained initialisation
-being overwritten by an aggressive fine-tune. Pretraining on a clutter-free target moves it
-to +0.012 +- 0.048, a shift of +0.053 +- 0.038: the direction the objective explanation
-predicts, about 1.5 standard errors, not a demonstration and not treated as one.
-Per-seed standard deviation of the paired difference is 0.054 IoU, so this study resolves
-effects near 0.06: a 10-seed run is needed to detect 0.05 and a 26-seed run to detect 0.03.
-Any successor study claiming a few IoU points of label efficiency should budget seeds
-before GPUs.
+**The ten-seed replication overturned the three-seed result, and that is now the finding.**
+Per-scene IoU at 128 labelled pairs, paired per seed, ten seeds: fusion supervised
+0.432 +- 0.012 against optical only 0.366 +- 0.021, a paired difference of +0.067 +- 0.021,
+positive in eight of ten seeds; missed damage 0.070 against 0.224 (a factor of 3.2) with
+non-overlapping ten-seed ranges [0.055, 0.086] and [0.156, 0.258]. Pretraining does nothing
+measurable: -0.003 +- 0.012 with the clutter-laden target and +0.005 +- 0.014 with a clean
+one. The earlier three-seed deficit of -0.040 +- 0.011, negative in every seed, did not
+replicate, and neither did the two effects attached to explaining it (lower learning rate,
+clean target). The pretraining claim is withdrawn as not established rather than as refuted;
+the fusion result replaces it as the contribution. Resolution, measured: per-seed sd 0.04 for
+the pretraining difference and 0.066 for fusion-versus-optics, so 0.03 needs about 14 and 38
+seeds respectively, and three seeds resolve only ~0.07.
 
 ## What is blocked, and on what
 

@@ -56,7 +56,8 @@ for doc in "${docs[@]}"; do
     (
       cd "$dir"
       pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$base" > build/pass1.out 2>&1 || exit 1
-      if [ -f build/"$stem".aux ] && grep -q '\\citation' build/"$stem".aux 2>/dev/null; then
+      if [ -f build/"$stem".aux ] && grep -q '\\bibdata' build/"$stem".aux 2>/dev/null \
+         && grep -q '\\citation' build/"$stem".aux 2>/dev/null; then
         bibtex build/"$stem" > build/bibtex.out 2>&1 || exit 1
       fi
       pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$base" > build/pass2.out 2>&1 || exit 1

@@ -198,14 +198,16 @@ Fusion Without Self-Supervision}, which is the same paper with the contribution 
 the objective to the decision-relevant reduction in missed damage. Draft both abstracts now
 and choose on evidence rather than preference.
 
-\textbf{Outcome of that revision, same day.} Both discriminating experiments have run. The
-learning rate is not the explanation ($+0.004 \pm 0.036$ shift) and the clean pretraining
-target moves the effect the right way without establishing a gain ($+0.053 \pm 0.038$ at
-three seeds, where the study resolves only about $0.06$). The pretraining claim therefore
-stays withdrawn for Paper~1, and the fusion result --- three times fewer missed defects for
-one extra sensor --- becomes the contribution. A ten-seed replication is the cheapest
-experiment that could reopen the claim, and it is worth an hour of GPU time before the
-abstract is fixed.
+\textbf{Outcome of that revision.} The three-seed result that prompted it did not survive a
+ten-seed replication, and the corrected numbers are better news for the paper and worse for
+the method. Fusion beats the optical arm by $0.067 \pm 0.021$ IoU and cuts missed damage from
+0.224 to 0.070, a factor of 3.2, with non-overlapping ten-seed ranges. Masked pretraining is
+$-0.003 \pm 0.012$ against supervised training: no effect, in either direction. So the
+pretraining claim stays withdrawn --- not as refuted but as unsupported, which is the more
+accurate word --- and the paper's contribution is the fusion result together with a
+documented case of a consistent three-seed effect that was noise. That second half is
+unusual and publishable: the sequence is defensible because the two explanatory experiments
+were pre-registered before the replication dissolved them.
 
 \textbf{Target venues, in submission order.}
 \begin{enumerate}[label=\arabic*.,itemsep=0.15em]

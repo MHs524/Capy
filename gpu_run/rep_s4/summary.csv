@@ -1,0 +1,3 @@
+mode,method,labels,iou_scene_mean,iou_scene_se,missed_mean,recall30_mean
+fusion,scratch,128,0.4224732658084718,nan,0.078125,0.84375
+fusion,pretrained,128,0.40789100238217546,nan,0.078125,0.8828125

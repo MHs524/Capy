@@ -1,0 +1,27 @@
+{
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "config": {
+    "out": "opt_s2",
+    "scenes": "hard",
+    "modes": [
+      "optical"
+    ],
+    "size": 64,
+    "labels": [
+      128
+    ],
+    "seeds": 1,
+    "seed_start": 2,
+    "pretrain_steps": 400,
+    "finetune_steps": 300,
+    "batch": 16,
+    "lr": 0.002,
+    "width": 24,
+    "threads": 4,
+    "device": "auto",
+    "pretrain_scenes": "same",
+    "quick": false
+  },
+  "wall_seconds": 221.9
+}

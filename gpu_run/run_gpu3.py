@@ -351,6 +351,9 @@ def main() -> int:
     ap.add_argument("--modes", nargs="+", default=["fusion", "optical", "sonar"])
     ap.add_argument("--size", type=int, default=64)
     ap.add_argument("--labels", type=int, nargs="+", default=[8, 32, 128, 512])
+    ap.add_argument("--pool-size", type=int, default=512,
+                    help="scenes in the training pool, fixed so that a run at one budget "
+                         "and a run across several budgets see the same data")
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--seed-start", type=int, default=0,
                     help="first seed index; run seeds as separate slices and they merge")
@@ -380,7 +383,7 @@ def main() -> int:
     started = time.time()
     print(f"device: {device} | scenes: {args.scenes} | modes: {', '.join(args.modes)}")
 
-    pool_size = max(max(args.labels), args.batch)
+    pool_size = max(args.pool_size, max(args.labels), args.batch)
     test_set = make_scene(128, args.size, 999_999, device, args.scenes)
     print(f"fixed test set {test_set[0].shape[0]} scenes, fixed pool {pool_size} per seed")
 
