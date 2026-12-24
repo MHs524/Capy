@@ -401,8 +401,7 @@ The failure is invisible from labelled data and visible from unlabelled data. We
 for it with two kernel two-sample tests and a permutation null: one on the acquisition
 covariates, which detects the regime where weighting is appropriate, and one on the
 score distribution within covariate bins, which detects a shift in the score--label
-mechanism that no reweighting can repair. Table~
-ef{tab:detector} reports both.
+mechanism that no reweighting can repair. Table~\ref{tab:detector} reports both.
 
 \begin{table*}[t]
 \centering
@@ -420,6 +419,16 @@ Covariate and mechanism shift & 8/8 & 8/8 & 0/8 \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{detector_oc.pdf}
+\caption{The mechanism flag's fire rate across the three regimes at two bin widths, eight
+seeds each. At four bins it catches every shifted sample with one false positive in eight;
+at eight bins it never fires, which is the power-versus-resolution trade this detector makes
+explicit.}
+\label{fig:detector}
+\end{figure}
 
 The detector separates the two regimes at four bins, and its one false positive per
 eight seeds costs coverage rather than safety: the system withdraws a guarantee it could

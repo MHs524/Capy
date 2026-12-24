@@ -247,6 +247,17 @@ one and the reason it is the right one.
 \section{Results}
 \label{sec:results}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{label_efficiency.pdf}
+\caption{(a) Per-scene IoU against labelled pairs for the three modality arms, three seeds,
+from the budget sweep. (b) The 128-pair comparison replicated to ten seeds: fusion reaches
+$0.432 \pm 0.012$ against $0.366 \pm 0.021$ for optics alone, a paired difference of
+$+0.067 \pm 0.021$. The acoustic-only arm plateaus near $0.28$, which is the ceiling imposed
+by weld echo and by defects invisible to ultrasound.}
+\label{fig:label-efficiency}
+\end{figure}
+
 \subsection{On the public corpus the second modality does not help}
 
 Before the synthetic comparison, the same question was asked of 256 real pairs from RGBS2K:
