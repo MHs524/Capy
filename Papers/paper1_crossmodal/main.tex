@@ -77,11 +77,15 @@ a model needs observations of the same surface, from the same viewpoint, at the
 same time, with the same defect annotated in both --- and such data are scarce,
 expensive, and almost never shared.
 
-\todo{position against Sun et al.\ 2025 (two-step sonar--camera inspection),
-Automation in Construction 2024 (sonar local damage), Ocean Engineering 2026
-(sonar spall segmentation), and RGBS50/SCANet (RGB-to-sonar pseudo-pair
-simulation). State precisely what none of them does: transfer with weak pairing
-under a measured change of water.}
+The closest prior work runs each modality down its own pipeline. Two-step
+sonar--camera inspection \citep{sun2025two} locates with sonar and confirms optically,
+sonar alone is used for local damage on submerged members \citep{autcon2024sonar} and for
+spall segmentation \citep{oceaneng2026spall}, and the pairing that exists in the literature
+is manufactured rather than observed: RGBS50 and SCANet \citep{rgbs50_2024} turn RGB images
+into sonar-like saliency maps to obtain pseudo-pairs. None of these trains on data in which
+the two modalities disagree for a physical reason, and none reports what happens to a defusal
+decision when the water changes. The measurement question --- not the architecture question
+--- is the one this paper addresses.
 
 The contributions of this paper are:
 \begin{enumerate}
@@ -110,20 +114,45 @@ on them is marked as pending rather than estimated.
 \label{sec:related}
 
 \subsection{Optical--acoustic fusion}
-\todo{Feature-fusion track 2022--2026; attention-based cross-modal blocks;
-spatial misalignment as the recurring failure mode.}
+
+Fusion work in this area has converged on attention blocks that exchange features between
+the two branches, and has converged on finding the same failure: the branches are
+misaligned. Sonar and optical sensors are mounted apart, their fields of view differ, and
+at close range they do not see the same patch of surface, so a cross-attention map has to
+learn a correspondence that is not the identity \citep{rgbs50_2024,autcon2024sonar}. Our
+audit of the largest public paired corpus measures the size of the problem: the two
+modalities' annotations of the same object have a median IoU of zero (\cref{sec:audit}).
 
 \subsection{Underwater restoration and physical image formation}
-\todo{Jaffe--McGregor model, Sea-Thru parameterisation, neural rendering of the
-water column (SeaThru-NeRF, UW-GS, UW-3DGS, RUSplatting).}
+
+The classical water-column model \citep{jaffe1990,mcglamery1980} writes the observed image
+as attenuated scene radiance plus veiling light, and Sea-Thru showed that its parameters can
+be estimated from a scene rather than assumed \citep{seaThru2019}. Neural rendering of the
+same physics has followed \citep{seaThruNeRF2023,uwgs2025,uw3dgs2025}, and underwater 3D
+reconstruction is now good enough to serve as a geometry source \citep{uwbundle2017}. We use
+the model in its classical form, because the point of a synthesiser here is not
+photorealism but that its parameters are few, physical, and falsifiable against captures.
 
 \subsection{Self-supervised cross-modal learning}
-\todo{Masked modality modelling, contrastive alignment, and the pairing
-assumptions each makes.}
+
+Cross-modal self-supervision comes in two flavours: contrastive alignment, which assumes
+paired views of the same scene and treats agreement as the signal, and masked modelling,
+which assumes only that the views co-occur and learns to reconstruct one from the other
+\citep{mamba2023,dinov3_2025}. Both consume the pairing they assume. The pseudo-pair
+construction of Li et al.\ \cite{rgbs50_2024} is an admission that the assumption rarely holds. We test
+the masked objective against a supervised baseline on a benchmark where the pairing is real
+but the modalities physically disagree, and report that it does not buy label efficiency
+(\cref{sec:results}).
 
 \subsection{Underwater damage detection}
-\todo{Sonar and camera workflows on bridge piers; defect-level metrics; the
-absence of public defect-level paired data.}
+
+Damage detection under water is reported either from sonar
+\citep{autcon2024sonar,oceaneng2026spall} or from optical imagery, with the two-stream
+workflow of Sun et al.\ \cite{sun2025two} the closest to the present problem. Two gaps are consistent
+across this literature: metrics are reported at image or patch level rather than per defect,
+and no public corpus carries defect-level annotations in both modalities. The consequence is
+that two methods cannot be compared on the quantity an inspector cares about, the share of
+defects each one missed.
 
 \section{Problem formulation}
 \label{sec:formulation}
@@ -142,22 +171,42 @@ retaining accuracy on held-out structures.
 \label{sec:method}
 
 \subsection{Paired tokenisation}
-\todo{Optical patch tokens from a frozen foundation backbone; sonar tokens from a
-state-space encoder that respects the strip aspect ratio.}
+
+Each modality is tokenised on its own grid: optical patches through a frozen foundation
+backbone \citep{dinov3_2025,sam2_2024}, acoustic columns through a state-space encoder
+\citep{mamba2023} chosen for the aspect ratio of a sonar return, which is long, narrow and
+texture-poor. Tokens carry their image coordinates, which the fusion stage needs because the
+two grids do not align (\cref{sec:audit}).
 
 \subsection{Masked modality modelling}
 \label{sec:mmm}
-\todo{Objective, masking ratios per modality, reconstruction targets, and the
-mechanism by which defect-relevant correspondence emerges.}
+
+One modality is block-masked and reconstructed by a decoder on the fused representation; the
+unmasked tokens are inputs and contribute nothing to the loss, since scoring them rewards
+copying. Masking is sampled per sample rather than per batch, so the model cannot recover a
+masked token from a neighbouring scene in the same batch. The objective is trained on pairs
+whose only assumption is co-occurrence, which is what the public corpora satisfy. Whether it
+buys label efficiency is a measurement, not an assumption, and \cref{sec:results} reports it
+does not.
 
 \subsection{Physics-grounded pair synthesis}
 \label{sec:render}
-\todo{Parameterised water column; attenuation and veiling light sampled from
-measured ranges; acoustic branch by beam tracing; validity checks.}
+
+The water column is parameterised exactly as in Jaffe \cite{jaffe1990}: per-channel attenuation
+coefficients and a veiling-light term whose value is bounded by measured ranges for the
+water body, with the acoustic branch generated from the same geometry through edge and shadow
+responses. Two properties matter for the experiment: the parameters are physical, so they
+can be compared with captures, and the acoustic image is \emph{not} a function of the label,
+because clutter is generated from its own process. The alternative --- an appearance-based
+pseudo-pair pipeline such as that of Li et al.\ \cite{rgbs50_2024} --- produces pairs with no physical content
+to disagree about, which is why it cannot support a question about disagreement.
 
 \subsection{Adaptation to a target structure}
-\todo{Low-rank adapters and a label-efficiency schedule; what is frozen and what
-is not.}
+
+Low-rank adapters on the frozen trunks, chosen over full fine-tuning because the label
+budget cannot support more parameters than the labelled pairs can constrain. What is frozen
+and what is not is fixed before any label budget is varied, so the label-efficiency curve
+measures data rather than capacity.
 
 \section{Experimental setup}
 \label{sec:setup}
@@ -259,22 +308,42 @@ shift), and a misdirected objective, tested by cleaning the pretraining target
 mechanisms. We report that sequence rather than the surviving numbers alone, because the
 three-seed version was internally consistent and wrong.
 
-\todo{Field arms: tank study under controlled turbidity and range, held-out structures,
-cross-sensor transfer. Ablations on pairing level and masking ratio. Failure cases where
-the acoustic branch dominates and misleads. State the effect size each arm can resolve, per
-\cref{sec:setup}.}
+\paragraph{Effect sizes this design can resolve.} The per-seed standard deviation of the
+paired difference is $0.04$ IoU for pretraining against supervision and $0.066$ for fusion
+against optics alone, so a ten-seed design resolves a difference of about $0.05$ in the first
+comparison and $0.06$ in the second. The three-seed production resolved only $0.07$, which is
+how a deficit of $0.040$ came to look like a finding before replication dissolved it,
+reported in full above.
 
 \section{Discussion}
-\todo{Why physics-grounded synthesis beats appearance-based pseudo-pairs; what
-the benchmark does and does not predict about field performance; cost of the
-rendering pipeline.}
+
+Synthesis buys the ability to vary the thing that matters. An appearance-based pseudo-pair
+pipeline can make an RGB image look sonar-like \citep{rgbs50_2024}, but it cannot make the
+two modalities disagree for a reason, and it is the reason --- fouling visible only optically,
+weld echo only acoustically --- that a fusion method is for. The cost is that synthetic
+scenes are not hulls: they lack biofilm on real surfaces, multiple reflections from a
+structure, and the particular ways a spalled edge loses contrast in turbid water. What the
+benchmark does predict is the \emph{direction} of the effects, which is enough to have tested
+two of them, and what it does not predict is any absolute accuracy. The acoustic renderer's
+speckle agrees with the local measurement on pool data (3.2 against 4 looks), and the optical
+background matches (0.51 against 0.50), so the two parameters a physics check can reach are
+not fantasy.
 
 \section{Conclusion}
-\todo{Restate the supervision argument and the transfer result in three
-sentences.}
+
+Where two views of the same surface disagree physically, the disagreement is the signal: in
+a benchmark where it is real, fusion cuts the missed-damage rate by a factor of 3.2 while
+gaining only $0.067$ IoU. Unlabelled cross-modal pretraining, the obvious way to exploit
+co-occurring pairs, does not convert that complementarity into a smaller label budget on
+these data, and we report the negative result with the replication that settled it. What the
+field lacks is not an architecture but a corpus that pairs the two modalities spatially ---
+in the largest public one their annotations of the same object do not overlap at all.
 
 \section*{Data and code availability}
-\todo{Benchmark, rendering configuration, and training code repositories.}
+The rendered benchmark, its generator, the training configuration and every table in this
+paper are produced by the accompanying repository from stored artefacts; the RGBS2K license is
+CC-BY 4.0 and the audit numbers were computed from a sixty-pair subset fetched from its Zenodo
+record.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}
