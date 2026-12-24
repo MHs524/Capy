@@ -66,13 +66,30 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
+    local = []
+    for stem in stems:
+        snr = np.array(Image.open(os.path.join(args.root, "SNR", "Imgs", f"{stem}_SNR.pgm"))).astype(np.float64)
+        m = np.array(Image.open(os.path.join(args.root, "SNR", "Msks", f"{stem}_SNR.tiff"))) > 0
+        h, w = snr.shape
+        k = 32
+        for y in range(0, h - k, k):
+            for x in range(0, w - k, k):
+                block = snr[y:y + k, x:x + k]
+                if m[y:y + k, x:x + k].any() or block.mean() < 100:
+                    continue
+                local.append(block.std() / max(block.mean(), 1e-6))
+    local = np.array(local)
+
     ious = np.array([r["mask_iou"] for r in rows])
     summary = {
         "n_pairs": len(rows),
         "mask_iou_median": float(np.median(ious)),
         "mask_iou_mean": float(ious.mean()),
         "pairs_with_no_overlap": int((ious == 0).sum()),
-        "snr_background_cv_median": float(np.median([r["snr_background_cv"] for r in rows])),
+        "snr_background_cv_median_global": float(np.median([r["snr_background_cv"] for r in rows])),
+        "snr_background_cv_median_local": float(np.median(local)),
+        "snr_implied_looks_local": float(1.0 / np.median(local) ** 2),
+        "local_windows": int(len(local)),
         "rgb_background_cv_median": float(np.median([r["rgb_background_cv"] for r in rows])),
         "rgb_object_area_median": float(np.median([r["rgb_mask_frac"] for r in rows])),
         "snr_object_area_median": float(np.median([r["snr_mask_frac"] for r in rows])),

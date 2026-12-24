@@ -128,15 +128,17 @@ the fusion result replaces it as the contribution. Resolution, measured: per-see
 the pretraining difference and 0.066 for fusion-versus-optics, so 0.03 needs about 14 and 38
 seeds respectively, and three seeds resolve only ~0.07.
 
-**The real paired corpus was measured, and it contradicts two assumptions.** Sixty pairs of
-RGBS2K were fetched (ranged requests on the Zenodo archive; the full 10.4 GB is not
-downloadable at 140 kB/s here). Measured: the optical and acoustic annotations of the same
-object overlap with median IoU 0.00 (mean 0.005), never intersecting in 50 of 60 pairs, so
-the pairing is temporal and not spatial; the annotated object covers a median 0.57 per cent
-of the optical frame and 0.21 per cent of the acoustic one; and the acoustic background has a
-coefficient of variation of 2.1, which in 1/sqrt(L) is under one look, against the four-look
-model our renderer uses (0.5). The synthetic benchmark is therefore easier than reality in
-the modality the method leans on, and the speckle parameter is the first thing to re-fit.
+**The real paired corpus was measured: pairing is temporal, and the renderer's speckle is
+right.** Sixty pairs of RGBS2K (fetched by ranged requests; the 10.4 GB archive is not
+downloadable at 140 kB/s here). The optical and acoustic annotations of the same object have
+median IoU 0.00 and do not intersect in 50 of 60 pairs, so pairing is temporal and not
+spatial; the annotated object covers a median 0.57 per cent of the optical frame and 0.21 per
+cent of the acoustic one. Speckle: the global background coefficient of variation is 2.1,
+which looks like under one look and would mean the renderer is far too optimistic --- but that
+statistic is dominated by range falloff and sector structure. Over 32x32 windows the median
+is 0.559 (IQR 0.47-0.72), i.e. 3.2 looks, matching the renderer's four-look model, and the
+optical background gives 0.51 against 0.50 rendered. The estimator has to be local; the first
+version of this finding was wrong and is corrected in the chapter.
 
 **Disagreement between modalities is a worse abstention score than the model's own
 confidence.** At matched coverage on held-out rendered scenes: confidence misses 0.113 at

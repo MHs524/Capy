@@ -83,15 +83,19 @@ dense cross-modal supervision from this corpus would be false.
 the optical frame and $0.21$ per cent of the acoustic one. A frame-level or patch-level task
 is admissible; a method that needs the object large in frame is not.
 
-\paragraph{The renderer is optimistic about speckle.} The coefficient of variation of the
-acoustic background --- a direct estimate of speckle strength --- has a median of $2.1$ on
-these captures. In the ratio $1/\sqrt{L}$ for $L$ looks, that is well under one look: the
-pool data are far rougher than the four-look model our synthetic pairs use, whose coefficient
-is $0.5$. The optical background, by contrast, shows a median coefficient of $0.51$, which
-the renderer does reproduce. This is a concrete calibration error with a known direction: the
-synthetic benchmark of Chapter~\ref{ch:representation} is \emph{easier} than the real thing
-in exactly the modality the method leans on, and the speckle parameter is the first thing to
-re-fit before any field claim is made.
+\paragraph{The renderer's speckle is right, and the first estimator said it was wrong.} A
+global coefficient of variation over the acoustic background --- the obvious way to measure
+speckle strength --- has a median of $2.1$ on these captures, which in the ratio
+$1/\sqrt{L}$ for $L$ looks implies under one look, against the four-look model our synthetic
+pairs use. Taken at face value that would mean the benchmark is far easier than reality.
+It is not: the global statistic is dominated by the range-dependent falloff across the image
+and by the sector structure, neither of which is speckle. Computed over $32\times32$ windows
+away from the annotated object, where the gain is roughly constant, the median coefficient of
+variation is $0.559$ with an interquartile range of $[0.47, 0.72]$ over twenty-seven thousand
+windows --- an implied $3.2$ looks, which is what the renderer assumes. The optical
+background gives a median $0.51$ against $0.50$ rendered. The renderer is calibrated on both,
+and the episode is a reminder that a speckle estimate has to be local to be an estimate of
+anything.
 
 These three facts also settle what the corpus can be used for. It can supply a real-data arm
 at scene or object level, it can calibrate the renderer, and it cannot supply supervised
