@@ -21,3 +21,6 @@ __pycache__/
 # OS
 Thumbs.db
 .DS_Store
+
+# Downloaded corpora (large, licence-bound, fetch by script)
+data/raw/

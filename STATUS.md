@@ -128,6 +128,22 @@ the fusion result replaces it as the contribution. Resolution, measured: per-see
 the pretraining difference and 0.066 for fusion-versus-optics, so 0.03 needs about 14 and 38
 seeds respectively, and three seeds resolve only ~0.07.
 
+**The real paired corpus was measured, and it contradicts two assumptions.** Sixty pairs of
+RGBS2K were fetched (ranged requests on the Zenodo archive; the full 10.4 GB is not
+downloadable at 140 kB/s here). Measured: the optical and acoustic annotations of the same
+object overlap with median IoU 0.00 (mean 0.005), never intersecting in 50 of 60 pairs, so
+the pairing is temporal and not spatial; the annotated object covers a median 0.57 per cent
+of the optical frame and 0.21 per cent of the acoustic one; and the acoustic background has a
+coefficient of variation of 2.1, which in 1/sqrt(L) is under one look, against the four-look
+model our renderer uses (0.5). The synthetic benchmark is therefore easier than reality in
+the modality the method leans on, and the speckle parameter is the first thing to re-fit.
+
+**Disagreement between modalities is a worse abstention score than the model's own
+confidence.** At matched coverage on held-out rendered scenes: confidence misses 0.113 at
+50 per cent coverage, disagreement 0.316; at 80 per cent, 0.247 against 0.355; the rank
+combination is worse than confidence alone. The candidate method-level novelty died here,
+before it was proposed as one, and the script is kept so nobody re-derives it.
+
 ## What is blocked, and on what
 
 | Blocker | Blocks | Unblocking action |

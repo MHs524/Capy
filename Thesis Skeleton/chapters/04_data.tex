@@ -63,6 +63,41 @@ method that needs dense pairs therefore trains on a handful of private surveys a
 reports on the same ones. The contribution of Chapter~\ref{ch:representation} is
 to manufacture the missing supervision rather than to wait for it.
 
+\section{What the paired corpus actually contains}
+\label{sec:what-rgbs2k-contains}
+
+The register says RGBS2K holds 1,971 synchronised RGB--sonar pairs with semantic
+annotations, which is what its descriptor reports. A sixty-pair subset was fetched and
+measured, and the measurement is more useful than the count.
+
+\paragraph{Pairing is temporal, not spatial.} Each modality carries its own annotation,
+and the two do not overlap: over sixty pairs the median IoU between the optical mask and the
+acoustic mask of the \emph{same object} is $0.00$, the mean $0.005$, and in fifty of sixty
+pairs the two masks do not intersect at all. The sensors have different fields of view and
+are mounted apart, so pixel-level correspondence would require a registration the dataset
+does not provide. A fusion method trained on it is therefore learning a relationship between
+two views of an object, not between two registered images of a surface, and any claim of
+dense cross-modal supervision from this corpus would be false.
+
+\paragraph{The object is small.} The annotated object occupies a median $0.57$ per cent of
+the optical frame and $0.21$ per cent of the acoustic one. A frame-level or patch-level task
+is admissible; a method that needs the object large in frame is not.
+
+\paragraph{The renderer is optimistic about speckle.} The coefficient of variation of the
+acoustic background --- a direct estimate of speckle strength --- has a median of $2.1$ on
+these captures. In the ratio $1/\sqrt{L}$ for $L$ looks, that is well under one look: the
+pool data are far rougher than the four-look model our synthetic pairs use, whose coefficient
+is $0.5$. The optical background, by contrast, shows a median coefficient of $0.51$, which
+the renderer does reproduce. This is a concrete calibration error with a known direction: the
+synthetic benchmark of Chapter~\ref{ch:representation} is \emph{easier} than the real thing
+in exactly the modality the method leans on, and the speckle parameter is the first thing to
+re-fit before any field claim is made.
+
+These three facts also settle what the corpus can be used for. It can supply a real-data arm
+at scene or object level, it can calibrate the renderer, and it cannot supply supervised
+defect segmentation, because it contains no defects. The damage taxonomy and the object
+taxonomy of this dataset are different tasks, and the thesis keeps them apart.
+
 \section{Three tiers of label}
 \label{sec:label-tiers}
 
