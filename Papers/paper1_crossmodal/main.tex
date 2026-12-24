@@ -162,20 +162,57 @@ is not.}
 \section{Experimental setup}
 \label{sec:setup}
 
+\subsection{The rendered benchmark}
+
+The benchmark is synthetic by design, and three of its properties are what make the
+comparison in \cref{sec:results} mean anything. Defect visibility is sampled per modality
+independently, so a fraction of defects is invisible to both; fouling appears in the optical
+view only and weld echo in the acoustic view only; and the acoustic image is misregistered,
+speckle-limited and normalised. Without the clutter a single-modality model would suffice
+and the fusion question would be empty; without the per-modality visibility a model could
+infer the label from either image alone. An earlier generator of ours, in which the acoustic
+image was an algebraic function of the label, produced IoU $0.998$ for every arm and made
+eight labelled scenes suffice --- a benchmark with a zero Bayes error cannot measure a label
+budget, and this is the diagnostic that says so.
+
+\subsection{What the public paired corpus actually contains}
+\label{sec:audit}
+
+RGBS2K is the largest synchronised RGB--sonar corpus available and the natural claim to a
+real-data arm. Sixty of its pairs were measured. Three findings bound what a paper may
+honestly claim from it. The optical and acoustic annotations of the \emph{same object} have a
+median IoU of $0.00$ and never intersect in fifty of sixty pairs: the pairing is temporal,
+not spatial, because the sensors are mounted apart with different fields of view, so a
+method trained on it learns a relation between two views of an object rather than between
+registered images of a surface. The annotated object covers a median $0.57$ per cent of the
+optical frame. And the corpus contains no damage: its ten classes are objects, not defects.
+
+The same subset validates the acoustic renderer. Over $32\times32$ windows away from the
+annotated object, the coefficient of variation of the acoustic background has a median of
+$0.559$ (interquartile range $[0.47, 0.72]$, twenty-seven thousand windows), which in the
+ratio $1/\sqrt{L}$ is $3.2$ looks --- what the four-look model assumes. The optical
+background gives $0.51$ against $0.50$ rendered. The global figure, $2.1$, is dominated by
+range falloff and sector structure and is not an estimate of anything; we report the local
+one and the reason it is the right one.
+
+\section{Results}
+\label{sec:results}
+
 \begin{table}[t]
 \centering
+\footnotesize
 \caption{The 128-pair comparison replicated to ten seeds. Both pretraining targets land
 within one standard error of supervised fusion.}
 \label{tab:ten-seed}
 \small
 \begin{tabular}{lccc}
 \toprule
-Arm & IoU & Missed & Recall at 0.3 \\
+Arm & IoU & Missed & Recall \\
 \midrule
 fusion, supervised & $0.432 \pm 0.012$ & 0.070 & 0.896 \\
-fusion, pretrained on clutter & $0.430 \pm 0.007$ & 0.067 & 0.909 \\
-fusion, pretrained on clean pairs & $0.437 \pm 0.011$ & 0.070 & 0.900 \\
-optical only, supervised & $0.366 \pm 0.021$ & 0.224 & 0.740 \\
+fusion, pretrained, clutter & $0.430 \pm 0.007$ & 0.067 & 0.909 \\
+fusion, pretrained, clean & $0.437 \pm 0.011$ & 0.070 & 0.900 \\
+optical only & $0.366 \pm 0.021$ & 0.224 & 0.740 \\
 \bottomrule
 \end{tabular}
 \end{table}
