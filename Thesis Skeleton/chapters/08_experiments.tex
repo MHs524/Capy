@@ -179,16 +179,45 @@ under a change of the score--label mechanism. Their protocol is: draw a calibrat
 of known size, certify a threshold, then measure coverage and realised missed rate on a
 disjoint held-out sample large enough to resolve the difference.
 
-One experiment in this chain is not yet run and is specified here so it cannot be shaped
-after the fact. \emph{Detector to certificate.} Take the fused detector at a fixed label
-budget, extract per-scene defect scores from the held-out set of \S\ref{sec:exp-protocol},
-and apply the certificate of Chapter~\ref{ch:decision} to those scores rather than to
-synthetic ones. Report the coverage achieved at a certified five per cent missed-damage rate,
-and the calibration sample the detector's score distribution requires. The prediction to
-test is that the realised missed rate sits near the certified bound rather than far below it
---- the interesting failure mode being a bound that is conservative on synthetic scores and
-vacuous on real ones. Nothing in this thesis depends on the answer; it is the cleanest
-remaining link between the two halves of the contribution.
+One experiment in this chain was specified before it was run, and has now been run.
+\emph{Detector to certificate.} The fused detector is trained as in
+\S\ref{sec:exp-representation} and then asked to score twenty thousand held-out scenes drawn
+with sixty per cent of surfaces intact, so that a cleared set exists at all. Each scene is
+scored by the largest damage probability it contains and carries a binary label for whether
+it holds a defect; ten thousand scenes calibrate the clear threshold and ten thousand
+disjoint scenes measure what the threshold buys. The decision rule is the thesis's own
+\texttt{calibrate\_clear\_threshold}, at $\delta = 0.1$.
+
+\begin{table}[htbp]
+\centering
+\caption{The certificate applied to a trained detector's scores on held-out rendered scenes
+rather than to synthetic scores: ten thousand calibration scenes, ten thousand deployment
+scenes. The certified threshold clears $44.7$ per cent of deployment scenes at a realised
+missed-damage rate of $8.4$ per cent against a target of $10$; at targets of $5$ and $2$ per
+cent nothing can be certified at this sample size.}
+\label{tab:detector-certificate}
+\small
+\begin{tabular}{cccc}
+\toprule
+\textbf{Target $\alpha$} & \textbf{Coverage} & \textbf{Realised missed} & \textbf{Certified} \\
+\midrule
+0.02 & --- & --- & no \\
+0.05 & --- & --- & no \\
+0.10 & 0.447 & 0.084 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things follow. The bound holds where it fires: $8.4$ per cent realised against a $10$
+per cent target, conservative in the direction the union bound requires. Its cost is
+expressed in coverage, not accuracy: certifying the clear set takes a threshold at $0.98$ on
+the scene maximum, which is the price of a guarantee that survives simultaneous testing over
+several hundred candidate thresholds. And the binding constraint is again calibration data:
+ten thousand scenes buy a $44.7$ per cent cleared set at a ten per cent target and nothing
+at all at five, which is the same wall as Table~\ref{tab:cal-size} with a detector in the
+loop rather than a known distribution. The practical reading for an inspection contract is
+that the annotation budget, not the network, decides how much of a structure the system is
+allowed to clear.
 
 \section{Geometry results}
 \label{sec:exp-geometry}

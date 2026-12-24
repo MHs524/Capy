@@ -75,12 +75,25 @@ Distribution shift \sep Uncertainty quantification \sep Damage detection
 \section{Introduction}
 \label{sec:intro}
 
-\todo{Motivate from the asset owner's decision, not from the model: a missed
-defect is silent, a false alarm is expensive, a reinspection is neither and the
-literature ignores it. Position against conformal segmentation for industrial
-defects (2025), selective conformal risk control (2025), and fault-aware
-selective prediction for bridge monitoring (2026): none controls a missed-defect
-rate under a measured shift in acquisition conditions.}
+An inspection report that says \emph{no damage} is a claim about the future. A surface
+cleared today that fails next year was either intact or never properly seen, and the report
+carries no evidence for which. The two errors are not symmetric: a missed defect is silent
+until it becomes expensive, a false alarm costs an unnecessary dive, and a request for
+reinspection costs neither but is treated by the literature as indecision rather than as the
+honest third option. This paper treats the third option as the object of design and asks
+what can be guaranteed when the system says \emph{clear}.
+
+The difficulty is that the guarantee must survive the water. Turbidity, range and gain
+change between surveys, so the exchangeability a conformal certificate rests on fails, and
+it fails in two different ways: the acquisition covariates may shift while the detector
+behaves, or the relationship between score and label may change with the water. The first is
+what covariate reweighting is for and the second is where it stops. Prior work on conformal
+segmentation for industrial defects, on selective conformal risk control, and on
+fault-aware selective prediction for bridge monitoring each controls an error rate under the
+assumption that calibration and deployment are drawn alike; none controls a missed-defect
+rate under a measured shift in acquisition conditions, and none reports the calibration
+sample at which its guarantee ceases to be attainable. Both are reported here, the second
+because it is the constraint that decides whether a guarantee can be bought at all.
 
 Contributions:
 \begin{enumerate}
@@ -280,11 +293,21 @@ weighting recovers the shifted rate; and the behaviour of both rules under a
 label-mechanism change. All three are reproduced by the accompanying code in
 seconds on a CPU.
 
-\subsection{The imaging study}
-\todo{Benchmarks, visibility regimes, the degradation protocol, and baselines:
-softmax thresholding, deep ensembles, MC dropout, evidential without risk control,
-and conformal segmentation with pixel coverage. Report at matched risk as well as
-at matched threshold.}
+\subsection{The detector whose scores are certified}
+\label{sec:detector}
+
+The second study replaces synthetic scores with a network's output. The detector is a
+two-branch convolutional model with a shared fusion trunk, trained on physically rendered
+optical--acoustic pairs at 128 labelled pairs. The scene model is what makes the experiment
+possible: defect visibility is sampled per modality so that some defects are invisible in
+both, marine fouling appears in the optical view only and weld echo in the acoustic view
+only, defect contrast is attenuated with depth, and sixty per cent of surfaces are intact.
+A single-modality detector therefore cannot separate clutter from damage, and a cleared set
+exists at all --- which it would not if every scene contained a defect. Held-out scenes are
+scored by the largest damage probability they contain; the certificate is applied to those
+scores exactly as in \cref{sec:crc}, with $\delta = 0.1$. The alignment between this
+benchmark and the score--label shift studied earlier is deliberate: rendered scenes are where
+the covariate and the mechanism can both be varied while the truth is known.
 
 \section{Results}
 \label{sec:results}
@@ -396,10 +419,47 @@ each bin then holds too few samples. Bin width is therefore a parameter with its
 operating characteristic, fixed from a held-out split before the guarantee is used, and
 the honest claim is that the detector is characterised rather than exact.
 
-\subsection{Imaging experiments}
-\todo{Risk--coverage--effort fronts per visibility regime on real data; ablations
-on the covariate set; validity tables on held-out structures; the regimes where
-the detector fires and the bound is withheld.}
+\subsection{The certificate on a trained detector's scores}
+\label{sec:detector-certificate}
+
+The calibration study above draws scores from distributions whose truth is known by
+construction. We therefore close the loop on a detector: a two-branch optical--acoustic
+network is trained on rendered pairs of submerged concrete in which defects are visible in
+each modality with probability $0.75$, fouling appears optically only and weld echo
+acoustically only, and sixty per cent of surfaces are intact, so that a cleared set exists.
+Twenty thousand held-out scenes are scored by the largest damage probability each contains;
+ten thousand calibrate the clear threshold at $\delta = 0.1$ and ten thousand disjoint
+scenes measure what it buys.
+
+\begin{table}[t]
+\centering
+\caption{The certificate on a trained detector's scores, ten thousand calibration and ten
+thousand deployment scenes. Coverage is the share of scenes cleared; realised is the
+missed-damage rate among them. Nothing can be certified at a five per cent target at this
+sample size, which is the calibration-cost result of \cref{sec:results} reappearing with a
+detector in the loop.}
+\label{tab:detector-certificate}
+\small
+\begin{tabular}{cccc}
+\toprule
+Target $\alpha$ & Coverage & Realised missed & Certified \\
+\midrule
+0.02 & --- & --- & no \\
+0.05 & --- & --- & no \\
+0.10 & 0.447 & 0.084 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations. The bound holds where it fires: $8.4$ per cent realised against a target
+of $10$ per cent, conservative in the direction a simultaneous Clopper--Pearson bound
+requires. Its cost is paid in coverage rather than accuracy: the certified threshold sits at
+$0.98$ on the scene maximum, because the bound must hold for whichever threshold is chosen
+out of several hundred candidates. And the binding constraint is calibration data --- at
+$\alpha = 0.05$ and $\alpha = 0.02$ no threshold survives at ten thousand scenes, so the
+annotation budget, not the network, decides how much of a structure a system may clear.
+Risk--coverage--effort fronts per visibility regime, and validity tables on held-out
+structures, remain to be measured on field captures and are not claimed here.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -415,11 +475,35 @@ question for the asset owner, and it is now a question that can be asked with a
 number attached.
 
 \section{Conclusion}
-\todo{Three sentences: the decision, the guarantee, the condition.}
+
+An inspection system should be allowed to clear a surface only when it can bound what it
+missed. A risk functional on the cleared set turns a damage score into a three-way decision
+with a certified missed-damage rate, and the certificate holds where the calibration and
+deployment samples are exchangeable --- which, on the rendered benchmark and on a trained
+detector's scores, it does, at a coverage set by the annotation budget rather than by the
+network. Where turbidity changes the relationship between score and label rather than the
+distribution of measurable covariates, no reweighting of the calibration sample restores the
+bound, and the honest output is a withheld guarantee rather than a smaller number.
+
+\section*{Limitations}
+
+The guarantees in this paper are validated where truth is known: on score distributions with
+known parameters, and on the scores of a detector trained on physically rendered pairs of
+submerged concrete. They are not validated on field captures. Two consequences follow for
+anyone reading the coverage figures as an operational promise. Absolute coverage will be
+lower on real structures, where defects are smaller, sparser and more ambiguous than in
+rendered scenes, and the calibration sample needed will be larger than the ten thousand
+scenes used here --- a result this paper implies rather than measures. And the shift detector
+is characterised, not solved: at $1{,}200$ regions it finds a change in the score--label
+mechanism in eight of eight seeds at a false-positive rate of one in eight, and residualising
+the covariate continuously instead of binning is worse in both directions. An inspector
+deploying this should treat a ``guarantee here'' flag as meaningful and a ``guarantee
+withheld'' flag as a call for more data rather than a fault.
 
 \section*{Data and code availability}
-The calibration study, the decision layer and the evaluation code are released
-with this paper; the imaging protocol and the field data are described in the
+The calibration study, the decision layer, the evaluation code and the rendered benchmark
+are released with this paper in the accompanying repository, which reproduces every table
+from stored artefacts. The imaging protocol and the field campaign are described in the
 companion paper.
 
 \bibliographystyle{elsarticle-num}

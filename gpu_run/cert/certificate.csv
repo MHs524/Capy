@@ -1,0 +1,4 @@
+alpha,certified,threshold,coverage,missed,ratio
+0.02,False,nan,nan,nan,nan
+0.05,False,nan,nan,nan,nan
+0.1,True,0.9797295290007627,0.4471,0.08387385372399911,0.838738537239991

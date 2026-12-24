@@ -159,7 +159,12 @@ def _bars(
 # Scene generators
 # ----------------------------------------------------------------------------
 def make_scene(
-    n: int, size: int, seed: int, device: torch.device, mode: str = "hard"
+    n: int,
+    size: int,
+    seed: int,
+    device: torch.device,
+    mode: str = "hard",
+    defect_free: float = 0.0,
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Return (optical, sono, mask) on `device`. `mask` is the defect ground truth."""
     gen = torch.Generator().manual_seed(seed)
@@ -178,6 +183,9 @@ def make_scene(
         return optical.to(device), (sono / sono.mean((1, 2, 3), keepdim=True).clamp_min(1e-4) * 0.5).to(device), mask.to(device)
 
     mask = _ellipses(n, size, gen, count=3, rmin=1, rmax=max(2, size // 10))
+    if defect_free > 0.0:
+        intact = (torch.rand(n, 1, 1, 1, generator=gen) >= defect_free).float()
+        mask = mask * intact
     fouling = _ellipses(n, size, gen, count=3, rmin=max(2, size // 12), rmax=max(3, size // 5))
     welds = _bars(n, size, gen, count=2, thickness=max(1, size // 32))
 
