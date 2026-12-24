@@ -146,6 +146,16 @@ confidence.** At matched coverage on held-out rendered scenes: confidence misses
 combination is worse than confidence alone. The candidate method-level novelty died here,
 before it was proposed as one, and the script is kept so nobody re-derives it.
 
+**The real-data arm says the acoustic branch hurts without registration.** 256 RGBS2K pairs
+(179 train, 77 test), 128 px, three seeds, optical mask as the label: optical-only per-scene
+IoU 0.486 against 0.438 fused, a paired difference of -0.048 +- 0.012, negative in all three
+seeds. On the registered synthetic benchmark the same comparison gives +0.067 and 3.2 times
+fewer missed defects. The disagreement between the two is the paper's condition: fusion pays
+when the views observe the same surface, and the public corpus pairs them temporally only
+(mask IoU 0.00). An earlier run appeared to show fusion helping (+0.001, +0.028, +0.066), but
+the three runs had different test-set sizes while the download was filling; on a fixed split
+the sign reverses.
+
 ## What is blocked, and on what
 
 | Blocker | Blocks | Unblocking action |

@@ -1,0 +1,3 @@
+mode,n_test,iou_mean,iou_median
+optical,57,0.33153113950386925,0.304
+fusion,57,0.39747583763089833,0.4

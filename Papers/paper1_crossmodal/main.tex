@@ -247,6 +247,42 @@ one and the reason it is the right one.
 \section{Results}
 \label{sec:results}
 
+\subsection{On the public corpus the second modality does not help}
+
+Before the synthetic comparison, the same question was asked of 256 real pairs from RGBS2K:
+train a two-branch model on 179 pairs, test on 77, label the optical mask, three seeds, both
+frames resized to $128^2$. The acoustic branch \emph{reduces} per-scene IoU:
+
+\begin{table}[t]
+\centering
+\caption{Real paired captures from RGBS2K, 256 pairs, three seeds, optical mask as the label,
+both frames resized to a common square. The two modalities are temporally paired and not
+registered (\cref{sec:audit}), and the acoustic branch costs $0.048 \pm 0.012$ IoU rather
+than adding to it.}
+\label{tab:real-probe}
+\small
+\begin{tabular}{lcc}
+\toprule
+Seed & Optical only & Optical + acoustic \\
+\midrule
+0 & 0.450 & 0.378 \\
+1 & 0.519 & 0.489 \\
+2 & 0.489 & 0.447 \\
+\midrule
+mean & 0.486 & 0.438 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paired over seeds the difference is $-0.048 \pm 0.012$: the acoustic view distracts when it
+is not geometrically aligned with the optical one. This is the negative half of the paper's
+claim and the reason the synthetic benchmark is built the way it is. On registered pairs,
+where the two views observe the same surface, the acoustic branch cuts missed damage by a
+factor of $3.2$; on the public corpus, where the pairing is temporal only, it does harm. The
+gap between those two results is not a property of the method but of the data: the field
+lacks a corpus that pairs the two modalities spatially, and until one exists, a fusion
+result measured on rendered pairs cannot be assumed to transfer.
+
 \begin{table}[t]
 \centering
 \footnotesize
