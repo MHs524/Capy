@@ -87,11 +87,14 @@ The difficulty is that the guarantee must survive the water. Turbidity, range an
 change between surveys, so the exchangeability a conformal certificate rests on fails, and
 it fails in two different ways: the acquisition covariates may shift while the detector
 behaves, or the relationship between score and label may change with the water. The first is
-what covariate reweighting is for and the second is where it stops. Conformal risk control \citep{angelopoulos2024crc} and selective prediction
-\citep{selective2017,evidential2018} each control an error rate under the assumption that
-calibration and deployment are drawn alike, and conformal methods for beyond-exchangeable
-data relax that assumption only for shifts in the covariate distribution
-\citep{barber2023beyond}. To our knowledge none controls a missed-defect rate under a
+what covariate reweighting is for and the second is where it stops. Conformal segmentation has been applied to industrial surface defects with statistical
+guarantees \citep{shen2025conformal}, selective prediction has been combined with conformal
+risk control under a joint finite-sample certificate \citep{yu2027joint}, and selective
+predictors have been studied for bridge monitoring at acquisition level
+\citep{riyahi2026fault}; each controls an error rate under the assumption that calibration
+and deployment are drawn alike, and conformal methods for beyond-exchangeable data relax
+that assumption only for shifts in the covariate distribution \citep{barber2023beyond}.
+Selective prediction itself is classical \citep{selective2017,evidential2018}. To our knowledge none controls a missed-defect rate under a
 measured change in the score--label mechanism, and none reports the calibration sample at
 which its guarantee ceases to be attainable. Both are reported here, the second
 because it is the constraint that decides whether a guarantee can be bought at all.
@@ -342,6 +345,17 @@ and the coverage a certificate buys grows slowly with the sample. The multiplici
 correction over four hundred candidate thresholds is not what binds at these
 sizes; the sample size is. This is why the thesis treats the annotation budget as
 a design variable and reports the calibration size behind every operating point.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{calibration_cost.pdf}
+\caption{The two numbers that decide whether a guarantee can be bought. (a) Coverage of the
+certified clear set against calibration sample size at a five per cent target; the two
+smallest samples certify nothing and are marked. (b) Under a change in the score--label
+mechanism, both the plain and the covariate-weighted rule, each calibrated to five per cent,
+clear two thirds of a turbid surface and miss more than a third of its defects.}
+\label{fig:cost}
+\end{figure}
 
 \subsection{Weighting corrects the estimate}
 
