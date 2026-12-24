@@ -118,8 +118,8 @@
       "kind": "optical",
       "label_level": "semantic / salient instance",
       "size": "~1.5k / 10.6k images",
-      "licence": "verify",
-      "status": "verified",
+      "licence": "MIT on the SUIM-Net repository LICENSE; dataset terms to confirm in its README",
+      "status": "audit",
       "homepage": null,
       "used_for": "auxiliary dense tasks"
     },

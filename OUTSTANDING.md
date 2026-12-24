@@ -81,7 +81,8 @@ the declaration no longer refers to it.
 |---|---|---|
 | RGBS2K | CC-BY 4.0, verified on Zenodo record 19114162 | 268 pairs downloaded of 1,971; `fetch_rgbs2k_subset.py` resumes |
 | RGBS50 | no licence stated, distributed via Baidu | email sent to `cv_heu@163.com` (B. Wang); awaiting reply |
-| 12 others | `licence: "verify"` in `code/data/manifest.json` | `python code/scripts/audit_datasets.py` lists them; read each on its own record |
+| SUIM | MIT on the SUIM-Net repository `LICENSE` (read 24 Dec); dataset terms still to confirm in its README | record the dataset terms before use |
+| 11 others | `licence: "verify"` in `code/data/manifest.json` | `python code/scripts/audit_datasets.py` lists them; each has to be read on its own record. A GitHub sweep stopped at the API rate limit and found no licence stated for UIEB mirrors — the primary source, not a mirror, is the one to read |
 
 `code/scripts/audit_datasets.py --strict` fails on any corpus whose licence is unread, which
 is the current state for 13 of 14. Until a licence is read, the rule in the thesis is that the
