@@ -1,0 +1,162 @@
+‎\usepackage{stmaryrd}‎
+ \usepackage{amsmath,amsthm,amscd,amsfonts,amssymb}‎
+\usepackage{graphicx}‎
+\usepackage{float}
+\usepackage{mathptmx,color}      % use Times fonts if available on your TeX system‎
+\usepackage{xcolor,colortbl}
+‎\usepackage{setspace,xargs}‎
+‎\usepackage{array}‎
+‎\usepackage{verbatim}‎
+‎\usepackage{indentfirst}‎ %جهت ایجاد تورفتگی در اول پاراگراف
+‎\usepackage{bidipoem}‎
+‎\usepackage{xfrac}‎
+‎\usepackage{tabulary}‎‎
+‎\usepackage{morefloats}‎
+‎\usepackage{framed}‎ 
+‎\usepackage{ptext}‎‎
+\usepackage[margin=10pt,font=small,labelfont=bf,labelsep=endash,textfont=it]{caption} 
+\usepackage[margin=10pt,font=footnotesize,labelfont=bf,labelsep=endash,textfont=it]{subcaption}
+‎\usepackage[subnum]{cases}‎
+‎\usepackage{titlesec}‎‎
+%\usepackage[numbers,sort&compress]{natbib}
+‎%\usepackage[numbers]{natbib}%\setlength{\bibhang}{2em}‎
+
+%% بسته‌ای برای تنطیم فاصله های ستون جداول 
+‎\setlength{\tabcolsep}{0.3em}‎
+%% بسته‌ای برای تنطیم فاصله های سطرجداول 
+\renewcommand{\arraystretch}{1.3}‎
+%بسته ای برا رسم منحنی توابع
+‎\usepackage{pstricks-add,euscript,xcolor,multirow,pst-plot}‎
+‎\usepackage{lastpage}‎
+‎%===============================================footnote=======================‎
+%بسته زیر  زیرنویس هر صفحه را از یک شروع می کند.
+‎\usepackage{zref-perpage}‎
+‎\zmakeperpage{footnote}‎
+‎%====================================================================‎
+‎\usepackage [pagebackref=true‎, ‎colorlinks‎, ‎linkcolor=blue‎, ‎citecolor=magenta‎, ‎urlcolor=cyan] {hyperref}‎
+% چنانچه قصد پرینت گرفتن نوشته خود را دارید، خط بالا را غیرفعال و  از دستور زیر استفاده کنید. در ضمن ‎pagebackref‎ برای نشان دادن شماره صفحه ارجاعات مراجع در بخش ‎bibliography‎ است.
+‎%\usepackage [pagebackref=false‎, ‎colorlinks‎, ‎linkcolor=black‎, ‎citecolor=black‎, ‎urlcolor=black] {hyperref}‎
+‎%====================================================================‎
+‎\usepackage{bookmark}‎
+‎\usepackage{graphicx,xcolor}‎
+‎\graphicspath{{./images/}}‎
+‎\newcommand\figwidth{0.4}‎
+% بسته‌ای برای تنطیم حاشیه‌های بالا، پایین، چپ و راست صفحه
+\usepackage [a4paper, bindingoffset=-.5cm, footskip=1cm, headheight = 16pt, top=3.05cm, bottom=3.05cm,  right=3.05cm,  left=2.54cm ,] {geometry}
+%\usepackage [a4paper, bindingoffset=-.5cm, footskip=1cm, headheight = 16pt, top=4cm, bottom=4cm,  right=3.5cm,  left=2.5cm ,] {geometry}
+% ابعاد صفحه و حاشیه‌ها
+‎\usepackage{fancyhdr}‎
+% تنظیم ‎Heading‎
+‎%\usepackage[numbers]{natbib}‎
+‎\usepackage{cite}‎
+% بسته‌ای برای رسم جعبه
+‎\usepackage{framed}‎
+ ‎\usepackage{pgfplots}‎ 
+% تنظیم ارجاعات
+‎\usepackage[nottoc]{tocbibind}‎
+% اضافه کردن مراجع و نمایه به فهرست مطالب
+‎%\DeclareCaptionFont{tiny}{\tiny}‎
+\usepackage[acronym,toc]{glossaries}‎
+%بسته زیر امکان ارجاع دهی الکترونیک به مقالات را ایجاد می کند .البته باید استایل مورد استفاده در بخش مراجع دارای تابع ‎doi‎ باشد.استایل های ‎iut-fa‎ و ‎plainnat-fa‎این آپشن را دارا هستند.
+‎\usepackage{doi}‎
+‎\usepackage{sidecap}‎
+% در مورد تقدم و تاخر وارد کردن بسته ها تنها باید به چند نکته دقت کرد:
+% الف) بسته ‎xepersian‎ حتما حتما باید آخرین بسته ای باشد که فراخوانی می شود
+% ب) بسته ‎hyperref‎ جزو آخرین بسته هایی باید باشد که فراخوانی می شود.
+% ج) بسته ‎glossaries‎ حتما باید بعد از ‎hyperref‎ فراخوانی شود. 
+‎%%=========================================== XePersian‎
+‎\usepackage{biditools}‎
+‎%\usepackage[extrafootnotefeatures]{xepersian}‎
+
+‎\abovedisplayshortskip=10pt‎
+‎\belowdisplayshortskip=8pt‎
+%دستوری برای تنظیم فاصله عمودی قبل و بعد از فرمول‌ها
+
+%اگر می‌خواهید زیرنویس ها دو ستونی شود خط فوق را غیر فعال کنید و دو خط زیر را فعال کنید
+ ‎\usepackage[extrafootnotefeatures]{xepersian}‎
+ ‎\twocolumnfootnotes‎
+‎%\RTLcolumnfootnotes‎
+‎%\usepackage{./styles/tempfix}‎
+‎\settextfont[Scale=1.1]{XB Niloofar}‎
+‎\setdigitfont[Scale=1.1]{Yas}‎
+%اگر میخواهید اعداد در فرمولها لاتین باشد خط بالا را کامنت و خط پایین را فعال کنید
+% ‎\DefaultMathsDigits‎
+‎\setlatintextfont[ExternalLocation,BoldFont={lmroman10-bold},BoldItalicFont={lmroman10-bolditalic}‎,
+‎ItalicFont={lmroman10-italic}]{lmroman10-regular}‎
+‎\defpersianfont\nastaliq[Scale=2]{IranNastaliq}‎
+‎\defpersianfont\nastaliqsmal[Scale=1]{IranNastaliq}‎
+‎\defpersianfont\titr[Scale=1]{XB Titre}‎
+‎\defpersianfont\traffic[Scale=1]{XM Traffic}‎
+‎\deflatinfont\urwchl[Scale=1]{XB Niloofar}‎
+
+%این خطوط اعداد پانویس‌ها را درست می کند
+‎\makeatletter‎
+‎\footmarkstyle{\textsuperscript{\if@RTL\else\latinfont\fi#1}}‎
+‎\makeatother‎
+
+%
+% %خطوط زیر برای تغییر در شکل خط بالای سر پانویسهاست
+% ‎\renewcommand{\footnoterule}{%‎
+% 
+%   ‎\kern‎ -‎3pt‎
+%   ‎\hrule width 0.65\textwidth height 0.85pt‎
+%   ‎\kern 2pt‎
+% }
+%%%%%%%%%%%%%%
+‎\makeatletter‎
+ ‎\def\abj@num@i#1{%‎
+   ‎\ifcase#1\or‎ الف‎\or‎ ب‎\or‎ ج‎\or‎ د‎%‎
+            ‎\or‎ ه‎‍\or‎ و‎\or‎ ز‎\or‎ ح‎\or‎ ط‎\fi‎
+   ‎\ifnum#1=\z@\abjad@zero\fi}‎   
+ ‎\def\@harfi#1{\ifcase#1\or‎ الف‎\or‎ ب‎\or‎ پ‎\or‎ ت‎\or‎ ث‎\or‎
+ ج‎\or‎ چ‎\or‎ ح‎\or‎ خ‎\or‎ د‎\or‎ ذ‎\or‎ ر‎\or‎ ز‎\or‎ ژ‎\or‎ س‎\or‎ ش‎\or‎ ص‎\or‎ ض‎\or‎ ط‎\or‎ ظ‎\or‎ ع‎\or‎ غ‎\or‎
+ ف‎\or‎ ق‎\or‎ ک‎\or‎ گ‎\or‎ ل‎\or‎ م‎\or‎ ن‎\or‎ و‎\or‎ ه‎\or‎ ی‎\else\@ctrerr\fi}‎
+‎\makeatother‎
+
+
+‏‎%==========%‎ دستوری برای تعریف واژه‌نامه انگلیسی به فارسی
+‎\newcommand\persiangloss[2]{#1\dotfill\lr{#2}\\}‎
+‏‎%==========%‎ دستوری برای تعریف واژه‌نامه فارسی به انگلیسی 
+‎\newcommand\englishgloss[2]{#2\dotfill\lr{#1}\\}‎
+‎%%============================================ Titles‎
+‎\renewcommand{\abstractname}{\Large‎‎ چکیده}
+\renewcommand{\listfigurename}{فهرست تصاویر}
+‎%\renewcommand{\latinabstract}{}‎
+‎\renewcommand{\proofname}{\textbf{برهان}}‎
+‎\renewcommand{\qedsymbol}{$\blacksquare$}‎
+‎\renewcommand{\bibname}{مراجع}‎
+‎%============================================= Counters‎
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+% تعریف و نحوه ظاهر شدن عنوان قضیه‌ها، تعریف‌ها، مثال‌ها و ...
+‎\theoremstyle{definition}‎
+‎\newtheorem{definition}{تعریف}[chapter]‎
+‎\theoremstyle{theorem}‎
+‎\newtheorem{theorem}{قضیه}[chapter]%[definition]{قضیه}‎
+‎\newtheorem{lemma}[theorem]{لم}‎
+‎\newtheorem{proposition}[theorem]{گزاره}‎
+‎\newtheorem{corollary}[theorem]{نتیجه}‎
+‎\newtheorem{remark}[theorem]{ملاحظه}‎
+‎\theoremstyle{example}‎
+‎\newtheorem{example}{مثال}‎[chapter]
+
+‎\renewcommand\proofname{\bf‎‎ برهان}
+‎\renewcommand{\theequation}{\arabic{chapter}-\arabic{equation}}%.\arabic{section}‎.
+‎\renewcommand{\thetheorem}{\arabic{chapter}-\arabic{section}-\arabic{theorem}}‎
+‎\renewcommand{\thedefinition}{\arabic{chapter}-\arabic{definition}}%-\arabic{section}‎
+‎\renewcommand{\thesection}{\arabic{chapter}-\arabic{section}}%.\arabic{section}‎.
+‎\renewcommand{\thesubsection}{\arabic{chapter}-\arabic{section}-\arabic{subsection}}%.\arabic{section}‎.
+‎\renewcommand{\thefigure}{\arabic{chapter}-\arabic{figure}}%.\arabic{section}‎.
+‎\renewcommand{\thetable}{\arabic{chapter}-\arabic{table}}%.\arabic{section}‎.
+‎\renewcommand{\theexample}{\arabic{chapter}-\arabic{example}}%.\arabic{section}‎.
+‎%%======================================== Main body‎
+‎\headheight = 20pt‎
+‎\pagestyle{plain}‎
+‎\fancyhf{}‎
+‎\lhead{\thepage}‎
+‎\rhead{\leftmark}‎
+‎\doublespacing‎
+‎\allowdisplaybreaks[1]‎
+% اجازه برای شکستن صفحه در وسط محیط ریاضی
+‎%\setlength{\parindent}{1cm}‎ 
+%دستور برای مشخص کردن فاصله ابتدای هر پاراگراف
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

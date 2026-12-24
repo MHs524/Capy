@@ -1,0 +1,139 @@
+%-======% توجه مهم :     توضیحات زیر را ملاجظه نمایید. 
+%%%%   برای خروجی گرفتن از این فایل به صورت زیر عمل نمایید:
+% !TEX TS-program = XeLaTeX
+% Commands for running this example:
+% 	 Quick Build     ------>    کلیک بر روی فلش ساخت سریع
+% 	 Quick Build     ------>    کلیک بر روی فلش ساخت سریع
+% End of Commands
+% First Version: 1389.10.12
+% Current Version: 1399.10.04
+%این مجموعه   توسط دکتر مجتبی حاجی پور در دانشکده علوم پایه دانشگاه صنعتی سهند نوشته و گردآوری شد. در حقیقت این نسخه یک فرم تغییریافته از نسخه اصلی است که توسط آقای وفا خلیقی (توسعه دهنده زیپرشین ) مدون شده است. خواندن پیش فرض هایی که در وبگاه  http://parsilatex.com/site/  در بخش مثالهای زیپرشین است را به شما پیشنهاد می‌کنم. توجه داشته باشید که در این فایل   سعی بر تناسب با استاندارهای فارسی و همینطور تناسب با قالب  پایان نامه های  دانشگاه صنعتی سهند  شده است و از این رو عنوان فصلها در صفحات جداگانه   قرار گرفته  است. لازم به ذکر است  چنانچه فایل   BibTex دارید خطوط مربوط به دستورات لازم که درقسمتهاب انتهایی این فایل قرار دارد را از حالت کامنت خارج کنید  و سپس برای خروجی گرفتن از این فایل به صورت زیر عمل نمایید:  
+% !TEX TS-program = XeLaTeX
+% Commands for running this example:
+% 	 Quick Build     ------>    کلیک بر روی فلش ساخت سریع
+% 	 Bibtex  main   ------>        از نوار بالایی از لیست حاوی ساخت سریع
+% 	 Quick Build     ------>    کلیک بر روی فلش ساخت سریع
+% 	 Quick Build     ------>    کلیک بر روی فلش ساخت سریع
+% End of Commands
+%چنانچه فایل   BibTex   دارید برای مشاهده مراجع می بایست  از نوار بالایی از لیست حاوی «ساخت سریع» گزینه BibTex را انتخاب نمایید و آن را اجرا کنید، سپس مجدد به حالت قبل برگردانید و دوبار اجرا کنید
+%هنگامی که اجرا شدن فایل همراه با خطاهای زیادی است توصیه می شود  قبل اجرا کردن روی فایل با عنوان deletLatex موجود در پوشه دبل کلیک نمایید.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%=======%برای تایپ پایان نامه کارشناسی ارشد  و همراه با استاد مشاور از دستور زیر را استفاده نمایید.
+%\documentclass[a4paper,12pt,oneside,openany]{./styles/thesisAdvisor}
+%=======%برای تایپ پایان نامه کارشناسی ارشد  و  در صورتیکه استاد مشاور ندارید دستور زیر را فعال و دستور بالا را غیرفعال نمایید
+%\documentclass[a4paper,12pt,oneside,openany]{./styles/thesis}
+%=======%برای تایپ رساله دکتری از دستور زیر را استفاده نمایید و  دستورات بالا را غیرفعال کنید
+\documentclass[a4paper,12pt,oneside,openany]{./styles/thesisPhD}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%=====================% فراخوانی بسته های مورد نیاز
+\input{./styles/commands}
+\usepackage{booktabs}
+\newcommand{\Prob}{\mathbb{P}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\renewcommand{\baselinestretch}{1.8}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%============================%صفحه‌ی بسم الله
+\noindent
+\thispagestyle{empty}
+\vskip 7cm
+\begin{center}
+\includegraphics[scale=1]{besmellah.jpg}
+\end{center}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%============%%% صفحه‌ی چکیده، عنوان، تعهدنامه، تقدیم و تشکر
+\input{./Title/Farsi_Title}
+ \newpage
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ %================================== فهرست مطالب تصویرها و جداول
+\begin{spacing}{1.8}
+\pagenumbering{harfi}
+\tableofcontents
+\listoffigures
+\listoftables
+\end{spacing} 
+\pagestyle{fancy}
+%\XeTeXinterchartokenstate=1
+%دستوری برای اینکه کشیدگی در کلمات ایجاد شود
+\abovedisplayshortskip=10pt
+\belowdisplayshortskip=8pt
+%دستوری برای تنظیم فاصله عمودی قبل و بعد از فرمول‌ها
+\newpage
+\pagenumbering{arabic}\setcounter{page}{1}
+%چنانچه می خواهید شمارش صفحات از صفحه اوّل فصل یک شروع شود خط فوق را کامنت کرده و مشابه همین خط را که در ابتدای فصل یک آمده است از حالت کامنت خارج کنید.این کار برای زمانی است که می‌خواهید مقدمه مثلا جزء فصل یک باشد.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%==================چنانچه مقدمه دارید خط زیر را از حالت کامنت خارج کنید.
+\baselineskip=1.2cm
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%========================%تنظیم صفحه اول هر فصل در پایان نامه
+\titleformat{\chapter}[display]
+{\vspace{-3cm}\vfill\filcenter}
+{{%
+   \vspace{-3cm}\filcenter\fontsize{36pt}{36pt}\selectfont{{\bf\chaptername}}
+   \fontsize{36pt}{36pt}\selectfont{\bf\tt} 
+ }%
+}
+{50pt}
+ {\Huge\bfseries}[\thispagestyle{empty}\vfill\clearpage]
+\titlespacing*{\chapter}{0pt}{0pt}{0pt}
+\renewcommand\thechapter{\tartibi{chapter}}
+\let\tt\thechapter
+\renewcommand\thechapter{\arabic{chapter}}
+\newcommand*{\mchapter}[1]{\chapter[#1]{\thechapter.\,#1}}
+\patchcmd{\chapter}{plain}{empty}{}{}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ %%========================================== فصل ها
+\pagestyle{fancy}
+\newpage
+\input{./chapters/01_intro}
+\input{./chapters/02_physics}
+\input{./chapters/03_related}
+\input{./chapters/04_data}
+\input{./chapters/05_representation}
+\input{./chapters/06_decision}
+\input{./chapters/07_geometry}
+\input{./chapters/08_experiments}
+\input{./chapters/09_discussion}
+\input{./chapters/10_conclusion}
+%با تکرار و اضافه کردن خطوط فوق می توانید فصل اضافه کنید .فایلهای تک درون فولد chapter فایلهای مربوط به هر کدام از فصل هاست.به ساختار آنها و labelها دقت کنید.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%==========%تنظیم صفحه اول  مربوط به نتیجه گیری و پیشنهادات ، ضمیمه ها واژه نامه و  مراجع در پایان نامه
+\titleformat{\chapter}[display]
+{ \vspace{-1cm}\vfill }
+{{%
+   \vspace{-3cm}
+   \filcenter\fontsize{20pt}{20pt}\selectfont{{\bf\chaptername}}
+   \fontsize{20pt}{20pt}\selectfont{\bf\tt} \vfill
+ }%
+}
+{50pt}
+ { \Huge\bfseries}[]
+\titlespacing*{\chapter}{0pt}{0pt}{40pt}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%===================================== ضمیمه ها
+\include{./chapters/appendix}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%=====================================%   واژه نامه
+\include{./chapters/dicen2farsi}
+\include{./chapters/dicfa2english}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%===============================%  فراخوانی مراجع  با نام فایل references
+%\include{./references/references} 
+%%%%%%%%%%%%%%%%%% 
+{\bibliographystyle{plain-fa}
+\begin{singlespace}
+\bibliography{./references/refs}
+\end{singlespace}
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%===================================== چکیده و عنوان انگلیسی
+\begin{latin}
+\makelatinabstract
+\input{./Title/Latin_Title}
+\makelatintitle
+\end{latin}
+%---------------------------------------------------------------------------------------------------
+\end{document}
+
+ 

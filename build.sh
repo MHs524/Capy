@@ -17,6 +17,8 @@ target_paper1="Papers/paper1_crossmodal/main.tex"
 target_paper2="Papers/paper2_riskcontrol/main.tex"
 target_seminar="Seminar Files/main.tex"
 target_field="Field Pack/field_pack.tex"
+target_fa="Thesis Persian/main.tex"
+fa=0
 
 case "${1:-all}" in
   plan)    docs=("$target_plan") ;;
@@ -25,9 +27,10 @@ case "${1:-all}" in
   paper2)  docs=("$target_paper2") ;;
   seminar) docs=("$target_seminar") ;;
   field)   docs=("$target_field") ;;
+  persian) docs=("$target_fa"); fa=1 ;;
   all)     docs=("$target_plan" "$target_thesis" "$target_paper1" "$target_paper2"
-                  "$target_seminar" "$target_field") ;;
-  *) echo "usage: bash build.sh [all|plan|thesis|paper1|paper2|seminar|field]" >&2; exit 2 ;;
+                  "$target_seminar" "$target_field" "$target_fa"); fa=1 ;;
+  *) echo "usage: bash build.sh [all|plan|thesis|paper1|paper2|seminar|field|persian]" >&2; exit 2 ;;
 esac
 
 have_latexmk=0
@@ -50,7 +53,17 @@ for doc in "${docs[@]}"; do
 
   printf '=== %-38s ' "$doc"
   ok=1
-  if [ "$have_latexmk" -eq 1 ]; then
+  if [ "$doc" = "$target_fa" ]; then
+    (
+      cd "$dir"
+      mkdir -p build/references
+      cp -f references/refs.bib build/references/refs.bib
+      xelatex -interaction=nonstopmode -halt-on-error -output-directory=build "$base" > build/pass1.out 2>&1 || exit 1
+      ( cd build && BSTINPUTS="..\\styles;" bibtex "$stem" > bibtex.out 2>&1 ) || true
+      xelatex -interaction=nonstopmode -halt-on-error -output-directory=build "$base" > build/pass2.out 2>&1 || exit 1
+      xelatex -interaction=nonstopmode -halt-on-error -output-directory=build "$base" > build/pass3.out 2>&1 || exit 1
+    ) || ok=0
+  elif [ "$have_latexmk" -eq 1 ]; then
     ( cd "$dir" && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build "$base" > build/latexmk.out 2>&1 ) || ok=0
   else
     (

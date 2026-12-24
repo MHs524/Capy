@@ -1,0 +1,28 @@
+\chapter{راهنمای بازتولید}
+\label{app:reproduce}
+
+هر عدد این رساله با کدی در مخزن همراه به‌دست می‌آید و هر جدول نام اسکریپت و تنظیماتی را که آن را ساخته است می‌آورد. هیچ مرحله‌ای به یک مصنوع خصوصی نیاز ندارد.
+
+\section{محیط و بررسی‌ها}
+
+\begin{itemize}
+\item نصب وابستگی‌ها: \lr{\texttt{python -m pip install -e code}} (نامپای و سای‌پای؛ پای‌تورچ تنها برای مطالعهٔ رندر).
+\item آزمون‌ها: \lr{\texttt{cd code \&\& python -m pytest}} — ۷۱ آزمون، همه روی CPU، حدود ۲۰ ثانیه.
+\item ساخت اسناد: \lr{\texttt{bash build.sh}} — همهٔ اسناد این مخزن را می‌سازد.
+\end{itemize}
+
+\section{مطالعهٔ رندر فصل~\ref{ch:representation}}
+
+یک فایل، بدون داده و بدون پیکربندی:
+\begin{quote}
+\lr{\texttt{python gpu\_run/run\_gpu3.py --out hard --seeds 3 --labels 8 32 128 512 --modes fusion optical sonar}}
+\end{quote}
+اسکریپت \lr{\texttt{results.csv}} (یک ردیف برای هر بازو، بودجه و بذر)، \lr{\texttt{summary.csv}}، \lr{\texttt{table.tex}} و \lr{\texttt{run.json}} را می‌نویسد. صحنه‌ها از یک استخر ثابت به‌ازای هر بذر تولید می‌شوند و مجموعهٔ ارزیابی ۱۲۸ صحنه‌ای میان همهٔ بازوها مشترک است.
+
+\section{گواهی روی امتیازهای یک شبکه}
+
+\lr{\texttt{python gpu\_run/certify\_detector.py --out cert --n-test 20000}} — بیست هزار صحنه، ده هزار کالیبراسیون و ده هزار ارزیابی.
+
+\section{آنچه هنوز بازتولیدپذیر نیست}
+
+بازوی میدانی فصل~\ref{ch:decision} و ارزیابی نگه‌داشته‌شدهٔ سایت فصل~\ref{ch:data} نیازمند داده‌ای است که این پروژه در اختیار ندارد. هیچ عدد میدانی در این رساله گزارش نشده است.
