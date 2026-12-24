@@ -24,12 +24,14 @@ Target: *Reliability Engineering & System Safety* (Elsevier, elsarticle class, a
    five per cent target, (b) realised missed rate against the target for plain, weighted and
    recalibrated rules, (c) the shift detector's true- and false-positive rates against bin
    count. A paper of this length is expected to have one or two.
-3. **References.** `refs.bib` holds the entries the text cites; two recent citations in the
-   introduction (conformal segmentation for industrial defects, selective conformal risk
-   control, fault-aware selective prediction for bridge monitoring) are described by field
-   rather than by author and need their exact citations added or the sentences narrowed to
-   what the bibliography supports. This is the one item where a claim could outrun the
-   evidence, so it must be checked by hand.
+3. **References.** The bibliography now carries the five works the text actually cites
+   (selective prediction, evidential uncertainty, conformal prediction, conformal risk
+   control, and conformal prediction beyond exchangeability, the last verified by Crossref
+   with volume and pages). The three application areas the introduction contrasts itself with
+   are described by field rather than by author, which is honest but thin: a reviewer will
+   expect one citation each for conformal segmentation on industrial defects, selective
+   conformal risk control, and fault-aware selective prediction in structural monitoring.
+   Those three need to be found and added by hand, with metadata checked, before submission.
 4. **Suggested reviewers** are requested by the journal at submission: pick people from the
    conformal prediction and structural-health-monitoring communities, none from the same
    institution.

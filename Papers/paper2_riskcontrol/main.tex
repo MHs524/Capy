@@ -87,12 +87,13 @@ The difficulty is that the guarantee must survive the water. Turbidity, range an
 change between surveys, so the exchangeability a conformal certificate rests on fails, and
 it fails in two different ways: the acquisition covariates may shift while the detector
 behaves, or the relationship between score and label may change with the water. The first is
-what covariate reweighting is for and the second is where it stops. Prior work on conformal
-segmentation for industrial defects, on selective conformal risk control, and on
-fault-aware selective prediction for bridge monitoring each controls an error rate under the
-assumption that calibration and deployment are drawn alike; none controls a missed-defect
-rate under a measured shift in acquisition conditions, and none reports the calibration
-sample at which its guarantee ceases to be attainable. Both are reported here, the second
+what covariate reweighting is for and the second is where it stops. Conformal risk control \citep{angelopoulos2024crc} and selective prediction
+\citep{selective2017,evidential2018} each control an error rate under the assumption that
+calibration and deployment are drawn alike, and conformal methods for beyond-exchangeable
+data relax that assumption only for shifts in the covariate distribution
+\citep{barber2023beyond}. To our knowledge none controls a missed-defect rate under a
+measured change in the score--label mechanism, and none reports the calibration sample at
+which its guarantee ceases to be attainable. Both are reported here, the second
 because it is the constraint that decides whether a guarantee can be bought at all.
 
 Contributions:
@@ -115,8 +116,8 @@ Contributions:
 \subsection{Selective prediction and abstention}
 
 A selective classifier trades coverage for accuracy by declining to answer on
-part of its input space. The usual evaluation is a risk--coverage curve, and the
-usual assumption is that abstention is free. In an inspection that assumption is
+part of its input space \citep{selective2017}. The usual evaluation is a risk--coverage curve, and the
+usual assumption is that abstention is free \citep{evidential2018}. In an inspection that assumption is
 false: declining to answer produces a reinspection, which costs a vessel hour and
 a diver or a second ROV pass. Two curves computed at the same risk can therefore
 differ substantially in operational value, which is why we evaluate the effort
@@ -126,7 +127,7 @@ spent on deferral as a first-class quantity rather than a modelling detail.
 
 Conformal prediction converts any score into a set-valued predictor with a
 marginal coverage guarantee, assuming only exchangeability of the calibration and
-test samples. Risk control generalises this from coverage to an arbitrary bounded
+test samples \citep{vovk2005}. Risk control \citep{angelopoulos2024crc} generalises this from coverage to an arbitrary bounded
 loss: given a family of policies indexed by a threshold $\lambda$ and a monotone
 risk $R(\lambda)$, one chooses the largest $\lambda$ whose empirical risk, with a
 finite-sample upper correction, does not exceed a target $\alpha$. The distinction
@@ -142,7 +143,7 @@ light, range, and sensor gain all vary between visits, and the variation is not
 a nuisance parameter that averages out: it changes which defects are observable at
 all. Covariate-shift conformal methods reweight the calibration sample by an
 estimated density ratio and remain valid when the shift is confined to the
-covariate distribution. A shift that changes the conditional score distribution
+covariate distribution \citep{barber2023beyond}. A shift that changes the conditional score distribution
 is outside their scope, and \cref{sec:boundary} shows that the difference is not
 academic.
 
